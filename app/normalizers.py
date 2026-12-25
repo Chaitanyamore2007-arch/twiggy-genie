@@ -94,6 +94,19 @@ def normalize_allergens(items: list[str] | None) -> list[str]:
     return result
 
 
+def parse_allergen_query_params(values: list[str] | None) -> list[str] | None:
+    """Flatten repeated or comma-separated allergen query params before normalization."""
+    if not values:
+        return None
+    parts: list[str] = []
+    for raw in values:
+        for token in raw.split(","):
+            stripped = token.strip()
+            if stripped:
+                parts.append(stripped)
+    return parts or None
+
+
 def normalize_city(raw: str | None) -> str:
     """Trim city name and canonicalize casing for known dataset cities."""
     if not raw:

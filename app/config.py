@@ -22,6 +22,17 @@ ETA_MINUTES_PER_KM = 2
 # Order & confirmation policy thresholds
 CONFIRMATION_TTL_SECONDS = 300
 MAX_CART_WITHOUT_RECONFIRM = 2000
+MAX_ITEM_QUANTITY = 50
+
+# Short demo lifecycle timings (elapsed seconds from placed_at)
+ORDER_STAGE_THRESHOLDS_SECONDS: tuple[tuple[int, str], ...] = (
+    (0, "PLACED"),
+    (5, "ACCEPTED"),
+    (12, "PREPARING"),
+    (22, "OUT_FOR_DELIVERY"),
+    (35, "DELIVERED"),
+)
+CANCELLABLE_ORDER_STATUSES = frozenset({"PLACED", "ACCEPTED", "PREPARING"})
 
 JWT_ALGORITHM = "HS256"
 JWT_TTL_SECONDS = 60 * 60 * 24 * 7
