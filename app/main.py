@@ -7,27 +7,52 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.db import check_db_health, close_pool, init_pool
 from app.errors import AppError
+from app.mcp_server import create_mcp_asgi_app, mcp_server
 from app.routers.auth import router as auth_router
 from app.routers.cart import router as cart_router
 from app.routers.orders import router as orders_router
 from app.routers.restaurants import router as restaurants_router
 
+_mcp_asgi_app = create_mcp_asgi_app()
+
+
+class _MCPDispatcher:
+    """ASGI class wrapper so Starlette Route dispatches raw (scope, receive, send)."""
+
+    async def __call__(self, scope, receive, send) -> None:
+        await _mcp_asgi_app(scope, receive, send)
+
+
+_mcp_endpoint = _MCPDispatcher()
+
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    """Open the pooled Postgres connection on startup and close on shutdown."""
+    """Open the pooled Postgres connection and MCP session manager on startup."""
+    global _mcp_asgi_app
     init_pool()
-    try:
-        yield
-    finally:
-        close_pool()
+    if getattr(mcp_server.session_manager, "_has_started", False):
+        _mcp_asgi_app = create_mcp_asgi_app()
+    async with mcp_server.session_manager.run():
+        try:
+            yield
+        finally:
+            close_pool()
 
 
 app = FastAPI(title="Twiggy Genie", version="0.1.0", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["*"],
+    expose_headers=["Mcp-Session-Id"],
+)
 
 
 @app.exception_handler(AppError)
@@ -71,6 +96,18 @@ app.include_router(auth_router, prefix="/api")
 app.include_router(restaurants_router, prefix="/api")
 app.include_router(cart_router, prefix="/api")
 app.include_router(orders_router, prefix="/api")
+app.add_route(
+    "/mcp",
+    _mcp_endpoint,
+    methods=["GET", "POST", "DELETE", "OPTIONS"],
+    include_in_schema=False,
+)
+app.add_route(
+    "/mcp/",
+    _mcp_endpoint,
+    methods=["GET", "POST", "DELETE", "OPTIONS"],
+    include_in_schema=False,
+)
 
 
 @app.get("/")
