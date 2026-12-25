@@ -1,0 +1,76 @@
+"""Application configuration and domain constants."""
+
+from __future__ import annotations
+
+import os
+import secrets
+from functools import lru_cache
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = BASE_DIR / "data"
+LOCAL_JWT_SECRET_PATH = BASE_DIR / ".local_jwt_secret"
+
+load_dotenv(BASE_DIR / ".env")
+
+# Delivery ETA formula constants: prep_minutes + ETA_BASE_MINUTES + ETA_MINUTES_PER_KM * km
+ETA_BASE_MINUTES = 5
+ETA_MINUTES_PER_KM = 2
+
+# Order & confirmation policy thresholds
+CONFIRMATION_TTL_SECONDS = 300
+MAX_CART_WITHOUT_RECONFIRM = 2000
+
+JWT_ALGORITHM = "HS256"
+JWT_TTL_SECONDS = 60 * 60 * 24 * 7
+
+ALLOWED_DIETS = frozenset({"veg", "jain", "eggetarian", "nonveg"})
+ALLOWED_ALLERGENS = frozenset(
+    {"dairy", "gluten", "soy", "peanut", "tree_nut", "egg", "shellfish"}
+)
+KNOWN_CITIES = (
+    "Bengaluru",
+    "Chennai",
+    "Delhi",
+    "Hyderabad",
+    "Mumbai",
+    "Pune",
+)
+
+
+def get_database_url() -> str:
+    """Return the pooled Postgres connection string for runtime queries."""
+    url = os.getenv("DATABASE_URL")
+    if not url:
+        raise RuntimeError("DATABASE_URL environment variable is not set")
+    return url
+
+
+def get_unpooled_database_url() -> str:
+    """Return the unpooled Postgres connection string for schema/seed tasks."""
+    url = os.getenv("DATABASE_URL_UNPOOLED") or os.getenv("DATABASE_URL")
+    if not url:
+        raise RuntimeError("DATABASE_URL_UNPOOLED / DATABASE_URL is not set")
+    return url
+
+
+@lru_cache(maxsize=1)
+def get_jwt_secret() -> str:
+    """Return JWT signing secret from env, or persist an ephemeral local dev secret."""
+    secret = os.getenv("JWT_SECRET")
+    if secret:
+        return secret
+
+    if os.getenv("RENDER"):
+        raise RuntimeError("JWT_SECRET environment variable must be set in production")
+
+    if LOCAL_JWT_SECRET_PATH.exists():
+        stored = LOCAL_JWT_SECRET_PATH.read_text(encoding="utf-8").strip()
+        if stored:
+            return stored
+
+    generated = secrets.token_hex(32)
+    LOCAL_JWT_SECRET_PATH.write_text(generated, encoding="utf-8")
+    return generated
