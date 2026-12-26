@@ -29,8 +29,8 @@ ORDER_STAGE_THRESHOLDS_SECONDS: tuple[tuple[int, str], ...] = (
     (0, "PLACED"),
     (5, "ACCEPTED"),
     (12, "PREPARING"),
-    (22, "OUT_FOR_DELIVERY"),
-    (35, "DELIVERED"),
+    (30, "OUT_FOR_DELIVERY"),
+    (45, "DELIVERED"),
 )
 CANCELLABLE_ORDER_STATUSES = frozenset({"PLACED", "ACCEPTED", "PREPARING"})
 

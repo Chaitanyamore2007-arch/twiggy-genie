@@ -106,6 +106,7 @@ def search_restaurants(
     min_rating: float | None = None,
     max_eta: int | None = None,
     query: str | None = None,
+    limit: int = 8,
     extra_allergens: list[str] | None = None,
     extra_budget: int | None = None,
 ) -> dict[str, Any]:
@@ -119,6 +120,8 @@ def search_restaurants(
         raise AppError("invalid_filter", "min_rating must be between 0 and 5", 422)
     if max_eta is not None and max_eta < 0:
         raise AppError("invalid_filter", "max_eta must be non-negative", 422)
+    if not isinstance(limit, int) or isinstance(limit, bool) or not (1 <= limit <= 20):
+        raise AppError("invalid_filter", "limit must be between 1 and 20", 422)
 
     if city is None:
         target_city = normalize_city(user.get("city"))
@@ -208,9 +211,10 @@ def search_restaurants(
         results.append(item)
 
     results.sort(key=lambda x: (-x["rating"], x["eta_minutes"], x["id"]))
+    limited = results[:limit]
     return {
-        "restaurants": results,
-        "count": len(results),
+        "restaurants": limited,
+        "count": len(limited),
         "effective_diet": constraints.diet,
         "effective_allergens": constraints.allergens,
         "effective_budget": constraints.budget,

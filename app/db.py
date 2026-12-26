@@ -26,8 +26,7 @@ def init_pool() -> ConnectionPool:
         kwargs={"row_factory": dict_row, "prepare_threshold": None},
         min_size=1,
         max_size=10,
-        max_idle=300,
-        check=ConnectionPool.check_connection,
+        max_idle=120,
         open=False,
     )
     try:

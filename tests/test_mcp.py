@@ -155,7 +155,15 @@ def test_mcp_sdk_list_tools_and_full_order_flow(
                         assert isinstance(tool.output_schema, dict), name
                         assert tool.output_schema.get("properties"), name
 
-                    # 2. Search restaurants (excludes closed R013, never returns description)
+                    # 2. Search restaurants (excludes closed R013, respects limit, never returns description)
+                    search_limit = await session_a.call_tool(
+                        "search_restaurants",
+                        {"city": "", "limit": 3},
+                    )
+                    assert search_limit.is_error is False
+                    assert search_limit.structured_content["count"] == 3
+                    assert len(search_limit.structured_content["restaurants"]) == 3
+
                     search_res = await session_a.call_tool(
                         "search_restaurants",
                         {"city": "Bengaluru", "query": "Dosa Junction 7"},

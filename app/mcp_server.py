@@ -205,6 +205,10 @@ async def search_restaurants(
         str | None,
         Field(description="Case-insensitive search text matched against restaurant name, cuisine, or safe dish names."),
     ] = None,
+    limit: Annotated[
+        int,
+        Field(ge=1, le=20, description="Maximum restaurants to return (default 8, max 20)."),
+    ] = 8,
     allergens: Annotated[
         list[str] | None,
         Field(description="Additional session/chat allergens merged with the user profile."),
@@ -225,6 +229,7 @@ async def search_restaurants(
         min_rating=min_rating,
         max_eta=max_eta,
         query=query,
+        limit=limit,
         extra_allergens=allergens,
         extra_budget=budget,
     )

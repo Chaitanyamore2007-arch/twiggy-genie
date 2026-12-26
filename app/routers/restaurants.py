@@ -22,6 +22,7 @@ def list_restaurants(
     min_rating: float | None = Query(default=None),
     max_eta: int | None = Query(default=None),
     query: str | None = Query(default=None),
+    limit: int = Query(default=8),
     allergens: list[str] | None = Query(default=None),
     budget: int | None = Query(default=None),
     current_user: dict[str, Any] = Depends(get_current_user),
@@ -36,6 +37,7 @@ def list_restaurants(
         min_rating=min_rating,
         max_eta=max_eta,
         query=query,
+        limit=limit,
         extra_allergens=parse_allergen_query_params(allergens),
         extra_budget=budget,
     )

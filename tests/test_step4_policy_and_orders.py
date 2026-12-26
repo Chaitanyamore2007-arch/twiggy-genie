@@ -404,8 +404,8 @@ def test_order_lifecycle_cancel_rule_and_cross_user_isolation(
     assert derive_order_status(t0, now=t0) == "PLACED"
     assert derive_order_status(t0, now=t0 + timedelta(seconds=5)) == "ACCEPTED"
     assert derive_order_status(t0, now=t0 + timedelta(seconds=12)) == "PREPARING"
-    assert derive_order_status(t0, now=t0 + timedelta(seconds=22)) == "OUT_FOR_DELIVERY"
-    assert derive_order_status(t0, now=t0 + timedelta(seconds=35)) == "DELIVERED"
+    assert derive_order_status(t0, now=t0 + timedelta(seconds=30)) == "OUT_FOR_DELIVERY"
+    assert derive_order_status(t0, now=t0 + timedelta(seconds=45)) == "DELIVERED"
 
     headers_a, _ = _eval_user(client, created_user_ids, diet="veg", budget=1000)
     headers_b, _ = _eval_user(client, created_user_ids, diet="veg", budget=1000)
@@ -432,7 +432,7 @@ def test_order_lifecycle_cancel_rule_and_cross_user_isolation(
         == 404
     )
 
-    # Move placed_at back 13s -> PREPARING (12s..22s) -> cancel succeeds
+    # Move placed_at back 13s -> PREPARING (12s..30s) -> cancel succeeds
     with get_conn() as conn:
         with conn.cursor() as cur:
             cur.execute(
@@ -448,7 +448,7 @@ def test_order_lifecycle_cancel_rule_and_cross_user_isolation(
     assert cancelled.status_code == 200
     assert cancelled.json()["status"] == "CANCELLED"
 
-    # Place a second order and advance it to OUT_FOR_DELIVERY (25s) -> cancel blocked
+    # Place a second order and advance it to OUT_FOR_DELIVERY (35s) -> cancel blocked
     client.post(
         "/api/cart/items", headers=headers_a, json={"dish_id": "D0001", "quantity": 1}
     )
@@ -462,7 +462,7 @@ def test_order_lifecycle_cancel_rule_and_cross_user_isolation(
     with get_conn() as conn:
         with conn.cursor() as cur:
             cur.execute(
-                "UPDATE orders SET placed_at = NOW() - INTERVAL '25 seconds' WHERE id = %s",
+                "UPDATE orders SET placed_at = NOW() - INTERVAL '35 seconds' WHERE id = %s",
                 (uuid.UUID(order2_id),),
             )
         conn.commit()

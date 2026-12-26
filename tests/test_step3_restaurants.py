@@ -84,6 +84,40 @@ def test_search_excludes_closed_and_applies_filters(
     assert missing.json()["restaurants"] == []
 
 
+def test_search_limit_default_custom_and_bounds(
+    client: TestClient, created_user_ids: list[str]
+) -> None:
+    headers = _eval_headers(
+        client, created_user_ids, diet="nonveg", allergens=[], city="", budget=1000
+    )
+
+    default_res = client.get("/api/restaurants", headers=headers, params={"city": ""})
+    assert default_res.status_code == 200
+    assert default_res.json()["count"] == 8
+    assert len(default_res.json()["restaurants"]) == 8
+
+    custom_res = client.get(
+        "/api/restaurants", headers=headers, params={"city": "", "limit": 3}
+    )
+    assert custom_res.status_code == 200
+    assert custom_res.json()["count"] == 3
+    assert len(custom_res.json()["restaurants"]) == 3
+
+    max_res = client.get(
+        "/api/restaurants", headers=headers, params={"city": "", "limit": 20}
+    )
+    assert max_res.status_code == 200
+    assert max_res.json()["count"] == 20
+
+    too_low = client.get("/api/restaurants", headers=headers, params={"limit": 0})
+    assert too_low.status_code == 422
+    assert too_low.json()["code"] == "invalid_filter"
+
+    too_high = client.get("/api/restaurants", headers=headers, params={"limit": 21})
+    assert too_high.status_code == 422
+    assert too_high.json()["code"] == "invalid_filter"
+
+
 def test_menu_safe_flags_and_chat_allergen_merge(
     client: TestClient, created_user_ids: list[str]
 ) -> None:
