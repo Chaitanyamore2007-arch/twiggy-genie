@@ -732,6 +732,9 @@ def test_llm_adapter_retries_and_falls_back(monkeypatch: pytest.MonkeyPatch) -> 
 
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setenv("FALLBACK_LLM_API_KEY", "fb-key")
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    monkeypatch.delenv("GEMINI_FALLBACK_MODEL", raising=False)
     monkeypatch.setattr(adapter, "_call_gemini", fake_gemini)
     monkeypatch.setattr(adapter, "_call_openai_fallback", fake_fallback)
 
@@ -919,6 +922,9 @@ def test_persistent_429_falls_back_when_key_set_else_streams_busy_message(
     )
     monkeypatch.setenv("GEMINI_API_KEY", "test-gem-key")
     monkeypatch.setenv("FALLBACK_LLM_API_KEY", "test-fb-key")
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    monkeypatch.delenv("GEMINI_FALLBACK_MODEL", raising=False)
 
     fb_res = anyio.run(
         lambda: adapter1.generate(
