@@ -27,10 +27,10 @@ MAX_ITEM_QUANTITY = 50
 # Short demo lifecycle timings (elapsed seconds from placed_at)
 ORDER_STAGE_THRESHOLDS_SECONDS: tuple[tuple[int, str], ...] = (
     (0, "PLACED"),
-    (5, "ACCEPTED"),
-    (12, "PREPARING"),
-    (30, "OUT_FOR_DELIVERY"),
-    (45, "DELIVERED"),
+    (15, "ACCEPTED"),
+    (45, "PREPARING"),
+    (120, "OUT_FOR_DELIVERY"),
+    (180, "DELIVERED"),
 )
 CANCELLABLE_ORDER_STATUSES = frozenset({"PLACED", "ACCEPTED", "PREPARING"})
 

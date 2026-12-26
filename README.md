@@ -88,8 +88,24 @@ async def main() -> None:
                 await session.initialize()
                 tools = await session.list_tools()
                 print([t.name for t in tools.tools])
-                res = await session.call_tool("search_restaurants", {"city": "Bengaluru"})
+                res = await session.call_tool("search_restaurants", {"city": "Bengaluru", "limit": 8})
                 print(res.structured_content)
 
 anyio.run(main)
+```
+
+## Demo Order Lifecycle & Smoke Test
+
+Order status is derived deterministically from `placed_at` (with cancellation allowed only before `OUT_FOR_DELIVERY`):
+
+- `0s`: `PLACED`
+- `15s`: `ACCEPTED`
+- `45s`: `PREPARING`
+- `120s`: `OUT_FOR_DELIVERY`
+- `180s`: `DELIVERED`
+
+Run the live REST + MCP smoke check against a deployed or local instance:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/live_smoke.py https://twiggy-genie-xvgo.onrender.com
 ```
