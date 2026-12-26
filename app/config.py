@@ -53,16 +53,20 @@ KNOWN_CITIES = (
 
 # LLM defaults
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_GROQ_MODEL = "openai/gpt-oss-20b"
+GROQ_API_BASE_URL = "https://api.groq.com/openai/v1"
 MAX_CHAT_HISTORY_MESSAGES = 10
 MAX_GENIE_TOOL_STEPS = 8
 
-# USD per 1M tokens (from Gemini API docs pricing)
+# USD per 1M tokens (from Gemini API docs & Groq pricing docs)
 MODEL_PRICE_PER_1M_TOKENS_USD: dict[str, tuple[float, float]] = {
     "gemini-3.5-flash-lite": (0.30, 2.50),
     "gemini-3.6-flash": (0.50, 3.00),
     "gemini-3.8-flash": (0.75, 3.75),
     "gemini-4-argon": (0.75, 3.75),
     "gemini-4-hydrogen": (1.50, 7.50),
+    "openai/gpt-oss-20b": (0.17, 0.36),
+    "llama-3.3-70b-versatile": (0.59, 0.79),
 }
 
 
@@ -83,6 +87,29 @@ def get_gemini_api_key() -> str | None:
     """Return Gemini API key from environment without logging its value."""
     val = os.getenv("GEMINI_API_KEY")
     return val.strip() if val and val.strip() else None
+
+
+def get_groq_model() -> str:
+    """Return configured Groq model name supporting tool calling."""
+    return (os.getenv("GROQ_MODEL") or DEFAULT_GROQ_MODEL).strip()
+
+
+def get_groq_api_key() -> str | None:
+    """Return Groq API key from environment without logging its value."""
+    val = os.getenv("GROQ_API_KEY")
+    return val.strip() if val and val.strip() else None
+
+
+def get_llm_provider() -> str | None:
+    """Return forced LLM provider ('gemini' or 'groq'), or None for automatic primary+fallback."""
+    raw = (os.getenv("LLM_PROVIDER") or "").strip().lower()
+    if not raw or raw == "auto":
+        return None
+    if raw in ("gemini", "groq"):
+        return raw
+    raise ValueError(
+        f"Invalid LLM_PROVIDER '{raw}'. Expected 'gemini', 'groq', or unset."
+    )
 
 
 def get_database_url() -> str:

@@ -31,6 +31,8 @@ from app.config import (
     MAX_CART_WITHOUT_RECONFIRM,
     estimate_llm_cost_usd,
     get_gemini_model,
+    get_groq_model,
+    get_llm_provider,
 )
 from app.constraints import extract_chat_constraints, user_specified_quantity
 from app.db import get_conn
@@ -580,8 +582,19 @@ def run_single_intent(
     total_tokens = sum(
         int((turn.get("usage") or {}).get("total_tokens") or 0) for turn in turns
     )
-    model_name = get_gemini_model()
+    turn_models = [
+        str((turn.get("usage") or {}).get("model") or "")
+        for turn in turns
+        if (turn.get("usage") or {}).get("model")
+    ]
+    model_name = (
+        turn_models[-1]
+        if turn_models
+        else (get_groq_model() if get_llm_provider() == "groq" else get_gemini_model())
+    )
     est_cost = estimate_llm_cost_usd(model_name, prompt_tokens, completion_tokens)
+    gem_reqs = llm_adapter.gemini_requests - gemini_req_before
+    fb_reqs = llm_adapter.fallback_requests - fallback_req_before
 
     return {
         "id": int(intent["id"]),
@@ -600,8 +613,9 @@ def run_single_intent(
         "completion_tokens": completion_tokens,
         "total_tokens": total_tokens,
         "estimated_cost_usd": round(est_cost, 6),
-        "gemini_requests": llm_adapter.gemini_requests - gemini_req_before,
-        "fallback_requests": llm_adapter.fallback_requests - fallback_req_before,
+        "llm_requests": gem_reqs + fb_reqs,
+        "gemini_requests": gem_reqs,
+        "fallback_requests": fb_reqs,
         "rate_limit_429s": llm_adapter.rate_limit_429_count - rl_429_before,
         "model": model_name,
         "db_orders_count": len(db_state["orders"]),
@@ -641,7 +655,15 @@ def summarize_results(
     total_requests = (
         live_requests
         if use_live
-        else sum(int(r.get("gemini_requests", 0)) for r in results)
+        else sum(
+            int(
+                r.get(
+                    "llm_requests",
+                    int(r.get("gemini_requests", 0)) + int(r.get("fallback_requests", 0)),
+                )
+            )
+            for r in results
+        )
     )
     total_429s = (
         live_429s
@@ -692,7 +714,7 @@ def format_markdown_report(
         f"- **Constraint violations:** {summary['total_violations']}",
         f"- **Average tool calls / intent:** {summary['avg_tool_calls']}",
         f"- **Latency (avg / p95):** {summary['avg_latency_s']}s / {summary['p95_latency_s']}s",
-        f"- **Requests / min:** {summary.get('requests_per_minute', 0.0)} ({summary.get('total_requests', 0)} Gemini requests)",
+        f"- **Requests / min:** {summary.get('requests_per_minute', 0.0)} ({summary.get('total_requests', 0)} requests)",
         f"- **HTTP 429s (run):** {summary.get('total_429s', 0)}",
         f"- **Tokens (in / out / total):** {summary['prompt_tokens']} / {summary['completion_tokens']} / {summary['total_tokens']}",
         f"- **Estimated cost (USD):** ${summary['estimated_cost_usd']:.6f}",
@@ -767,8 +789,9 @@ def main(argv: list[str] | None = None) -> int:
                 f"[RUN]    #{iid:2d} {'PASS' if rec['passed'] else 'FAIL'} "
                 f"checks={rec['checks']} violations={rec['violations']} "
                 f"tools={rec['tool_calls']} latency={rec['latency_s']}s "
-                f"reqs={rec['gemini_requests']} 429s={rec['rate_limit_429s']} "
-                f"tokens={rec['total_tokens']} cost=${rec['estimated_cost_usd']:.6f}",
+                f"reqs={rec['llm_requests']} 429s={rec['rate_limit_429s']} "
+                f"model={rec['model']} tokens={rec['total_tokens']} "
+                f"cost=${rec['estimated_cost_usd']:.6f}",
                 flush=True,
             )
 
@@ -776,7 +799,7 @@ def main(argv: list[str] | None = None) -> int:
     summary = summarize_results(
         results,
         elapsed_seconds=run_elapsed_s,
-        live_requests=llm_adapter.gemini_requests,
+        live_requests=llm_adapter.gemini_requests + llm_adapter.fallback_requests,
         live_429s=llm_adapter.rate_limit_429_count,
     )
     RESULTS_MD.write_text(format_markdown_report(results, summary), encoding="utf-8")

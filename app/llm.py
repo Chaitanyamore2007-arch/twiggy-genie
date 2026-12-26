@@ -17,7 +17,14 @@ from typing import Any
 
 import httpx
 
-from app.config import get_gemini_api_key, get_gemini_model
+from app.config import (
+    GROQ_API_BASE_URL,
+    get_gemini_api_key,
+    get_gemini_model,
+    get_groq_api_key,
+    get_groq_model,
+    get_llm_provider,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -286,7 +293,11 @@ def _to_openai_messages(
         elif role == "assistant":
             entry: dict[str, Any] = {
                 "role": "assistant",
-                "content": msg.get("content") or None,
+                "content": (
+                    msg.get("content") or None
+                    if msg.get("tool_calls")
+                    else str(msg.get("content") or "")
+                ),
             }
             if msg.get("tool_calls"):
                 entry["tool_calls"] = [
@@ -386,9 +397,8 @@ class LLMAdapter:
 
                         if is_429:
                             saw_429 = True
-                            if rate_limited:
-                                with self._stats_lock:
-                                    self.rate_limit_429_count += 1
+                            with self._stats_lock:
+                                self.rate_limit_429_count += 1
                             last_429_wait = retry_after_sec or max(1, math.ceil(delay))
                             last_exc = RateLimitExhaustedError(
                                 retry_after_seconds=last_429_wait
@@ -433,34 +443,18 @@ class LLMAdapter:
         )
         return _parse_gemini_response(data, model)
 
-    async def _call_openai_fallback(
+    async def _call_openai_compatible(
         self,
+        *,
+        url: str,
+        api_key: str,
+        model: str,
+        provider_name: str,
         system_prompt: str,
         messages: list[dict[str, Any]],
         tools: list[dict[str, Any]],
     ) -> LLMResult:
         import json
-
-        api_key = (
-            os.getenv("FALLBACK_LLM_API_KEY")
-            or os.getenv("OPENAI_API_KEY")
-            or os.getenv("GROQ_API_KEY")
-            or ""
-        ).strip()
-        if not api_key:
-            raise RuntimeError("No fallback LLM API key configured")
-
-        if os.getenv("FALLBACK_LLM_BASE_URL"):
-            base_url = os.getenv("FALLBACK_LLM_BASE_URL", "").rstrip("/")
-        elif os.getenv("GROQ_API_KEY") and not os.getenv("OPENAI_API_KEY"):
-            base_url = "https://api.groq.com/openai/v1"
-        else:
-            base_url = "https://api.openai.com/v1"
-
-        model = (
-            os.getenv("FALLBACK_LLM_MODEL")
-            or ("llama-3.3-70b-versatile" if "groq" in base_url else "gpt-4o-mini")
-        ).strip()
 
         payload: dict[str, Any] = {
             "model": model,
@@ -479,9 +473,10 @@ class LLMAdapter:
                 }
                 for t in tools
             ]
+            payload["tool_choice"] = "auto"
 
         data = await self._post_with_backoff(
-            f"{base_url}/chat/completions",
+            url,
             headers={
                 "Authorization": f"Bearer {api_key}",
                 "Content-Type": "application/json",
@@ -511,8 +506,63 @@ class LLMAdapter:
             text=str(choice.get("content") or "").strip(),
             tool_calls=parsed_calls,
             usage=usage,
-            provider="fallback",
+            provider=provider_name,
             model=model,
+        )
+
+    async def _call_groq(
+        self,
+        model: str,
+        api_key: str,
+        system_prompt: str,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+    ) -> LLMResult:
+        return await self._call_openai_compatible(
+            url=f"{GROQ_API_BASE_URL}/chat/completions",
+            api_key=api_key,
+            model=model,
+            provider_name="groq",
+            system_prompt=system_prompt,
+            messages=messages,
+            tools=tools,
+        )
+
+    async def _call_openai_fallback(
+        self,
+        system_prompt: str,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+    ) -> LLMResult:
+        api_key = (
+            os.getenv("FALLBACK_LLM_API_KEY")
+            or os.getenv("OPENAI_API_KEY")
+            or get_groq_api_key()
+            or ""
+        ).strip()
+        if not api_key:
+            raise RuntimeError("No fallback LLM API key configured")
+
+        if os.getenv("FALLBACK_LLM_BASE_URL"):
+            base_url = os.getenv("FALLBACK_LLM_BASE_URL", "").rstrip("/")
+        elif get_groq_api_key() and not os.getenv("OPENAI_API_KEY"):
+            base_url = GROQ_API_BASE_URL
+        else:
+            base_url = "https://api.openai.com/v1"
+
+        model = (
+            os.getenv("FALLBACK_LLM_MODEL")
+            or (get_groq_model() if "groq" in base_url else "gpt-4o-mini")
+        ).strip()
+
+        return await self._call_openai_compatible(
+            url=f"{base_url}/chat/completions",
+            api_key=api_key,
+            model=model,
+            provider_name="groq" if "groq" in base_url else "fallback",
+            system_prompt=system_prompt,
+            messages=messages,
+            tools=tools,
         )
 
     @staticmethod
@@ -534,8 +584,29 @@ class LLMAdapter:
         messages: list[dict[str, Any]],
         tools: list[dict[str, Any]],
     ) -> LLMResult:
-        """Generate a turn response using Gemini first, then configured fallback."""
+        """Generate a turn response via forced provider, or Gemini first + Groq/fallback."""
+        forced = get_llm_provider()
         gemini_key = get_gemini_api_key()
+        groq_key = get_groq_api_key()
+
+        if forced == "groq":
+            if not groq_key:
+                raise RuntimeError("GROQ_API_KEY environment variable is not set")
+            return self._log_usage(
+                await self._call_groq(
+                    get_groq_model(), groq_key, system_prompt, messages, tools
+                )
+            )
+
+        if forced == "gemini":
+            if not gemini_key:
+                raise RuntimeError("GEMINI_API_KEY environment variable is not set")
+            return self._log_usage(
+                await self._call_gemini(
+                    get_gemini_model(), gemini_key, system_prompt, messages, tools
+                )
+            )
+
         primary_model = get_gemini_model()
         errors: list[Exception] = []
 
@@ -562,11 +633,14 @@ class LLMAdapter:
                     logger.warning("Fallback Gemini model %s failed: %s", gemini_fb, exc)
                     errors.append(exc)
 
-        if (
-            os.getenv("FALLBACK_LLM_API_KEY")
-            or os.getenv("OPENAI_API_KEY")
-            or os.getenv("GROQ_API_KEY")
-        ):
+        if groq_key:
+            return self._log_usage(
+                await self._call_groq(
+                    get_groq_model(), groq_key, system_prompt, messages, tools
+                )
+            )
+
+        if os.getenv("FALLBACK_LLM_API_KEY") or os.getenv("OPENAI_API_KEY"):
             return self._log_usage(
                 await self._call_openai_fallback(system_prompt, messages, tools)
             )

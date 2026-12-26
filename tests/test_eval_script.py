@@ -196,5 +196,5 @@ def test_eval_checker_catches_violations_from_ground_truth() -> None:
     )
     assert "| ID | City | Diet |" in md
     assert "Requests / min:" in md
-    assert "12.0 (24 Gemini requests)" in md
+    assert "12.0 (24 requests)" in md
     assert "HTTP 429s (run):** 2" in md

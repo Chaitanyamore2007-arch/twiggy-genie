@@ -15,10 +15,13 @@ Configure `.env` locally (never commit `.env`) or set these in Render (`render.y
 | `DATABASE_URL_UNPOOLED` | Setup | Falls back to `DATABASE_URL` | Unpooled Neon Postgres URL used by `app/seed.py` for DDL/seeding. |
 | `GEMINI_API_KEY` | Chat/Eval | — | Google Gemini API key read without logging (`app/config.py`). |
 | `GEMINI_MODEL` | No | `gemini-3.5-flash-lite` | Primary Gemini model supporting function calling. |
-| `GEMINI_FALLBACK_MODEL` | No | `""` | Optional secondary Gemini model tried before external fallback. |
-| `FALLBACK_LLM_API_KEY` | No | — | OpenAI-compatible fallback API key (also checks `OPENAI_API_KEY`, `GROQ_API_KEY`). |
-| `FALLBACK_LLM_BASE_URL` | No | OpenAI or Groq URL | Base URL for fallback `chat/completions` (`https://api.openai.com/v1` or `https://api.groq.com/openai/v1`). |
-| `FALLBACK_LLM_MODEL` | No | `gpt-4o-mini` / `llama-3.3-70b-versatile` | Model name for OpenAI-compatible fallback provider. |
+| `GEMINI_FALLBACK_MODEL` | No | `""` | Optional secondary Gemini model tried before Groq/external fallback. |
+| `GROQ_API_KEY` | Fallback / `groq` | — | Groq API key used when `429`/errors exhaust Gemini or when `LLM_PROVIDER=groq`. |
+| `GROQ_MODEL` | No | `openai/gpt-oss-20b` | Free-tier Groq production model supporting tool calling. |
+| `LLM_PROVIDER` | No | `""` (auto) | Force `gemini` or `groq`, or leave unset/auto for Gemini primary + Groq fallback. |
+| `FALLBACK_LLM_API_KEY` | No | — | Optional generic OpenAI-compatible fallback API key (also checks `OPENAI_API_KEY`). |
+| `FALLBACK_LLM_BASE_URL` | No | OpenAI or Groq URL | Base URL for generic fallback `chat/completions`. |
+| `FALLBACK_LLM_MODEL` | No | `gpt-4o-mini` / `GROQ_MODEL` | Model name for generic OpenAI-compatible fallback provider. |
 | `JWT_SECRET` | Prod (`RENDER`) | Stored in `.local_jwt_secret` locally | `HS256` JWT signing key; auto-generated on Render (`generateValue: true`). |
 | `RENDER` | Render | — | Set in Render runtime; requires `JWT_SECRET` env var when set. |
 | `RENDER_EXTERNAL_HOSTNAME` | Render | — | Automatically added to MCP DNS-rebinding `allowed_hosts` (`app/mcp_server.py`). |

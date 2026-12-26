@@ -1,6 +1,7 @@
 .neon
 .env
 .env.*
+!.env.example
 .local_jwt_secret
 .venv/
 __pycache__/

@@ -565,6 +565,8 @@ async def run_genie_turn_stream(
     }
 
     total_usage = LLMUsage()
+    last_provider = ""
+    last_model = ""
     tool_trace: list[dict[str, Any]] = []
     placed_order: dict[str, Any] | None = None
     reply_text = ""
@@ -799,6 +801,10 @@ async def run_genie_turn_stream(
                         total_usage.prompt_tokens += llm_res.usage.prompt_tokens
                         total_usage.completion_tokens += llm_res.usage.completion_tokens
                         total_usage.total_tokens += llm_res.usage.total_tokens
+                        if llm_res.provider:
+                            last_provider = llm_res.provider
+                        if llm_res.model:
+                            last_model = llm_res.model
 
                         if not llm_res.tool_calls:
                             reply_text = llm_res.text
@@ -1080,6 +1086,8 @@ async def run_genie_turn_stream(
             "pending_preview": pending_preview,
             "order": placed_order,
             "usage": {
+                "provider": last_provider,
+                "model": last_model,
                 "prompt_tokens": total_usage.prompt_tokens,
                 "completion_tokens": total_usage.completion_tokens,
                 "total_tokens": total_usage.total_tokens,

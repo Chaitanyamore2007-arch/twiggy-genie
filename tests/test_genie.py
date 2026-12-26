@@ -972,3 +972,152 @@ def test_persistent_429_falls_back_when_key_set_else_streams_busy_message(
         assert clock2.sleeps == [9.0]
     finally:
         app.state.llm_adapter = prev_adapter
+
+
+def test_groq_provider_switch_fallback_and_env_example(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from pathlib import Path
+    import anyio
+    import httpx
+    from app.config import DEFAULT_GROQ_MODEL, estimate_llm_cost_usd, get_llm_provider
+    from app.llm import GeminiRateLimiter
+
+    # 1. .env.example lists every required variable with empty values
+    env_example = Path(".env.example").read_text(encoding="utf-8")
+    entries = [
+        line.strip()
+        for line in env_example.splitlines()
+        if line.strip() and not line.strip().startswith("#")
+    ]
+    parsed_vars = {}
+    for entry in entries:
+        key, sep, val = entry.partition("=")
+        assert sep == "="
+        assert val == "", f"{key} must have no value in .env.example"
+        parsed_vars[key] = val
+    for required_var in (
+        "DATABASE_URL",
+        "DATABASE_URL_UNPOOLED",
+        "GEMINI_API_KEY",
+        "GEMINI_MODEL",
+        "GROQ_API_KEY",
+        "GROQ_MODEL",
+        "LLM_PROVIDER",
+        "JWT_SECRET",
+    ):
+        assert required_var in parsed_vars
+
+    # 2. LLM_PROVIDER=groq forces Groq with GROQ_API_KEY + GROQ_MODEL without calling Gemini
+    seen_urls: list[str] = []
+    seen_models: list[str] = []
+
+    def _handler(request: httpx.Request) -> httpx.Response:
+        import json as _json
+
+        seen_urls.append(str(request.url))
+        body = _json.loads(request.content.decode("utf-8"))
+        if "groq.com" in str(request.url):
+            seen_models.append(body.get("model", ""))
+            return httpx.Response(
+                200,
+                json={
+                    "choices": [
+                        {
+                            "message": {
+                                "content": "",
+                                "tool_calls": [
+                                    {
+                                        "id": "call_1",
+                                        "type": "function",
+                                        "function": {
+                                            "name": "search_restaurants",
+                                            "arguments": '{"city":"Bengaluru"}',
+                                        },
+                                    }
+                                ],
+                            }
+                        }
+                    ],
+                    "usage": {"prompt_tokens": 20, "completion_tokens": 10, "total_tokens": 30},
+                },
+            )
+        return httpx.Response(429, headers={"Retry-After": "1"}, json={})
+
+    clock = _FakeClock(start=0.0)
+    limiter = GeminiRateLimiter(
+        max_requests=12, window_seconds=60.0, clock=clock, sleep_fn=clock.sleep
+    )
+    adapter = LLMAdapter(
+        max_retries=1,
+        limiter=limiter,
+        sleep_fn=clock.sleep,
+        transport=httpx.MockTransport(_handler),
+    )
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-gem")
+    monkeypatch.setenv("GROQ_API_KEY", "test-groq-secret")
+    monkeypatch.delenv("GROQ_MODEL", raising=False)
+    monkeypatch.setenv("LLM_PROVIDER", "groq")
+    monkeypatch.delenv("FALLBACK_LLM_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+
+    assert get_llm_provider() == "groq"
+    res = anyio.run(
+        lambda: adapter.generate(
+            system_prompt="sys",
+            messages=[{"role": "user", "content": "Find dosa"}],
+            tools=[
+                {
+                    "name": "search_restaurants",
+                    "description": "Search open restaurants.",
+                    "inputSchema": {"type": "object", "properties": {"city": {"type": "string"}}},
+                }
+            ],
+        )
+    )
+    assert res.provider == "groq"
+    assert res.model == DEFAULT_GROQ_MODEL
+    assert res.tool_calls and res.tool_calls[0].name == "search_restaurants"
+    assert adapter.gemini_requests == 0
+    assert adapter.fallback_requests == 1
+    assert all("api.groq.com/openai/v1/chat/completions" in u for u in seen_urls)
+    assert seen_models == [DEFAULT_GROQ_MODEL]
+    assert estimate_llm_cost_usd(DEFAULT_GROQ_MODEL, 1_000_000, 1_000_000) == pytest.approx(0.53)
+
+    # 3. Auto mode: Gemini 429 after retries falls back to Groq automatically
+    seen_urls.clear()
+    seen_models.clear()
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    monkeypatch.setenv("GROQ_MODEL", "openai/gpt-oss-120b")
+    res_fb = anyio.run(
+        lambda: adapter.generate(
+            system_prompt="sys",
+            messages=[{"role": "user", "content": "hi"}],
+            tools=[],
+        )
+    )
+    assert res_fb.provider == "groq"
+    assert res_fb.model == "openai/gpt-oss-120b"
+    assert any("generativelanguage.googleapis.com" in u for u in seen_urls)
+    assert any("api.groq.com" in u for u in seen_urls)
+
+    # 4. LLM_PROVIDER=gemini skips Groq even after Gemini fails
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    try:
+        anyio.run(
+            lambda: adapter.generate(
+                system_prompt="sys",
+                messages=[{"role": "user", "content": "hi"}],
+                tools=[],
+            )
+        )
+        assert False, "Expected RateLimitExhaustedError"
+    except Exception as exc:
+        assert "busy" in str(exc).lower()
+        assert "test-groq-secret" not in str(exc)
+
+    # 5. Invalid LLM_PROVIDER fails clearly
+    monkeypatch.setenv("LLM_PROVIDER", "bogus")
+    with pytest.raises(ValueError):
+        get_llm_provider()
