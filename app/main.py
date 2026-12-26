@@ -8,13 +8,16 @@ from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
+from app.config import BASE_DIR
 from app.db import check_db_health, close_pool, init_pool
 from app.errors import AppError
 from app.mcp_server import create_mcp_asgi_app, mcp_server
 from app.routers.auth import router as auth_router
 from app.routers.cart import router as cart_router
+from app.routers.chat import router as chat_router
 from app.routers.orders import router as orders_router
 from app.routers.restaurants import router as restaurants_router
 
@@ -96,6 +99,7 @@ app.include_router(auth_router, prefix="/api")
 app.include_router(restaurants_router, prefix="/api")
 app.include_router(cart_router, prefix="/api")
 app.include_router(orders_router, prefix="/api")
+app.include_router(chat_router, prefix="/api")
 app.add_route(
     "/mcp",
     _mcp_endpoint,
@@ -110,9 +114,18 @@ app.add_route(
 )
 
 
+FRONTEND_DIST = BASE_DIR / "frontend" / "dist"
+FRONTEND_ASSETS = FRONTEND_DIST / "assets"
+if FRONTEND_ASSETS.is_dir():
+    app.mount("/assets", StaticFiles(directory=str(FRONTEND_ASSETS)), name="frontend-assets")
+
+
 @app.get("/")
-def root() -> dict[str, str]:
-    """Minimal root payload until the built Vite frontend is wired in."""
+def root():
+    """Serve the built React (Vite) app when present, else JSON status."""
+    index_file = FRONTEND_DIST / "index.html"
+    if index_file.is_file():
+        return FileResponse(str(index_file))
     return {"service": "twiggy-genie", "status": "ok"}
 
 

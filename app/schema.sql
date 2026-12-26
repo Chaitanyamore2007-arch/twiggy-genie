@@ -96,3 +96,16 @@ CREATE TABLE IF NOT EXISTS order_items (
     quantity INTEGER NOT NULL CHECK (quantity BETWEEN 1 AND 50),
     PRIMARY KEY (order_id, dish_id)
 );
+
+CREATE TABLE IF NOT EXISTS chat_sessions (
+    id UUID PRIMARY KEY,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    constraints_allergens TEXT[] NOT NULL DEFAULT '{}',
+    constraints_budget INTEGER CHECK (constraints_budget >= 0),
+    pending_preview JSONB,
+    history JSONB NOT NULL DEFAULT '[]'::jsonb,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_chat_sessions_user_id ON chat_sessions (user_id, updated_at DESC);

@@ -71,8 +71,11 @@ class BearerJWTVerifier(TokenVerifier):
 
 def _allowed_hosts() -> list[str]:
     hosts = [
+        "127.0.0.1",
         "127.0.0.1:*",
+        "localhost",
         "localhost:*",
+        "[::1]",
         "[::1]:*",
         "testserver",
         "testserver:*",
@@ -275,8 +278,16 @@ async def add_to_cart(
     ],
     quantity: Annotated[
         int,
-        Field(description="Quantity to add (must be between 1 and 50)."),
+        Field(description="Quantity to add or set (must be between 1 and 50)."),
     ] = 1,
+    set_quantity: Annotated[
+        bool,
+        Field(description="If true, sets exact quantity for dish_id instead of adding to existing quantity."),
+    ] = False,
+    replace_dish_id: Annotated[
+        str | None,
+        Field(description="Optional existing dish_id in cart to remove atomically when swapping items."),
+    ] = None,
     allergens: Annotated[
         list[str] | None,
         Field(description="Additional session/chat allergens merged with the user profile."),
@@ -292,6 +303,8 @@ async def add_to_cart(
         CartOutput,
         dish_id=dish_id,
         quantity=quantity,
+        set_quantity=set_quantity,
+        replace_dish_id=replace_dish_id,
         extra_allergens=allergens,
         extra_budget=budget,
     )

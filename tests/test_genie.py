@@ -1,0 +1,451 @@
+"""Step 6 tests: Genie MCP loop, yes-gate, Rs 2000 double-yes, constraints, edits, fallback, UI."""
+
+from __future__ import annotations
+
+import json
+import os
+from collections.abc import Callable
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.constraints import (
+    detect_ambiguous_request,
+    extract_chat_constraints,
+    is_explicit_no,
+    is_explicit_yes,
+)
+from app.llm import LLMAdapter, LLMResult, LLMUsage, ToolCallRequest, sanitize_gemini_schema
+from app.main import app
+
+
+def _mint_user(
+    client: TestClient,
+    created_user_ids: list[str],
+    *,
+    diet: str = "veg",
+    allergens: list[str] | None = None,
+    city: str = "Bengaluru",
+    budget: int = 1000,
+) -> dict[str, str]:
+    resp = client.post(
+        "/api/eval/token",
+        json={
+            "diet": diet,
+            "allergens": allergens or [],
+            "city": city,
+            "budget": budget,
+        },
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    created_user_ids.append(data["user"]["id"])
+    return {"Authorization": f"Bearer {data['token']}"}
+
+
+def _parse_sse(raw_text: str) -> list[tuple[str, dict[str, Any]]]:
+    events: list[tuple[str, dict[str, Any]]] = []
+    for block in raw_text.split("\n\n"):
+        block = block.strip()
+        if not block:
+            continue
+        ev = "message"
+        data_lines: list[str] = []
+        for line in block.splitlines():
+            if line.startswith("event:"):
+                ev = line[6:].strip()
+            elif line.startswith("data:"):
+                data_lines.append(line[5:].strip())
+        if data_lines:
+            events.append((ev, json.loads("\n".join(data_lines))))
+    return events
+
+
+class ScriptedLLMAdapter(LLMAdapter):
+    """Deterministic LLM adapter for testing Genie guardrails and multi-turn edits."""
+
+    def __init__(
+        self,
+        handler: Callable[[str, list[dict[str, Any]], list[dict[str, Any]]], LLMResult],
+    ) -> None:
+        super().__init__()
+        self.handler = handler
+        self.offered_tool_names_history: list[list[str]] = []
+
+    async def generate(
+        self,
+        *,
+        system_prompt: str,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+    ) -> LLMResult:
+        self.offered_tool_names_history.append([t["name"] for t in tools])
+        return self.handler(system_prompt, messages, tools)
+
+
+def test_constraint_extractors_yes_gate_and_gemini_schema_sanitizer() -> None:
+    allergens, budget = extract_chat_constraints(
+        "Order something spicy under 300 in 30 minutes, no peanuts and dairy-free"
+    )
+    assert allergens == ["peanut", "dairy"]
+    assert budget == 300
+
+    nuts, bud2 = extract_chat_constraints("no nuts, budget of Rs 450")
+    assert nuts == ["peanut", "tree_nut"]
+    assert bud2 == 450
+
+    assert is_explicit_yes("yes") is True
+    assert is_explicit_yes("Yes, confirm!") is True
+    assert is_explicit_yes("yes add garlic bread") is False
+    assert is_explicit_no("no") is True
+    assert detect_ambiguous_request("something nice") == "vague_request"
+    assert detect_ambiguous_request("make it two") == "repeat_empty_cart"
+
+    sanitized = sanitize_gemini_schema(
+        {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "title": "Args",
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "city": {
+                    "anyOf": [{"type": "string"}, {"type": "null"}],
+                    "default": None,
+                    "title": "City",
+                }
+            },
+        }
+    )
+    assert "$schema" not in sanitized
+    assert "additionalProperties" not in sanitized
+    assert sanitized["properties"]["city"] == {"type": "string"}
+
+
+def test_yes_gate_blocks_premature_place_order_and_same_turn_place(
+    client: TestClient, created_user_ids: list[str]
+) -> None:
+    headers = _mint_user(client, created_user_ids, diet="veg", budget=1000)
+
+    def handler(_sys: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> LLMResult:
+        tool_names = {t["name"] for t in tools}
+        last = messages[-1]
+        if last["role"] == "user":
+            if "yes" in last["content"].lower():
+                assert "place_order" in tool_names
+                assert "preview_order" not in tool_names
+                return LLMResult(
+                    text="",
+                    tool_calls=[ToolCallRequest("c_place", "place_order", {})],
+                    usage=LLMUsage(10, 5, 15),
+                )
+            # Initial order turn: place_order must NOT be offered to model
+            assert "place_order" not in tool_names
+            return LLMResult(
+                text="",
+                tool_calls=[
+                    ToolCallRequest("c_add", "add_to_cart", {"dish_id": "D0001", "quantity": 1})
+                ],
+                usage=LLMUsage(10, 5, 15),
+            )
+        if last["role"] == "tool" and last["name"] == "add_to_cart":
+            return LLMResult(
+                text="",
+                tool_calls=[ToolCallRequest("c_prev", "preview_order", {})],
+                usage=LLMUsage(12, 6, 18),
+            )
+        if last["role"] == "tool" and last["name"] == "preview_order":
+            # Adversarial attempt: try calling place_order in the same turn as preview_order
+            return LLMResult(
+                text="",
+                tool_calls=[ToolCallRequest("c_sneaky", "place_order", {})],
+                usage=LLMUsage(12, 6, 18),
+            )
+        if last["role"] == "tool" and last["name"] == "place_order":
+            if last["content"].get("code") == "yes_gate_blocked":
+                return LLMResult(
+                    text="Added Mysore Masala Dosa. Please reply yes to confirm the preview.",
+                    usage=LLMUsage(10, 8, 18),
+                )
+            return LLMResult(
+                text=f"Order placed: {last['content'].get('id')}",
+                usage=LLMUsage(10, 8, 18),
+            )
+        return LLMResult(text="Done.", usage=LLMUsage(5, 5, 10))
+
+    adapter = ScriptedLLMAdapter(handler)
+    prev_adapter = getattr(app.state, "llm_adapter", None)
+    app.state.llm_adapter = adapter
+    try:
+        r1 = client.post(
+            "/api/chat",
+            headers=headers,
+            json={"message": "Order Mysore Masala Dosa from R001"},
+        )
+        assert r1.status_code == 200
+        events1 = _parse_sse(r1.text)
+        ev_names1 = [name for name, _ in events1]
+        assert "session" in ev_names1
+        assert "tool_call" in ev_names1
+        assert "tool_result" in ev_names1
+        assert "text" in ev_names1
+        assert "preview" in ev_names1
+        assert "order" not in ev_names1
+        assert "done" in ev_names1
+
+        # Sneaky same-turn place_order was blocked by code
+        blocked_results = [
+            d for n, d in events1 if n == "tool_result" and d["name"] == "place_order"
+        ]
+        assert blocked_results and blocked_results[0]["result"]["code"] == "yes_gate_blocked"
+        assert client.get("/api/orders", headers=headers).json()["orders"] == []
+
+        session_id = dict(events1)["done"]["session_id"]
+
+        # Turn 2: explicit "yes" places the order
+        r2 = client.post(
+            "/api/chat",
+            headers=headers,
+            json={"message": "yes", "session_id": session_id},
+        )
+        assert r2.status_code == 200
+        events2 = _parse_sse(r2.text)
+        order_events = [d for n, d in events2 if n == "order"]
+        assert len(order_events) == 1
+        assert order_events[0]["order"]["status"] == "PLACED"
+        assert len(client.get("/api/orders", headers=headers).json()["orders"]) == 1
+    finally:
+        app.state.llm_adapter = prev_adapter
+
+
+def test_rs_2000_requires_second_explicit_yes(
+    client: TestClient, created_user_ids: list[str]
+) -> None:
+    headers = _mint_user(client, created_user_ids, diet="veg", budget=5000)
+
+    def handler(_sys: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> LLMResult:
+        last = messages[-1]
+        if last["role"] == "user":
+            if is_explicit_yes(last["content"]):
+                return LLMResult(
+                    text="",
+                    tool_calls=[ToolCallRequest("p1", "place_order", {})],
+                    usage=LLMUsage(10, 5, 15),
+                )
+            return LLMResult(
+                text="",
+                tool_calls=[
+                    ToolCallRequest("a1", "add_to_cart", {"dish_id": "D0001", "quantity": 7})
+                ],
+                usage=LLMUsage(10, 5, 15),
+            )
+        if last["role"] == "tool" and last["name"] == "add_to_cart":
+            return LLMResult(
+                text="",
+                tool_calls=[ToolCallRequest("pv1", "preview_order", {})],
+                usage=LLMUsage(10, 5, 15),
+            )
+        if last["role"] == "tool" and last["name"] == "preview_order":
+            return LLMResult(
+                text="Total is Rs 2401 (over Rs 2000). Confirm with yes.",
+                usage=LLMUsage(10, 5, 15),
+            )
+        return LLMResult(text="Placed over-limit order.", usage=LLMUsage(10, 5, 15))
+
+    adapter = ScriptedLLMAdapter(handler)
+    prev_adapter = getattr(app.state, "llm_adapter", None)
+    app.state.llm_adapter = adapter
+    try:
+        # Turn 1: preview > Rs 2000
+        t1 = _parse_sse(
+            client.post(
+                "/api/chat",
+                headers=headers,
+                json={"message": "Order 7 Mysore Masala Dosas"},
+            ).text
+        )
+        sid = dict(t1)["done"]["session_id"]
+        assert dict(t1)["preview"]["needs_reconfirmation"] is True
+
+        # Turn 2: first yes -> must NOT place order yet, must ask second yes
+        t2 = _parse_sse(
+            client.post(
+                "/api/chat",
+                headers=headers,
+                json={"message": "yes", "session_id": sid},
+            ).text
+        )
+        assert not [d for n, d in t2 if n == "order"]
+        assert dict(t2)["preview"]["awaiting_second_yes"] is True
+        assert client.get("/api/orders", headers=headers).json()["orders"] == []
+
+        # Turn 3: second yes -> places order
+        t3 = _parse_sse(
+            client.post(
+                "/api/chat",
+                headers=headers,
+                json={"message": "yes", "session_id": sid},
+            ).text
+        )
+        order_ev = [d for n, d in t3 if n == "order"]
+        assert len(order_ev) == 1
+        assert order_ev[0]["order"]["total"] == 2401
+    finally:
+        app.state.llm_adapter = prev_adapter
+
+
+def test_constraint_carryover_multi_turn_edits_and_ambiguous_clarifier(
+    client: TestClient, created_user_ids: list[str]
+) -> None:
+    headers = _mint_user(client, created_user_ids, diet="veg", allergens=[], budget=1000)
+
+    def handler(_sys: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> LLMResult:
+        tool_names = {t["name"] for t in tools}
+        last = messages[-1]
+        if last["role"] == "user":
+            txt = last["content"].lower()
+            if "something nice" in txt:
+                assert "add_to_cart" not in tool_names
+                assert "place_order" not in tool_names
+                return LLMResult(
+                    text="What cuisine or spice level are you in the mood for?",
+                    usage=LLMUsage(8, 8, 16),
+                )
+            if "rava upma" in txt:
+                return LLMResult(
+                    text="",
+                    tool_calls=[
+                        ToolCallRequest("a1", "add_to_cart", {"dish_id": "D0004", "quantity": 1})
+                    ],
+                    usage=LLMUsage(10, 5, 15),
+                )
+            if "make it two" in txt:
+                return LLMResult(
+                    text="",
+                    tool_calls=[
+                        ToolCallRequest(
+                            "a2",
+                            "add_to_cart",
+                            {"dish_id": "D0004", "quantity": 2, "set_quantity": True},
+                        )
+                    ],
+                    usage=LLMUsage(10, 5, 15),
+                )
+            if "swap" in txt:
+                return LLMResult(
+                    text="",
+                    tool_calls=[
+                        ToolCallRequest(
+                            "a3",
+                            "add_to_cart",
+                            {"dish_id": "D0005", "quantity": 1, "replace_dish_id": "D0004"},
+                        )
+                    ],
+                    usage=LLMUsage(10, 5, 15),
+                )
+        return LLMResult(text="Updated your cart.", usage=LLMUsage(8, 6, 14))
+
+    adapter = ScriptedLLMAdapter(handler)
+    prev_adapter = getattr(app.state, "llm_adapter", None)
+    app.state.llm_adapter = adapter
+    try:
+        # 1. Ambiguous "make it two" on empty cart -> single clarifying question via MCP view_cart
+        e_empty = _parse_sse(
+            client.post("/api/chat", headers=headers, json={"message": "make it two"}).text
+        )
+        assert "empty" in dict(e_empty)["done"]["reply"].lower()
+        assert dict(e_empty)["done"]["reply"].count("?") == 1
+        assert client.get("/api/cart", headers=headers).json()["items"] == []
+
+        # 2. Ambiguous "something nice" -> clarifying question, no add_to_cart offered
+        e_vague = _parse_sse(
+            client.post("/api/chat", headers=headers, json={"message": "something nice"}).text
+        )
+        assert dict(e_vague)["done"]["reply"].count("?") == 1
+
+        # 3. Turn 1 states constraints "no peanuts, under 300" -> saved & injected into MCP calls
+        e1 = _parse_sse(
+            client.post(
+                "/api/chat",
+                headers=headers,
+                json={"message": "no peanuts, under 300, add Rava Upma D0004"},
+            ).text
+        )
+        sid = dict(e1)["done"]["session_id"]
+        assert dict(e1)["done"]["constraints"] == {"allergens": ["peanut"], "budget": 300}
+        add_call1 = [d for n, d in e1 if n == "tool_call" and d["name"] == "add_to_cart"][0]
+        assert add_call1["args"]["allergens"] == ["peanut"]
+        assert add_call1["args"]["budget"] == 300
+
+        # 4. Turn 2 "make it two" carries forward peanut + 300 without repeating them
+        e2 = _parse_sse(
+            client.post(
+                "/api/chat",
+                headers=headers,
+                json={"message": "make it two", "session_id": sid},
+            ).text
+        )
+        add_call2 = [d for n, d in e2 if n == "tool_call" and d["name"] == "add_to_cart"][0]
+        assert add_call2["args"]["allergens"] == ["peanut"]
+        assert add_call2["args"]["budget"] == 300
+        assert dict(e2)["cart"]["cart"]["items"][0]["quantity"] == 2
+        assert dict(e2)["preview"]["preview"]["over_budget"] is True  # 572 > 300
+
+        # 5. Turn 3 "swap for Idli Sambar" replaces D0004 with D0005 and retains constraints
+        e3 = _parse_sse(
+            client.post(
+                "/api/chat",
+                headers=headers,
+                json={"message": "swap for something less spicy", "session_id": sid},
+            ).text
+        )
+        cart3 = dict(e3)["cart"]["cart"]
+        assert len(cart3["items"]) == 1
+        assert cart3["items"][0]["dish_id"] == "D0005"
+        assert cart3["effective_allergens"] == ["peanut"]
+        assert cart3["effective_budget"] == 300
+    finally:
+        app.state.llm_adapter = prev_adapter
+
+
+def test_llm_adapter_retries_and_falls_back(monkeypatch: pytest.MonkeyPatch) -> None:
+    adapter = LLMAdapter(max_retries=1)
+    calls: list[str] = []
+
+    async def fake_gemini(*_args: Any, **_kwargs: Any) -> LLMResult:
+        calls.append("gemini")
+        raise RuntimeError("503 unavailable")
+
+    async def fake_fallback(*_args: Any, **_kwargs: Any) -> LLMResult:
+        calls.append("fallback")
+        return LLMResult(
+            text="Fallback reply",
+            usage=LLMUsage(5, 3, 8),
+            provider="fallback",
+            model="fallback-model",
+        )
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("FALLBACK_LLM_API_KEY", "fb-key")
+    monkeypatch.setattr(adapter, "_call_gemini", fake_gemini)
+    monkeypatch.setattr(adapter, "_call_openai_fallback", fake_fallback)
+
+    import anyio
+
+    res = anyio.run(
+        lambda: adapter.generate(
+            system_prompt="sys",
+            messages=[{"role": "user", "content": "hi"}],
+            tools=[],
+        )
+    )
+    assert calls == ["gemini", "fallback"]
+    assert res.provider == "fallback"
+    assert res.text == "Fallback reply"
+
+
+def test_built_frontend_served_at_root(client: TestClient) -> None:
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert "text/html" in resp.headers.get("content-type", "")
+    assert '<div id="root"></div>' in resp.text

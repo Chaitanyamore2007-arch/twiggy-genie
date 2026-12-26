@@ -185,6 +185,8 @@ def add_to_cart(
     *,
     dish_id: str,
     quantity: int = 1,
+    set_quantity: bool = False,
+    replace_dish_id: str | None = None,
     extra_allergens: list[str] | None = None,
     extra_budget: int | None = None,
 ) -> dict[str, Any]:
@@ -234,6 +236,20 @@ def add_to_cart(
                 (user_id,),
             )
             existing_cart = cur.fetchone()
+
+            if replace_dish_id and replace_dish_id != dish_id:
+                cur.execute(
+                    "DELETE FROM cart_items WHERE user_id = %s AND dish_id = %s",
+                    (user_id, replace_dish_id),
+                )
+                cur.execute(
+                    "SELECT 1 FROM cart_items WHERE user_id = %s LIMIT 1",
+                    (user_id,),
+                )
+                if cur.fetchone() is None and existing_cart is not None:
+                    cur.execute("DELETE FROM carts WHERE user_id = %s", (user_id,))
+                    existing_cart = None
+
             if existing_cart is not None and existing_cart["restaurant_id"] != restaurant["id"]:
                 raise AppError(
                     code="mixed_restaurant_cart",
@@ -244,12 +260,15 @@ def add_to_cart(
                     status_code=409,
                 )
 
-            cur.execute(
-                "SELECT quantity FROM cart_items WHERE user_id = %s AND dish_id = %s",
-                (user_id, dish_id),
-            )
-            existing_item = cur.fetchone()
-            new_qty = quantity + (int(existing_item["quantity"]) if existing_item else 0)
+            if set_quantity:
+                new_qty = quantity
+            else:
+                cur.execute(
+                    "SELECT quantity FROM cart_items WHERE user_id = %s AND dish_id = %s",
+                    (user_id, dish_id),
+                )
+                existing_item = cur.fetchone()
+                new_qty = quantity + (int(existing_item["quantity"]) if existing_item else 0)
             if new_qty > MAX_ITEM_QUANTITY:
                 raise AppError(
                     code="invalid_quantity",

@@ -51,6 +51,23 @@ KNOWN_CITIES = (
 )
 
 
+# LLM defaults
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+MAX_CHAT_HISTORY_MESSAGES = 10
+MAX_GENIE_TOOL_STEPS = 8
+
+
+def get_gemini_model() -> str:
+    """Return configured Gemini model name supporting tool calling."""
+    return (os.getenv("GEMINI_MODEL") or DEFAULT_GEMINI_MODEL).strip()
+
+
+def get_gemini_api_key() -> str | None:
+    """Return Gemini API key from environment without logging its value."""
+    val = os.getenv("GEMINI_API_KEY")
+    return val.strip() if val and val.strip() else None
+
+
 def get_database_url() -> str:
     """Return the pooled Postgres connection string for runtime queries."""
     url = os.getenv("DATABASE_URL")

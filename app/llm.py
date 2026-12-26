@@ -1,0 +1,429 @@
+"""Single LLM adapter supporting Gemini (primary), configured fallback, retries, and token logging."""
+
+from __future__ import annotations
+
+import asyncio
+import copy
+import logging
+import os
+import random
+from dataclasses import dataclass, field
+from typing import Any
+
+import httpx
+
+from app.config import get_gemini_api_key, get_gemini_model
+
+logger = logging.getLogger(__name__)
+
+_RETRYABLE_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
+
+
+@dataclass
+class ToolCallRequest:
+    """Normalized tool call emitted by an LLM."""
+
+    id: str
+    name: str
+    arguments: dict[str, Any]
+
+
+@dataclass
+class LLMUsage:
+    """Token counts reported by the LLM provider."""
+
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    total_tokens: int = 0
+
+
+@dataclass
+class LLMResult:
+    """Normalized completion returned by the LLM adapter."""
+
+    text: str
+    tool_calls: list[ToolCallRequest] = field(default_factory=list)
+    raw_assistant_parts: list[dict[str, Any]] = field(default_factory=list)
+    usage: LLMUsage = field(default_factory=LLMUsage)
+    provider: str = ""
+    model: str = ""
+
+
+def sanitize_gemini_schema(schema: dict[str, Any]) -> dict[str, Any]:
+    """Convert JSON Schema / Pydantic v2 schema into Gemini-compatible function parameter schema."""
+    node = copy.deepcopy(schema)
+
+    def _clean(obj: Any) -> Any:
+        if isinstance(obj, list):
+            return [_clean(item) for item in obj]
+        if not isinstance(obj, dict):
+            return obj
+
+        if "anyOf" in obj and isinstance(obj["anyOf"], list):
+            non_null = [
+                branch
+                for branch in obj["anyOf"]
+                if isinstance(branch, dict) and branch.get("type") != "null"
+            ]
+            if non_null:
+                chosen = copy.deepcopy(non_null[0])
+                if "description" in obj and "description" not in chosen:
+                    chosen["description"] = obj["description"]
+                obj = chosen
+
+        cleaned: dict[str, Any] = {}
+        for k, v in obj.items():
+            if k in ("$schema", "$defs", "title", "additionalProperties", "default"):
+                continue
+            if k == "properties" and isinstance(v, dict):
+                cleaned["properties"] = {pk: _clean(pv) for pk, pv in v.items()}
+            elif k == "items":
+                cleaned["items"] = _clean(v)
+            else:
+                cleaned[k] = _clean(v)
+        return cleaned
+
+    result = _clean(node)
+    if not isinstance(result, dict):
+        return {"type": "object", "properties": {}}
+    result.setdefault("type", "object")
+    if result.get("type") == "object" and "properties" not in result:
+        result["properties"] = {}
+    return result
+
+
+def _to_gemini_payload(
+    system_prompt: str,
+    messages: list[dict[str, Any]],
+    tools: list[dict[str, Any]],
+) -> dict[str, Any]:
+    contents: list[dict[str, Any]] = []
+    for msg in messages:
+        role = msg["role"]
+        if role == "user":
+            contents.append({"role": "user", "parts": [{"text": msg["content"]}]})
+        elif role == "assistant":
+            raw_parts = msg.get("gemini_parts")
+            if raw_parts:
+                contents.append({"role": "model", "parts": raw_parts})
+            else:
+                parts: list[dict[str, Any]] = []
+                if msg.get("content"):
+                    parts.append({"text": msg["content"]})
+                for tc in msg.get("tool_calls", []):
+                    parts.append(
+                        {"functionCall": {"name": tc["name"], "args": tc["arguments"]}}
+                    )
+                if parts:
+                    contents.append({"role": "model", "parts": parts})
+        elif role == "tool":
+            resp_obj = msg["content"]
+            if not isinstance(resp_obj, dict):
+                resp_obj = {"result": resp_obj}
+            part = {
+                "functionResponse": {
+                    "name": msg["name"],
+                    "response": resp_obj,
+                }
+            }
+            if contents and contents[-1]["role"] == "user" and all(
+                "functionResponse" in p for p in contents[-1]["parts"]
+            ):
+                contents[-1]["parts"].append(part)
+            else:
+                contents.append({"role": "user", "parts": [part]})
+
+    payload: dict[str, Any] = {
+        "system_instruction": {"parts": [{"text": system_prompt}]},
+        "contents": contents,
+        "generationConfig": {"temperature": 0.2},
+    }
+    if tools:
+        payload["tools"] = [
+            {
+                "functionDeclarations": [
+                    {
+                        "name": t["name"],
+                        "description": t["description"],
+                        "parameters": sanitize_gemini_schema(t["inputSchema"]),
+                    }
+                    for t in tools
+                ]
+            }
+        ]
+        payload["toolConfig"] = {"functionCallingConfig": {"mode": "AUTO"}}
+    return payload
+
+
+def _parse_gemini_response(data: dict[str, Any], model: str) -> LLMResult:
+    candidates = data.get("candidates") or []
+    if not candidates:
+        raise RuntimeError("Gemini returned no candidates")
+    parts = candidates[0].get("content", {}).get("parts") or []
+
+    texts: list[str] = []
+    tool_calls: list[ToolCallRequest] = []
+    for idx, part in enumerate(parts):
+        if "text" in part and part["text"]:
+            texts.append(str(part["text"]))
+        if "functionCall" in part:
+            fc = part["functionCall"]
+            tool_calls.append(
+                ToolCallRequest(
+                    id=str(fc.get("id") or f"call_{idx}"),
+                    name=str(fc["name"]),
+                    arguments=dict(fc.get("args") or {}),
+                )
+            )
+
+    um = data.get("usageMetadata") or {}
+    usage = LLMUsage(
+        prompt_tokens=int(um.get("promptTokenCount") or 0),
+        completion_tokens=int(um.get("candidatesTokenCount") or 0),
+        total_tokens=int(um.get("totalTokenCount") or 0),
+    )
+    return LLMResult(
+        text="".join(texts).strip(),
+        tool_calls=tool_calls,
+        raw_assistant_parts=parts,
+        usage=usage,
+        provider="gemini",
+        model=model,
+    )
+
+
+def _to_openai_messages(
+    system_prompt: str,
+    messages: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    import json
+
+    out: list[dict[str, Any]] = [{"role": "system", "content": system_prompt}]
+    for msg in messages:
+        role = msg["role"]
+        if role == "user":
+            out.append({"role": "user", "content": msg["content"]})
+        elif role == "assistant":
+            entry: dict[str, Any] = {
+                "role": "assistant",
+                "content": msg.get("content") or None,
+            }
+            if msg.get("tool_calls"):
+                entry["tool_calls"] = [
+                    {
+                        "id": tc["id"],
+                        "type": "function",
+                        "function": {
+                            "name": tc["name"],
+                            "arguments": json.dumps(tc["arguments"]),
+                        },
+                    }
+                    for tc in msg["tool_calls"]
+                ]
+            out.append(entry)
+        elif role == "tool":
+            out.append(
+                {
+                    "role": "tool",
+                    "tool_call_id": msg["tool_call_id"],
+                    "content": json.dumps(msg["content"]),
+                }
+            )
+    return out
+
+
+class LLMAdapter:
+    """Adapter trying Gemini first (with retries/backoff) and configured fallback provider."""
+
+    def __init__(self, *, max_retries: int = 2, timeout_seconds: float = 40.0) -> None:
+        self.max_retries = max_retries
+        self.timeout_seconds = timeout_seconds
+
+    async def _post_with_backoff(
+        self,
+        url: str,
+        *,
+        headers: dict[str, str],
+        payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        last_exc: Exception | None = None
+        async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
+            for attempt in range(self.max_retries + 1):
+                try:
+                    resp = await client.post(url, headers=headers, json=payload)
+                    if resp.status_code in _RETRYABLE_STATUS_CODES:
+                        last_exc = RuntimeError(
+                            f"Transient LLM HTTP {resp.status_code}"
+                        )
+                        if attempt < self.max_retries:
+                            delay = (0.6 * (2**attempt)) + random.uniform(0.0, 0.25)
+                            await asyncio.sleep(delay)
+                            continue
+                        raise last_exc
+                    resp.raise_for_status()
+                    return resp.json()
+                except (httpx.TimeoutException, httpx.RequestError) as exc:
+                    last_exc = exc
+                    if attempt < self.max_retries:
+                        delay = (0.6 * (2**attempt)) + random.uniform(0.0, 0.25)
+                        await asyncio.sleep(delay)
+                        continue
+                    raise
+        raise last_exc or RuntimeError("LLM request failed")
+
+    async def _call_gemini(
+        self,
+        model: str,
+        api_key: str,
+        system_prompt: str,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+    ) -> LLMResult:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        payload = _to_gemini_payload(system_prompt, messages, tools)
+        data = await self._post_with_backoff(
+            url,
+            headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+            payload=payload,
+        )
+        return _parse_gemini_response(data, model)
+
+    async def _call_openai_fallback(
+        self,
+        system_prompt: str,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+    ) -> LLMResult:
+        import json
+
+        api_key = (
+            os.getenv("FALLBACK_LLM_API_KEY")
+            or os.getenv("OPENAI_API_KEY")
+            or os.getenv("GROQ_API_KEY")
+            or ""
+        ).strip()
+        if not api_key:
+            raise RuntimeError("No fallback LLM API key configured")
+
+        if os.getenv("FALLBACK_LLM_BASE_URL"):
+            base_url = os.getenv("FALLBACK_LLM_BASE_URL", "").rstrip("/")
+        elif os.getenv("GROQ_API_KEY") and not os.getenv("OPENAI_API_KEY"):
+            base_url = "https://api.groq.com/openai/v1"
+        else:
+            base_url = "https://api.openai.com/v1"
+
+        model = (
+            os.getenv("FALLBACK_LLM_MODEL")
+            or ("llama-3.3-70b-versatile" if "groq" in base_url else "gpt-4o-mini")
+        ).strip()
+
+        payload: dict[str, Any] = {
+            "model": model,
+            "messages": _to_openai_messages(system_prompt, messages),
+            "temperature": 0.2,
+        }
+        if tools:
+            payload["tools"] = [
+                {
+                    "type": "function",
+                    "function": {
+                        "name": t["name"],
+                        "description": t["description"],
+                        "parameters": t["inputSchema"],
+                    },
+                }
+                for t in tools
+            ]
+
+        data = await self._post_with_backoff(
+            f"{base_url}/chat/completions",
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            },
+            payload=payload,
+        )
+        choice = data["choices"][0]["message"]
+        parsed_calls: list[ToolCallRequest] = []
+        for idx, tc in enumerate(choice.get("tool_calls") or []):
+            fn = tc.get("function") or {}
+            raw_args = fn.get("arguments") or "{}"
+            args = json.loads(raw_args) if isinstance(raw_args, str) else dict(raw_args)
+            parsed_calls.append(
+                ToolCallRequest(
+                    id=str(tc.get("id") or f"fb_{idx}"),
+                    name=str(fn["name"]),
+                    arguments=args,
+                )
+            )
+        um = data.get("usage") or {}
+        usage = LLMUsage(
+            prompt_tokens=int(um.get("prompt_tokens") or 0),
+            completion_tokens=int(um.get("completion_tokens") or 0),
+            total_tokens=int(um.get("total_tokens") or 0),
+        )
+        return LLMResult(
+            text=str(choice.get("content") or "").strip(),
+            tool_calls=parsed_calls,
+            usage=usage,
+            provider="fallback",
+            model=model,
+        )
+
+    @staticmethod
+    def _log_usage(result: LLMResult) -> LLMResult:
+        logger.info(
+            "LLM call provider=%s model=%s prompt_tokens=%d completion_tokens=%d total_tokens=%d",
+            result.provider,
+            result.model,
+            result.usage.prompt_tokens,
+            result.usage.completion_tokens,
+            result.usage.total_tokens,
+        )
+        return result
+
+    async def generate(
+        self,
+        *,
+        system_prompt: str,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+    ) -> LLMResult:
+        """Generate a turn response using Gemini first, then configured fallback."""
+        gemini_key = get_gemini_api_key()
+        primary_model = get_gemini_model()
+        errors: list[Exception] = []
+
+        if gemini_key:
+            try:
+                return self._log_usage(
+                    await self._call_gemini(
+                        primary_model, gemini_key, system_prompt, messages, tools
+                    )
+                )
+            except Exception as exc:
+                logger.warning("Primary Gemini model %s failed: %s", primary_model, exc)
+                errors.append(exc)
+
+            gemini_fb = (os.getenv("GEMINI_FALLBACK_MODEL") or "").strip()
+            if gemini_fb and gemini_fb != primary_model:
+                try:
+                    return self._log_usage(
+                        await self._call_gemini(
+                            gemini_fb, gemini_key, system_prompt, messages, tools
+                        )
+                    )
+                except Exception as exc:
+                    logger.warning("Fallback Gemini model %s failed: %s", gemini_fb, exc)
+                    errors.append(exc)
+
+        if (
+            os.getenv("FALLBACK_LLM_API_KEY")
+            or os.getenv("OPENAI_API_KEY")
+            or os.getenv("GROQ_API_KEY")
+        ):
+            return self._log_usage(
+                await self._call_openai_fallback(system_prompt, messages, tools)
+            )
+
+        raise errors[-1] if errors else RuntimeError("No LLM provider key configured")
