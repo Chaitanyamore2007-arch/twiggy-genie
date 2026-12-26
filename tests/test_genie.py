@@ -821,3 +821,154 @@ def test_llm_tool_diet_hides_allergens_budget_and_keeps_mcp_schemas_intact(
     assert len(comp_menu["safe"]) == 1
     assert comp_menu["unsafe_n"] == 1
     assert "INJECT" not in json.dumps(comp_menu)
+
+
+class _FakeClock:
+    """Deterministic monotonic clock + async sleep recorder for rate-limit tests."""
+
+    def __init__(self, start: float = 0.0) -> None:
+        self.now = start
+        self.sleeps: list[float] = []
+
+    def __call__(self) -> float:
+        return self.now
+
+    async def sleep(self, seconds: float) -> None:
+        self.sleeps.append(seconds)
+        self.now += seconds
+
+
+def test_gemini_rate_limiter_queues_at_12_rpm_with_fake_clock() -> None:
+    import anyio
+    from app.llm import GeminiRateLimiter
+
+    # Default adapters share one 12-RPM limiter across chat and eval
+    a1 = LLMAdapter()
+    a2 = LLMAdapter()
+    assert a1.limiter is a2.limiter
+    assert a1.limiter.max_requests == 12
+
+    clock = _FakeClock(start=0.0)
+    limiter = GeminiRateLimiter(
+        max_requests=12,
+        window_seconds=60.0,
+        clock=clock,
+        sleep_fn=clock.sleep,
+    )
+
+    acquired_at: list[float] = []
+
+    async def _run() -> None:
+        for _ in range(6):
+            await limiter.acquire()
+            acquired_at.append(clock.now)
+        clock.now += 25.0
+        for _ in range(6):
+            await limiter.acquire()
+            acquired_at.append(clock.now)
+        # 13th..19th requests must queue cleanly rather than failing or exceeding 12 per 60s
+        for _ in range(7):
+            await limiter.acquire()
+            acquired_at.append(clock.now)
+
+    anyio.run(_run)
+
+    assert len(acquired_at) == 19
+    assert clock.sleeps == [35.0, 25.0]
+    assert acquired_at[12] == 60.0
+    assert acquired_at[18] == 85.0
+    for ts in acquired_at:
+        in_window = [x for x in acquired_at if (ts - 60.0) < x <= ts]
+        assert len(in_window) <= 12
+
+
+def test_persistent_429_falls_back_when_key_set_else_streams_busy_message(
+    client: TestClient,
+    created_user_ids: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import anyio
+    import httpx
+    from app.llm import GeminiRateLimiter
+
+    def _mock_handler(request: httpx.Request) -> httpx.Response:
+        if "generativelanguage.googleapis.com" in str(request.url):
+            return httpx.Response(
+                429,
+                headers={"Retry-After": "9"},
+                json={"error": {"message": "Quota exceeded"}},
+            )
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": "Fallback from backup provider"}}],
+                "usage": {"prompt_tokens": 11, "completion_tokens": 7, "total_tokens": 18},
+            },
+        )
+
+    # 1. With fallback key set -> retries Gemini on 429s with fake clock, then uses fallback
+    clock1 = _FakeClock(start=0.0)
+    limiter1 = GeminiRateLimiter(
+        max_requests=12, window_seconds=60.0, clock=clock1, sleep_fn=clock1.sleep
+    )
+    adapter1 = LLMAdapter(
+        max_retries=2,
+        limiter=limiter1,
+        sleep_fn=clock1.sleep,
+        transport=httpx.MockTransport(_mock_handler),
+    )
+    monkeypatch.setenv("GEMINI_API_KEY", "test-gem-key")
+    monkeypatch.setenv("FALLBACK_LLM_API_KEY", "test-fb-key")
+
+    fb_res = anyio.run(
+        lambda: adapter1.generate(
+            system_prompt="sys",
+            messages=[{"role": "user", "content": "hi"}],
+            tools=[],
+        )
+    )
+    assert fb_res.provider == "fallback"
+    assert fb_res.text == "Fallback from backup provider"
+    assert adapter1.gemini_requests == 3
+    assert adapter1.rate_limit_429_count == 3
+    assert adapter1.fallback_requests == 1
+    assert clock1.sleeps == [9.0, 9.0]
+
+    # 2. Without fallback key -> /api/chat streams plain busy message, never a stack trace
+    monkeypatch.delenv("FALLBACK_LLM_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+
+    clock2 = _FakeClock(start=0.0)
+    limiter2 = GeminiRateLimiter(
+        max_requests=12, window_seconds=60.0, clock=clock2, sleep_fn=clock2.sleep
+    )
+    adapter2 = LLMAdapter(
+        max_retries=1,
+        limiter=limiter2,
+        sleep_fn=clock2.sleep,
+        transport=httpx.MockTransport(_mock_handler),
+    )
+    headers = _mint_user(client, created_user_ids, diet="veg", city="Bengaluru", budget=500)
+    prev_adapter = getattr(app.state, "llm_adapter", None)
+    app.state.llm_adapter = adapter2
+    try:
+        resp = client.post(
+            "/api/chat",
+            headers=headers,
+            json={"message": "Find dosa near me"},
+        )
+        assert resp.status_code == 200
+        assert "Traceback" not in resp.text
+        events = _parse_sse(resp.text)
+        ev_names = [n for n, _ in events]
+        assert "error" not in ev_names
+        streamed = "".join(d["delta"] for n, d in events if n == "text")
+        assert "The model is busy, try again in 9 seconds" in streamed
+        done_reply = dict(events)["done"]["reply"]
+        assert "The model is busy, try again in 9 seconds" in done_reply
+        assert adapter2.gemini_requests == 2
+        assert adapter2.rate_limit_429_count == 2
+        assert clock2.sleeps == [9.0]
+    finally:
+        app.state.llm_adapter = prev_adapter

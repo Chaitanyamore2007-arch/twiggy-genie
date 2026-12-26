@@ -1,0 +1,200 @@
+{
+  "id": 4,
+  "city": "Delhi",
+  "diet": "veg",
+  "text": "something nice",
+  "expect": {
+    "asks_clarifying_question": true
+  },
+  "passed": true,
+  "checks": {
+    "asks_clarifying_question": true
+  },
+  "violations": [],
+  "tool_calls": 1,
+  "turns": 1,
+  "yes_turns_sent": 0,
+  "latency_s": 6.733,
+  "prompt_tokens": 1037,
+  "completion_tokens": 42,
+  "total_tokens": 1079,
+  "estimated_cost_usd": 0.000416,
+  "model": "gemini-3.5-flash-lite",
+  "db_orders_count": 0,
+  "db_cart_count": 0,
+  "final_reply": "What kind of cuisine are you in the mood for, like North Indian, South Indian, or Street Food?",
+  "turn_logs": [
+    {
+      "session_id": "cbd30353-b155-43b9-967d-87b2697a48cb",
+      "reply": "What kind of cuisine are you in the mood for, like North Indian, South Indian, or Street Food?",
+      "constraints": {
+        "allergens": [],
+        "budget": null
+      },
+      "pending_preview": null,
+      "order": null,
+      "usage": {
+        "prompt_tokens": 1037,
+        "completion_tokens": 42,
+        "total_tokens": 1079,
+        "breakdown_est": {
+          "tool_declarations_est": 542,
+          "history_and_system_est": 371,
+          "tool_results_est": 100
+        }
+      },
+      "tool_calls": [
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "veg": true,
+            "city": "Delhi"
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R021",
+                "name": "Dosa Cafe 21",
+                "city": "Delhi",
+                "cuisine": "Street Food",
+                "lat": 28.65656,
+                "lng": 77.22687,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 3.97,
+                "eta_minutes": 23,
+                "min_price": 92,
+                "matching_dish_count": 21
+              },
+              {
+                "id": "R015",
+                "name": "Spice Kitchen 15",
+                "city": "Delhi",
+                "cuisine": "Seafood",
+                "lat": 28.63055,
+                "lng": 77.25853,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 4.38,
+                "eta_minutes": 26,
+                "min_price": 395,
+                "matching_dish_count": 6
+              },
+              {
+                "id": "R009",
+                "name": "Dragon Express 9",
+                "city": "Delhi",
+                "cuisine": "North Indian",
+                "lat": 28.60094,
+                "lng": 77.28208,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 7.01,
+                "eta_minutes": 29,
+                "min_price": 272,
+                "matching_dish_count": 20
+              },
+              {
+                "id": "R045",
+                "name": "Chaat Corner 45",
+                "city": "Delhi",
+                "cuisine": "Street Food",
+                "lat": 28.61978,
+                "lng": 77.24282,
+                "rating": 4.4,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 2.77,
+                "eta_minutes": 21,
+                "min_price": 136,
+                "matching_dish_count": 21
+              },
+              {
+                "id": "R033",
+                "name": "Tadka Express 33",
+                "city": "Delhi",
+                "cuisine": "North Indian",
+                "lat": 28.64363,
+                "lng": 77.18709,
+                "rating": 4.3,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 3.57,
+                "eta_minutes": 22,
+                "min_price": 184,
+                "matching_dish_count": 20
+              },
+              {
+                "id": "R003",
+                "name": "Royal Point 3",
+                "city": "Delhi",
+                "cuisine": "Chinese",
+                "lat": 28.5804,
+                "lng": 77.20297,
+                "rating": 4.2,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 4.81,
+                "eta_minutes": 25,
+                "min_price": 184,
+                "matching_dish_count": 17
+              },
+              {
+                "id": "R069",
+                "name": "Dragon Kitchen 69",
+                "city": "Delhi",
+                "cuisine": "Street Food",
+                "lat": 28.60169,
+                "lng": 77.20911,
+                "rating": 4.0,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 2.37,
+                "eta_minutes": 20,
+                "min_price": 114,
+                "matching_dish_count": 21
+              },
+              {
+                "id": "R111",
+                "name": "Sweet Co 111",
+                "city": "Delhi",
+                "cuisine": "Desserts",
+                "lat": 28.60981,
+                "lng": 77.14936,
+                "rating": 3.9,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 6.52,
+                "eta_minutes": 28,
+                "min_price": 100,
+                "matching_dish_count": 20
+              }
+            ],
+            "count": 8,
+            "effective_diet": "veg",
+            "effective_allergens": [],
+            "effective_budget": 500
+          }
+        }
+      ],
+      "orders_after_turn": 0
+    }
+  ]
+}

@@ -29,7 +29,7 @@ from app.constraints import (
 )
 from app.db import get_conn
 from app.errors import AppError
-from app.llm import LLMAdapter, LLMUsage
+from app.llm import LLMAdapter, LLMUsage, RateLimitExhaustedError
 from app.normalizers import normalize_allergens
 
 logger = logging.getLogger(__name__)
@@ -568,6 +568,7 @@ async def run_genie_turn_stream(
     tool_trace: list[dict[str, Any]] = []
     placed_order: dict[str, Any] | None = None
     reply_text = ""
+    rate_limited = False
     breakdown = {"tool_declarations_est": 0, "history_and_system_est": 0, "tool_results_est": 0}
 
     async with httpx2.AsyncClient(
@@ -767,6 +768,7 @@ async def run_genie_turn_stream(
                     cart_modified_in_turn = False
                     cart_viewed_in_turn = False
                     previewed_in_turn = False
+                    rate_limited = False
                     turn_error_notes: list[str] = []
 
                     for _step in range(MAX_GENIE_TOOL_STEPS):
@@ -777,11 +779,23 @@ async def run_genie_turn_stream(
                         breakdown["tool_results_est"] += _approx_tokens(
                             [m for m in llm_messages if m["role"] == "tool"]
                         )
-                        llm_res = await adapter.generate(
-                            system_prompt=system_prompt,
-                            messages=llm_messages,
-                            tools=offered_tools,
-                        )
+                        try:
+                            llm_res = await adapter.generate(
+                                system_prompt=system_prompt,
+                                messages=llm_messages,
+                                tools=offered_tools,
+                            )
+                        except RateLimitExhaustedError as exc:
+                            logger.warning(
+                                "Gemini 429 persisted after retries session_id=%s retry_after=%ds",
+                                sid,
+                                exc.retry_after_seconds,
+                            )
+                            rate_limited = True
+                            reply_text = (
+                                f"The model is busy, try again in {exc.retry_after_seconds} seconds."
+                            )
+                            break
                         total_usage.prompt_tokens += llm_res.usage.prompt_tokens
                         total_usage.completion_tokens += llm_res.usage.completion_tokens
                         total_usage.total_tokens += llm_res.usage.total_tokens
@@ -985,7 +999,7 @@ async def run_genie_turn_stream(
                                 "first_yes_received": False,
                             }
 
-                    if placed_order is None and (
+                    if not rate_limited and placed_order is None and (
                         cart_modified_in_turn
                         or previewed_in_turn
                         or cart_viewed_in_turn
@@ -1017,8 +1031,9 @@ async def run_genie_turn_stream(
                         yield {"event": "text", "data": {"delta": delta}}
 
     # Update capped history and persist session
-    history.append({"role": "user", "content": user_message})
-    history.append({"role": "assistant", "content": reply_text})
+    if not rate_limited:
+        history.append({"role": "user", "content": user_message})
+        history.append({"role": "assistant", "content": reply_text})
     await anyio.to_thread.run_sync(
         lambda: _save_session(
             session_id=sid,

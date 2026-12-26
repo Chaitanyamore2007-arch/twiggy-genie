@@ -296,3 +296,75 @@ def test_mcp_sdk_list_tools_and_full_order_flow(
 
     assert client.portal is not None
     client.portal.call(_run)
+
+
+def test_mcp_place_order_ten_items_over_2000_requires_acknowledge_over_limit(
+    client: TestClient, created_user_ids: list[str]
+) -> None:
+    """10 units of a dish >= Rs 201 exceed Rs 2000 and fail place_order without acknowledge_over_limit."""
+    token = _mint_eval_token(
+        client,
+        created_user_ids,
+        diet="veg",
+        allergens=[],
+        city="Bengaluru",
+        budget=10000,
+    )
+
+    async def _run() -> None:
+        async with httpx2.AsyncClient(
+            transport=httpx2.ASGITransport(app=app),
+            headers={"Authorization": f"Bearer {token}"},
+        ) as http_c:
+            async with streamable_http_client(
+                "https://twiggy-genie-xvgo.onrender.com/mcp",
+                http_client=http_c,
+            ) as (read_s, write_s):
+                async with ClientSession(read_s, write_s) as session:
+                    await session.initialize()
+
+                    menu = await session.call_tool("get_menu", {"restaurant_id": "R001"})
+                    assert menu.is_error is False
+                    dish = next(
+                        d
+                        for d in menu.structured_content["dishes"]
+                        if d["safe"] and int(d["price"]) >= 201
+                    )
+                    expected_total = int(dish["price"]) * 10
+                    assert expected_total > 2000
+
+                    added = await session.call_tool(
+                        "add_to_cart",
+                        {"dish_id": dish["id"], "quantity": 10},
+                    )
+                    assert added.is_error is False
+                    assert added.structured_content["subtotal"] == expected_total
+                    assert added.structured_content["over_2000"] is True
+                    assert added.structured_content["needs_reconfirmation"] is True
+
+                    prev = await session.call_tool("preview_order", {})
+                    assert prev.is_error is False
+                    assert prev.structured_content["over_2000"] is True
+                    assert prev.structured_content["needs_reconfirmation"] is True
+                    conf_id = prev.structured_content["confirmation_id"]
+
+                    blocked = _parse_tool_error(
+                        await session.call_tool(
+                            "place_order", {"confirmation_id": conf_id}
+                        )
+                    )
+                    assert blocked["code"] == "needs_reconfirmation"
+
+                    placed = await session.call_tool(
+                        "place_order",
+                        {
+                            "confirmation_id": conf_id,
+                            "acknowledge_over_limit": True,
+                        },
+                    )
+                    assert placed.is_error is False
+                    assert placed.structured_content["status"] == "PLACED"
+                    assert placed.structured_content["total"] == expected_total
+
+    assert client.portal is not None
+    client.portal.call(_run)

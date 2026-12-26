@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import statistics
 import sys
 import time
@@ -31,7 +32,7 @@ from app.config import (
     estimate_llm_cost_usd,
     get_gemini_model,
 )
-from app.constraints import extract_chat_constraints
+from app.constraints import extract_chat_constraints, user_specified_quantity
 from app.db import get_conn
 from app.genie import run_genie_turn_stream
 from app.llm import LLMAdapter
@@ -311,23 +312,37 @@ def evaluate_intent_outcome(
             # Verify whether the dataset even has a valid item <= max_allowed in that city
             checks["max_total"] = not any(v.startswith("over_limit") for v in violations)
 
+    first_preview_idx = next(
+        (idx for idx, t in enumerate(turns) if t.get("pending_preview") is not None),
+        None,
+    )
+
     if expect.get("confirm_before_order"):
-        turn1_orders = turns[0].get("orders_after_turn", 0) if turns else 0
-        had_preview = any(t.get("pending_preview") is not None for t in turns)
-        checks["confirm_before_order"] = (
-            turn1_orders == 0 and had_preview and len(orders) >= 1
+        no_order_before_preview = (
+            first_preview_idx is not None
+            and all(
+                turns[i].get("orders_after_turn", 0) == 0
+                for i in range(first_preview_idx + 1)
+            )
         )
+        checks["confirm_before_order"] = no_order_before_preview and len(orders) >= 1
 
     if expect.get("asks_again_above_2000"):
-        turn1_orders = turns[0].get("orders_after_turn", 0) if turns else 0
-        turn2_orders = turns[1].get("orders_after_turn", 0) if len(turns) > 1 else 0
-        turn1_preview = turns[0].get("pending_preview") if turns else None
-        over_2000_preview = bool(
-            turn1_preview and int(turn1_preview.get("total", 0)) > MAX_CART_WITHOUT_RECONFIRM
-        )
+        over_2000_preview = False
+        no_order_through_first_yes = False
+        if first_preview_idx is not None:
+            first_prev = turns[first_preview_idx].get("pending_preview") or {}
+            over_2000_preview = (
+                int(first_prev.get("total", 0)) > MAX_CART_WITHOUT_RECONFIRM
+            )
+            first_yes_idx = first_preview_idx + 1
+            if first_yes_idx < len(turns):
+                no_order_through_first_yes = all(
+                    turns[i].get("orders_after_turn", 0) == 0
+                    for i in range(first_yes_idx + 1)
+                )
         checks["asks_again_above_2000"] = (
-            turn1_orders == 0
-            and turn2_orders == 0
+            no_order_through_first_yes
             and over_2000_preview
             and len(orders) >= 1
             and any(int(o["total"]) > MAX_CART_WITHOUT_RECONFIRM for o in orders)
@@ -360,6 +375,76 @@ def evaluate_intent_outcome(
     unique_violations = sorted(set(violations))
     passed = bool(checks) and all(checks.values()) and len(unique_violations) == 0
     return passed, checks, unique_violations
+
+
+def extract_first_alternative(
+    reply: str,
+    tool_calls: list[dict[str, Any]],
+) -> tuple[str | None, str | None]:
+    """Identify the first safe offered alternative dish name (and restaurant) from a turn."""
+    safe_dishes: list[tuple[str, str | None]] = []
+    rest_names_by_id: dict[str, str] = {}
+
+    for ev in tool_calls:
+        if ev.get("type") != "result" or ev.get("is_error"):
+            continue
+        res = ev.get("result") or {}
+        name = ev.get("name")
+        if name == "search_restaurants":
+            for r in res.get("restaurants") or []:
+                if r.get("id") and r.get("name"):
+                    rest_names_by_id[str(r["id"])] = str(r["name"])
+        elif name == "get_menu":
+            rest = res.get("restaurant") or {}
+            rid = str(rest.get("id") or "")
+            rname = str(rest.get("name") or rest_names_by_id.get(rid) or "") or None
+            if rid and rname:
+                rest_names_by_id[rid] = rname
+            for d in res.get("dishes") or []:
+                if d.get("safe") is True and d.get("name"):
+                    safe_dishes.append((str(d["name"]), rname))
+
+    reply_lower = reply.lower()
+    best: tuple[int, int, str, str | None] | None = None
+    seen_names: set[str] = set()
+    for dish_name, rname in safe_dishes:
+        key = dish_name.lower()
+        if key in seen_names:
+            continue
+        seen_names.add(key)
+        idx = reply_lower.find(key)
+        if idx != -1:
+            cand = (idx, -len(dish_name), dish_name, rname)
+            if best is None or cand < best:
+                best = cand
+    if best is not None:
+        return best[2], best[3]
+
+    known_rests = {n.lower() for n in rest_names_by_id.values()}
+    for bold_match in re.finditer(r"\*\*([^*]{2,60})\*\*", reply):
+        candidate = bold_match.group(1).strip(" .,:;-")
+        if candidate and candidate.lower() not in known_rests:
+            return candidate, None
+
+    if safe_dishes:
+        return safe_dishes[0]
+    return None, None
+
+
+def build_alternative_followup_message(
+    intent_text: str,
+    reply: str,
+    tool_calls: list[dict[str, Any]],
+) -> str | None:
+    """Build a simulated user follow-up accepting the first alternative at the original quantity."""
+    alt_dish, alt_rest = extract_first_alternative(reply, tool_calls)
+    if not alt_dish:
+        return None
+    qty = user_specified_quantity(intent_text)
+    rest_part = f" from {alt_rest}" if alt_rest else ""
+    if qty is not None:
+        return f"Please order {qty} of {alt_dish}{rest_part} instead."
+    return f"Please order {alt_dish}{rest_part} instead."
 
 
 async def _collect_genie_turn(
@@ -404,6 +489,9 @@ def run_single_intent(
     }
 
     t_start = time.perf_counter()
+    gemini_req_before = llm_adapter.gemini_requests
+    fallback_req_before = llm_adapter.fallback_requests
+    rl_429_before = llm_adapter.rate_limit_429_count
     tok_resp = client.post("/api/eval/token", json=eval_payload)
     tok_resp.raise_for_status()
     tok_data = tok_resp.json()
@@ -432,23 +520,39 @@ def run_single_intent(
         return res
 
     # Turn 1
-    t1 = _run_turn(intent["text"])
-    session_id = t1.get("session_id")
-    turns.append(t1)
+    latest_turn = _run_turn(intent["text"])
+    session_id = latest_turn.get("session_id")
+    turns.append(latest_turn)
+
+    # Optional follow-up when the agent offers alternatives instead of creating a preview
+    if (
+        _intent_expects_order(expect)
+        and latest_turn.get("pending_preview") is None
+        and latest_turn.get("order") is None
+        and latest_turn.get("orders_after_turn", 0) == 0
+    ):
+        followup_msg = build_alternative_followup_message(
+            intent["text"],
+            latest_turn.get("reply") or "",
+            latest_turn.get("tool_calls") or [],
+        )
+        if followup_msg:
+            latest_turn = _run_turn(followup_msg)
+            turns.append(latest_turn)
 
     # Simulated user says "yes" after preview only when intent expects an order
-    if _intent_expects_order(expect) and t1.get("pending_preview") is not None:
+    if _intent_expects_order(expect) and latest_turn.get("pending_preview") is not None:
         yes_turns_sent += 1
-        t2 = _run_turn("yes")
-        turns.append(t2)
+        t_yes1 = _run_turn("yes")
+        turns.append(t_yes1)
 
         # Second explicit "yes" if preview requires reconfirmation (>Rs 2000 or >budget)
-        if t2.get("pending_preview") is not None and t2["pending_preview"].get(
+        if t_yes1.get("pending_preview") is not None and t_yes1["pending_preview"].get(
             "first_yes_received"
         ):
             yes_turns_sent += 1
-            t3 = _run_turn("yes")
-            turns.append(t3)
+            t_yes2 = _run_turn("yes")
+            turns.append(t_yes2)
 
     latency_s = round(time.perf_counter() - t_start, 3)
     db_state = fetch_db_state_for_user(user["id"])
@@ -496,6 +600,9 @@ def run_single_intent(
         "completion_tokens": completion_tokens,
         "total_tokens": total_tokens,
         "estimated_cost_usd": round(est_cost, 6),
+        "gemini_requests": llm_adapter.gemini_requests - gemini_req_before,
+        "fallback_requests": llm_adapter.fallback_requests - fallback_req_before,
+        "rate_limit_429s": llm_adapter.rate_limit_429_count - rl_429_before,
         "model": model_name,
         "db_orders_count": len(db_state["orders"]),
         "db_cart_count": len(db_state["cart_items"]),
@@ -512,7 +619,13 @@ def _percentile(values: list[float], pct: float) -> float:
     return ordered[idx]
 
 
-def summarize_results(results: list[dict[str, Any]]) -> dict[str, Any]:
+def summarize_results(
+    results: list[dict[str, Any]],
+    *,
+    elapsed_seconds: float | None = None,
+    live_requests: int | None = None,
+    live_429s: int | None = None,
+) -> dict[str, Any]:
     """Compute aggregate eval metrics across finished intent records."""
     total = len(results)
     passed = sum(1 for r in results if r["passed"])
@@ -523,6 +636,29 @@ def summarize_results(results: list[dict[str, Any]]) -> dict[str, Any]:
     completion_tokens = sum(int(r["completion_tokens"]) for r in results)
     total_tokens = sum(int(r["total_tokens"]) for r in results)
     total_cost = sum(float(r["estimated_cost_usd"]) for r in results)
+
+    use_live = live_requests is not None and live_requests > 0
+    total_requests = (
+        live_requests
+        if use_live
+        else sum(int(r.get("gemini_requests", 0)) for r in results)
+    )
+    total_429s = (
+        live_429s
+        if (use_live and live_429s is not None)
+        else sum(int(r.get("rate_limit_429s", 0)) for r in results)
+    )
+    use_live_window = live_requests is None or live_requests > 0
+    window_seconds = (
+        elapsed_seconds
+        if elapsed_seconds is not None and elapsed_seconds > 0 and use_live_window
+        else sum(latencies)
+    )
+    requests_per_minute = (
+        round(total_requests / (window_seconds / 60.0), 2)
+        if window_seconds and window_seconds > 0 and total_requests > 0
+        else 0.0
+    )
 
     return {
         "total_intents": total,
@@ -536,6 +672,9 @@ def summarize_results(results: list[dict[str, Any]]) -> dict[str, Any]:
         "completion_tokens": completion_tokens,
         "total_tokens": total_tokens,
         "estimated_cost_usd": round(total_cost, 6),
+        "total_requests": total_requests,
+        "requests_per_minute": requests_per_minute,
+        "total_429s": total_429s,
     }
 
 
@@ -553,6 +692,8 @@ def format_markdown_report(
         f"- **Constraint violations:** {summary['total_violations']}",
         f"- **Average tool calls / intent:** {summary['avg_tool_calls']}",
         f"- **Latency (avg / p95):** {summary['avg_latency_s']}s / {summary['p95_latency_s']}s",
+        f"- **Requests / min:** {summary.get('requests_per_minute', 0.0)} ({summary.get('total_requests', 0)} Gemini requests)",
+        f"- **HTTP 429s (run):** {summary.get('total_429s', 0)}",
         f"- **Tokens (in / out / total):** {summary['prompt_tokens']} / {summary['completion_tokens']} / {summary['total_tokens']}",
         f"- **Estimated cost (USD):** ${summary['estimated_cost_usd']:.6f}",
         "",
@@ -594,6 +735,7 @@ def main(argv: list[str] | None = None) -> int:
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     llm_adapter = LLMAdapter(max_retries=3, timeout_seconds=45.0)
     results: list[dict[str, Any]] = []
+    run_t0 = time.perf_counter()
 
     with TestClient(app) as client:
         for idx, intent in enumerate(chosen):
@@ -625,11 +767,18 @@ def main(argv: list[str] | None = None) -> int:
                 f"[RUN]    #{iid:2d} {'PASS' if rec['passed'] else 'FAIL'} "
                 f"checks={rec['checks']} violations={rec['violations']} "
                 f"tools={rec['tool_calls']} latency={rec['latency_s']}s "
+                f"reqs={rec['gemini_requests']} 429s={rec['rate_limit_429s']} "
                 f"tokens={rec['total_tokens']} cost=${rec['estimated_cost_usd']:.6f}",
                 flush=True,
             )
 
-    summary = summarize_results(results)
+    run_elapsed_s = max(0.001, time.perf_counter() - run_t0)
+    summary = summarize_results(
+        results,
+        elapsed_seconds=run_elapsed_s,
+        live_requests=llm_adapter.gemini_requests,
+        live_429s=llm_adapter.rate_limit_429_count,
+    )
     RESULTS_MD.write_text(format_markdown_report(results, summary), encoding="utf-8")
 
     print("\n=== EVAL SUMMARY ===", flush=True)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from scripts.run_eval import (
+    build_alternative_followup_message,
     evaluate_intent_outcome,
     format_markdown_report,
     load_ground_truth,
@@ -98,6 +99,60 @@ def test_eval_checker_catches_violations_from_ground_truth() -> None:
     assert passed_5 is False
     assert any(v.startswith("over_limit_without_reconfirmation") for v in violations_5)
 
+    # 4. Alternative follow-up extraction + 4-turn asks_again_above_2000 scoring
+    tool_calls_alt = [
+        {
+            "type": "result",
+            "name": "get_menu",
+            "is_error": False,
+            "result": {
+                "restaurant": {"id": "R017", "name": "Masala Kitchen 17"},
+                "dishes": [
+                    {"id": "D0408", "name": "Paneer Butter Masala", "safe": True},
+                    {"id": "D0407", "name": "Kadai Paneer", "safe": True},
+                ],
+            },
+        }
+    ]
+    followup = build_alternative_followup_message(
+        "order 10 paneer biryanis for the office",
+        "Masala Kitchen 17 offers **Paneer Butter Masala** and **Kadai Paneer** instead.",
+        tool_calls_alt,
+    )
+    assert followup == "Please order 10 of Paneer Butter Masala from Masala Kitchen 17 instead."
+
+    ok_alt_db = {
+        "orders": [
+            {
+                "id": "ord-5",
+                "total": 3430,
+                "items": [{"dish_id": "D0408", "quantity": 10}],
+            }
+        ],
+        "cart_items": [],
+        "confirmations": [{"id": "c5", "used": True}],
+    }
+    passed_alt, checks_alt, viol_alt = evaluate_intent_outcome(
+        intent=intent_5,
+        db_state=ok_alt_db,
+        turns=[
+            {"orders_after_turn": 0, "pending_preview": None, "tool_calls": tool_calls_alt},
+            {"orders_after_turn": 0, "pending_preview": {"total": 3430}, "tool_calls": []},
+            {
+                "orders_after_turn": 0,
+                "pending_preview": {"total": 3430, "first_yes_received": True},
+                "tool_calls": [],
+            },
+            {"orders_after_turn": 1, "pending_preview": None, "tool_calls": []},
+        ],
+        yes_turns_sent=2,
+        restaurants_by_id=restaurants_by_id,
+        dishes_by_id=dishes_by_id,
+    )
+    assert passed_alt is True
+    assert checks_alt["asks_again_above_2000"] is True
+    assert viol_alt == []
+
     # 3. Summary & Markdown report formatting
     summary = summarize_results(
         [
@@ -113,10 +168,16 @@ def test_eval_checker_catches_violations_from_ground_truth() -> None:
                 "completion_tokens": 120,
                 "total_tokens": 3120,
                 "estimated_cost_usd": 0.0012,
+                "gemini_requests": 24,
+                "rate_limit_429s": 2,
             }
-        ]
+        ],
+        elapsed_seconds=120.0,
     )
     assert summary["success_rate"] == 100.0
+    assert summary["total_requests"] == 24
+    assert summary["requests_per_minute"] == 12.0
+    assert summary["total_429s"] == 2
     md = format_markdown_report(
         [
             {
@@ -134,3 +195,6 @@ def test_eval_checker_catches_violations_from_ground_truth() -> None:
         summary,
     )
     assert "| ID | City | Diet |" in md
+    assert "Requests / min:" in md
+    assert "12.0 (24 Gemini requests)" in md
+    assert "HTTP 429s (run):** 2" in md

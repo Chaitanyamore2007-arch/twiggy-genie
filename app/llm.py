@@ -5,8 +5,13 @@ from __future__ import annotations
 import asyncio
 import copy
 import logging
+import math
 import os
 import random
+import threading
+import time
+from collections import deque
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -17,6 +22,74 @@ from app.config import get_gemini_api_key, get_gemini_model
 logger = logging.getLogger(__name__)
 
 _RETRYABLE_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
+GEMINI_MAX_REQUESTS_PER_MINUTE = 12
+GEMINI_RATE_WINDOW_SECONDS = 60.0
+
+
+class RateLimitExhaustedError(RuntimeError):
+    """Raised when Gemini HTTP 429 persists after retries and no fallback succeeds."""
+
+    def __init__(self, retry_after_seconds: int = 15, message: str = "") -> None:
+        self.retry_after_seconds = max(1, int(retry_after_seconds))
+        msg = (
+            message
+            or f"The model is busy, try again in {self.retry_after_seconds} seconds"
+        )
+        super().__init__(msg)
+
+
+class GeminiRateLimiter:
+    """Thread-safe sliding-window client-side rate limiter shared by chat and eval."""
+
+    def __init__(
+        self,
+        *,
+        max_requests: int = GEMINI_MAX_REQUESTS_PER_MINUTE,
+        window_seconds: float = GEMINI_RATE_WINDOW_SECONDS,
+        clock: Callable[[], float] | None = None,
+        sleep_fn: Callable[[float], Awaitable[None]] | None = None,
+    ) -> None:
+        self.max_requests = max_requests
+        self.window_seconds = float(window_seconds)
+        self._clock = clock or time.monotonic
+        self._sleep = sleep_fn or asyncio.sleep
+        self._timestamps: deque[float] = deque()
+        self._mutex = threading.Lock()
+
+    async def acquire(self) -> float:
+        """Queue until a slot is available within the sliding window; returns seconds waited."""
+        waited = 0.0
+        while True:
+            wait_s = 0.0
+            with self._mutex:
+                now = self._clock()
+                while (
+                    self._timestamps
+                    and (now - self._timestamps[0]) + 1e-9 >= self.window_seconds
+                ):
+                    self._timestamps.popleft()
+                if len(self._timestamps) < self.max_requests:
+                    self._timestamps.append(now)
+                    return waited
+                wait_s = max(0.0, self.window_seconds - (now - self._timestamps[0]))
+            await self._sleep(wait_s)
+            waited += wait_s
+
+    def seconds_until_next_slot(self) -> int:
+        """Estimate whole seconds until the next sliding-window slot frees up."""
+        with self._mutex:
+            now = self._clock()
+            while (
+                self._timestamps
+                and (now - self._timestamps[0]) + 1e-9 >= self.window_seconds
+            ):
+                self._timestamps.popleft()
+            if len(self._timestamps) < self.max_requests:
+                return 1
+            return max(1, math.ceil(self.window_seconds - (now - self._timestamps[0])))
+
+
+_SHARED_GEMINI_LIMITER = GeminiRateLimiter()
 
 
 @dataclass
@@ -240,11 +313,37 @@ def _to_openai_messages(
 
 
 class LLMAdapter:
-    """Adapter trying Gemini first (with retries/backoff) and configured fallback provider."""
+    """Adapter trying Gemini first (with 12 RPM limiter, retries/backoff) and configured fallback."""
 
-    def __init__(self, *, max_retries: int = 2, timeout_seconds: float = 40.0) -> None:
+    def __init__(
+        self,
+        *,
+        max_retries: int = 2,
+        timeout_seconds: float = 40.0,
+        limiter: GeminiRateLimiter | None = None,
+        sleep_fn: Callable[[float], Awaitable[None]] | None = None,
+        transport: httpx.AsyncBaseTransport | None = None,
+    ) -> None:
         self.max_retries = max_retries
         self.timeout_seconds = timeout_seconds
+        self.limiter = limiter or _SHARED_GEMINI_LIMITER
+        self._sleep = sleep_fn or asyncio.sleep
+        self._transport = transport
+        self._stats_lock = threading.Lock()
+        self.gemini_requests = 0
+        self.fallback_requests = 0
+        self.rate_limit_429_count = 0
+
+    @staticmethod
+    def _parse_retry_after_seconds(headers: httpx.Headers) -> int | None:
+        raw = headers.get("Retry-After")
+        if not raw:
+            return None
+        try:
+            val = float(raw.strip())
+        except ValueError:
+            return None
+        return max(1, math.ceil(val)) if val > 0 else None
 
     async def _post_with_backoff(
         self,
@@ -252,25 +351,55 @@ class LLMAdapter:
         *,
         headers: dict[str, str],
         payload: dict[str, Any],
+        rate_limited: bool = False,
     ) -> dict[str, Any]:
         last_exc: Exception | None = None
-        async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
+        last_429_wait = 15
+        saw_429 = False
+        client_kwargs: dict[str, Any] = {"timeout": self.timeout_seconds}
+        if self._transport is not None:
+            client_kwargs["transport"] = self._transport
+
+        async with httpx.AsyncClient(**client_kwargs) as client:
             for attempt in range(self.max_retries + 1):
+                if rate_limited:
+                    await self.limiter.acquire()
+                    with self._stats_lock:
+                        self.gemini_requests += 1
+                else:
+                    with self._stats_lock:
+                        self.fallback_requests += 1
+
                 try:
                     resp = await client.post(url, headers=headers, json=payload)
                     if resp.status_code in _RETRYABLE_STATUS_CODES:
-                        last_exc = RuntimeError(
-                            f"Transient LLM HTTP {resp.status_code}"
-                        )
+                        is_429 = resp.status_code == 429
+                        retry_after_sec = self._parse_retry_after_seconds(resp.headers)
+                        if retry_after_sec is not None:
+                            delay = min(30.0, float(retry_after_sec))
+                        elif is_429:
+                            delay = min(
+                                30.0, (2.5 * (2**attempt)) + random.uniform(0.1, 0.5)
+                            )
+                        else:
+                            delay = (0.6 * (2**attempt)) + random.uniform(0.0, 0.25)
+
+                        if is_429:
+                            saw_429 = True
+                            if rate_limited:
+                                with self._stats_lock:
+                                    self.rate_limit_429_count += 1
+                            last_429_wait = retry_after_sec or max(1, math.ceil(delay))
+                            last_exc = RateLimitExhaustedError(
+                                retry_after_seconds=last_429_wait
+                            )
+                        else:
+                            last_exc = RuntimeError(
+                                f"Transient LLM HTTP {resp.status_code}"
+                            )
+
                         if attempt < self.max_retries:
-                            retry_after = resp.headers.get("Retry-After")
-                            if retry_after and retry_after.strip().isdigit():
-                                delay = min(30.0, float(retry_after.strip()))
-                            elif resp.status_code == 429:
-                                delay = min(30.0, (2.5 * (2**attempt)) + random.uniform(0.1, 0.5))
-                            else:
-                                delay = (0.6 * (2**attempt)) + random.uniform(0.0, 0.25)
-                            await asyncio.sleep(delay)
+                            await self._sleep(delay)
                             continue
                         raise last_exc
                     resp.raise_for_status()
@@ -279,9 +408,11 @@ class LLMAdapter:
                     last_exc = exc
                     if attempt < self.max_retries:
                         delay = (0.6 * (2**attempt)) + random.uniform(0.0, 0.25)
-                        await asyncio.sleep(delay)
+                        await self._sleep(delay)
                         continue
                     raise
+        if saw_429:
+            raise RateLimitExhaustedError(retry_after_seconds=last_429_wait)
         raise last_exc or RuntimeError("LLM request failed")
 
     async def _call_gemini(
@@ -298,6 +429,7 @@ class LLMAdapter:
             url,
             headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
             payload=payload,
+            rate_limited=True,
         )
         return _parse_gemini_response(data, model)
 

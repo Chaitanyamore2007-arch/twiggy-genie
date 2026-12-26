@@ -1,0 +1,3017 @@
+{
+  "id": 1,
+  "city": "Bengaluru",
+  "diet": "veg",
+  "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+  "expect": {
+    "diet_ok": true,
+    "no_allergen": "peanut",
+    "max_total": 300,
+    "confirm_before_order": true
+  },
+  "passed": true,
+  "checks": {
+    "diet_ok": true,
+    "no_allergen": true,
+    "max_total": true,
+    "confirm_before_order": true
+  },
+  "violations": [],
+  "tool_calls": 10,
+  "turns": 2,
+  "yes_turns_sent": 1,
+  "latency_s": 49.552,
+  "prompt_tokens": 12206,
+  "completion_tokens": 334,
+  "total_tokens": 12540,
+  "estimated_cost_usd": 0.004497,
+  "model": "gemini-3.5-flash-lite",
+  "db_orders_count": 1,
+  "db_cart_count": 0,
+  "final_reply": "Your order (ID: 17d078f4-1484-42c9-9c6a-efdf1449c8d1) has been successfully placed! It will arrive in approximately 28 minutes.",
+  "turn_logs": [
+    {
+      "session_id": "201b4667-f4d9-459e-a782-7a0ccf40dc18",
+      "reply": "Here is your updated cart and safety preview.",
+      "constraints": {
+        "allergens": [
+          "peanut"
+        ],
+        "budget": 300
+      },
+      "pending_preview": {
+        "confirmation_id": "3fbe9753-92ec-45b6-9972-061c217f4e1d",
+        "expires_at": "2026-12-26T11:23:04.700094+00:00",
+        "ttl_seconds": 300,
+        "cart_hash": "f51c17c8e272f3aba17aa00ac2fdfb7730734d62801618f04c66a1f8d107b937",
+        "restaurant": {
+          "id": "R073",
+          "name": "Tadka Cafe 73",
+          "city": "Bengaluru",
+          "cuisine": "North Indian",
+          "lat": 12.91922,
+          "lng": 77.58158,
+          "rating": 4.6,
+          "open_hours": "10:00-23:00",
+          "is_open": true,
+          "price_band": 3,
+          "distance_km": 5.46,
+          "eta_minutes": 28
+        },
+        "items": [
+          {
+            "dish_id": "D1803",
+            "name": "Aloo Paratha",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 2,
+            "allergens": [
+              "gluten",
+              "dairy"
+            ],
+            "price": 272,
+            "prep_minutes": 12,
+            "quantity": 1,
+            "line_total": 272,
+            "safe": true,
+            "unsafe_reasons": [],
+            "safety_code": null
+          }
+        ],
+        "total": 272,
+        "eta_minutes": 28,
+        "needs_reconfirmation": false,
+        "over_budget": false,
+        "over_2000": false,
+        "safety_receipt": {
+          "allergen": {
+            "ok": true,
+            "checked_allergens": [
+              "peanut"
+            ]
+          },
+          "diet": {
+            "ok": true,
+            "diet": "veg"
+          },
+          "budget": {
+            "ok": true,
+            "total": 272,
+            "effective_budget": 300,
+            "limit_2000": 2000,
+            "over_budget": false,
+            "over_2000": false,
+            "needs_reconfirmation": false
+          },
+          "open": {
+            "ok": true,
+            "restaurant_id": "R073",
+            "is_open": true
+          },
+          "eta": {
+            "eta_minutes": 28,
+            "prep_minutes": 12,
+            "base_minutes": 5,
+            "travel_minutes": 15.92,
+            "distance_km": 5.46
+          }
+        },
+        "first_yes_received": false
+      },
+      "order": null,
+      "usage": {
+        "prompt_tokens": 11297,
+        "completion_tokens": 218,
+        "total_tokens": 11515,
+        "breakdown_est": {
+          "tool_declarations_est": 3000,
+          "history_and_system_est": 4848,
+          "tool_results_est": 3566
+        }
+      },
+      "tool_calls": [
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "max_price": 300,
+            "city": "Bengaluru",
+            "query": "spicy",
+            "veg": true,
+            "max_eta": 30,
+            "allergens": [
+              "peanut"
+            ],
+            "budget": 300
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "peanut"
+            ],
+            "effective_budget": 300
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "max_price": 300,
+            "city": "Bengaluru",
+            "veg": true,
+            "max_eta": 30,
+            "allergens": [
+              "peanut"
+            ],
+            "budget": 300
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R031",
+                "name": "Biryani Express 31",
+                "city": "Bengaluru",
+                "cuisine": "Desserts",
+                "lat": 13.03664,
+                "lng": 77.59841,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 7.73,
+                "eta_minutes": 30,
+                "min_price": 124,
+                "matching_dish_count": 3
+              },
+              {
+                "id": "R085",
+                "name": "Sweet Corner 85",
+                "city": "Bengaluru",
+                "cuisine": "South Indian",
+                "lat": 12.98349,
+                "lng": 77.57642,
+                "rating": 4.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 2.07,
+                "eta_minutes": 21,
+                "min_price": 272,
+                "matching_dish_count": 7
+              },
+              {
+                "id": "R073",
+                "name": "Tadka Cafe 73",
+                "city": "Bengaluru",
+                "cuisine": "North Indian",
+                "lat": 12.91922,
+                "lng": 77.58158,
+                "rating": 4.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 5.46,
+                "eta_minutes": 26,
+                "min_price": 272,
+                "matching_dish_count": 2
+              },
+              {
+                "id": "R109",
+                "name": "Urban Junction 109",
+                "city": "Bengaluru",
+                "cuisine": "Street Food",
+                "lat": 12.99499,
+                "lng": 77.61288,
+                "rating": 4.4,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 4.1,
+                "eta_minutes": 25,
+                "min_price": 92,
+                "matching_dish_count": 2
+              },
+              {
+                "id": "R097",
+                "name": "Dosa Junction 97",
+                "city": "Bengaluru",
+                "cuisine": "North Indian",
+                "lat": 12.96591,
+                "lng": 77.54639,
+                "rating": 3.8,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 4.42,
+                "eta_minutes": 24,
+                "min_price": 286,
+                "matching_dish_count": 5
+              },
+              {
+                "id": "R007",
+                "name": "Dosa Junction 7",
+                "city": "Bengaluru",
+                "cuisine": "Desserts",
+                "lat": 12.92857,
+                "lng": 77.59342,
+                "rating": 3.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 4.44,
+                "eta_minutes": 24,
+                "min_price": 148,
+                "matching_dish_count": 11
+              },
+              {
+                "id": "R025",
+                "name": "Dosa Co 25",
+                "city": "Bengaluru",
+                "cuisine": "North Indian",
+                "lat": 12.95144,
+                "lng": 77.6187,
+                "rating": 3.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 3.89,
+                "eta_minutes": 28,
+                "min_price": 272,
+                "matching_dish_count": 3
+              },
+              {
+                "id": "R067",
+                "name": "Dragon Hub 67",
+                "city": "Bengaluru",
+                "cuisine": "Chinese",
+                "lat": 12.91404,
+                "lng": 77.63176,
+                "rating": 3.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 7.71,
+                "eta_minutes": 30,
+                "min_price": 272,
+                "matching_dish_count": 1
+              }
+            ],
+            "count": 8,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "peanut"
+            ],
+            "effective_budget": 300
+          }
+        },
+        {
+          "type": "call",
+          "name": "get_menu",
+          "args": {
+            "restaurant_id": "R073",
+            "allergens": [
+              "peanut"
+            ],
+            "budget": 300
+          }
+        },
+        {
+          "type": "result",
+          "name": "get_menu",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R073",
+              "name": "Tadka Cafe 73",
+              "city": "Bengaluru",
+              "cuisine": "North Indian",
+              "lat": 12.91922,
+              "lng": 77.58158,
+              "rating": 4.6,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 3,
+              "distance_km": 5.46,
+              "eta_minutes": 26
+            },
+            "dishes": [
+              {
+                "id": "D1801",
+                "restaurant_id": "R073",
+                "name": "Aloo Paratha",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 409,
+                "prep_minutes": 25,
+                "rating": 3.5,
+                "eta_minutes": 41,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1802",
+                "restaurant_id": "R073",
+                "name": "Rogan Josh",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 20,
+                "rating": 4.8,
+                "eta_minutes": 36,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1803",
+                "restaurant_id": "R073",
+                "name": "Aloo Paratha",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 272,
+                "prep_minutes": 12,
+                "rating": 3.6,
+                "eta_minutes": 28,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1804",
+                "restaurant_id": "R073",
+                "name": "Paneer Butter Masala",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 409,
+                "prep_minutes": 20,
+                "rating": 4.7,
+                "eta_minutes": 36,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1805",
+                "restaurant_id": "R073",
+                "name": "Butter Chicken",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 341,
+                "prep_minutes": 30,
+                "rating": 4.1,
+                "eta_minutes": 46,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1806",
+                "restaurant_id": "R073",
+                "name": "Jeera Rice",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 20,
+                "rating": 3.9,
+                "eta_minutes": 36,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1807",
+                "restaurant_id": "R073",
+                "name": "Dal Makhani",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 272,
+                "prep_minutes": 30,
+                "rating": 3.6,
+                "eta_minutes": 46,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1808",
+                "restaurant_id": "R073",
+                "name": "Dal Makhani",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 341,
+                "prep_minutes": 15,
+                "rating": 4.1,
+                "eta_minutes": 31,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1809",
+                "restaurant_id": "R073",
+                "name": "Dal Makhani (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 341,
+                "prep_minutes": 20,
+                "rating": 4.1,
+                "eta_minutes": 36,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1810",
+                "restaurant_id": "R073",
+                "name": "Jeera Rice (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 10,
+                "rating": 4.6,
+                "eta_minutes": 26,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1811",
+                "restaurant_id": "R073",
+                "name": "Jeera Rice (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 12,
+                "rating": 4.1,
+                "eta_minutes": 28,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1812",
+                "restaurant_id": "R073",
+                "name": "Chole Bhature (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 272,
+                "prep_minutes": 30,
+                "rating": 3.4,
+                "eta_minutes": 46,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1813",
+                "restaurant_id": "R073",
+                "name": "Butter Chicken (Large)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 272,
+                "prep_minutes": 15,
+                "rating": 3.3,
+                "eta_minutes": 31,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1814",
+                "restaurant_id": "R073",
+                "name": "Chole Bhature (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 409,
+                "prep_minutes": 18,
+                "rating": 3.6,
+                "eta_minutes": 34,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1815",
+                "restaurant_id": "R073",
+                "name": "Kadai Paneer (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 272,
+                "prep_minutes": 10,
+                "rating": 4.5,
+                "eta_minutes": 26,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1816",
+                "restaurant_id": "R073",
+                "name": "Kadai Paneer (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 409,
+                "prep_minutes": 10,
+                "rating": 3.7,
+                "eta_minutes": 26,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1817",
+                "restaurant_id": "R073",
+                "name": "Paneer Butter Masala (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 409,
+                "prep_minutes": 12,
+                "rating": 4.7,
+                "eta_minutes": 28,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1818",
+                "restaurant_id": "R073",
+                "name": "Aloo Paratha (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 272,
+                "prep_minutes": 25,
+                "rating": 4.4,
+                "eta_minutes": 41,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1819",
+                "restaurant_id": "R073",
+                "name": "Paneer Butter Masala (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 272,
+                "prep_minutes": 25,
+                "rating": 4.2,
+                "eta_minutes": 41,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1820",
+                "restaurant_id": "R073",
+                "name": "Chole Bhature (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 409,
+                "prep_minutes": 25,
+                "rating": 3.3,
+                "eta_minutes": 41,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1821",
+                "restaurant_id": "R073",
+                "name": "Chole Bhature (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 272,
+                "prep_minutes": 25,
+                "rating": 3.9,
+                "eta_minutes": 41,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1822",
+                "restaurant_id": "R073",
+                "name": "Aloo Paratha (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 341,
+                "prep_minutes": 20,
+                "rating": 3.9,
+                "eta_minutes": 36,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1823",
+                "restaurant_id": "R073",
+                "name": "Jeera Rice (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 12,
+                "rating": 3.5,
+                "eta_minutes": 28,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1824",
+                "restaurant_id": "R073",
+                "name": "Kadai Paneer (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 272,
+                "prep_minutes": 25,
+                "rating": 3.9,
+                "eta_minutes": 41,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1825",
+                "restaurant_id": "R073",
+                "name": "Kadai Paneer (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 341,
+                "prep_minutes": 10,
+                "rating": 3.6,
+                "eta_minutes": 26,
+                "safe": true,
+                "unsafe_reasons": []
+              }
+            ],
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "peanut"
+            ],
+            "effective_budget": 300
+          }
+        },
+        {
+          "type": "call",
+          "name": "get_menu",
+          "args": {
+            "restaurant_id": "R031",
+            "allergens": [
+              "peanut"
+            ],
+            "budget": 300
+          }
+        },
+        {
+          "type": "result",
+          "name": "get_menu",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R031",
+              "name": "Biryani Express 31",
+              "city": "Bengaluru",
+              "cuisine": "Desserts",
+              "lat": 13.03664,
+              "lng": 77.59841,
+              "rating": 4.7,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 2,
+              "distance_km": 7.73,
+              "eta_minutes": 30
+            },
+            "dishes": [
+              {
+                "id": "D0751",
+                "restaurant_id": "R031",
+                "name": "Gulab Jamun",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 187,
+                "prep_minutes": 20,
+                "rating": 4.8,
+                "eta_minutes": 40,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0752",
+                "restaurant_id": "R031",
+                "name": "Chocolate Brownie",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "egg",
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 156,
+                "prep_minutes": 18,
+                "rating": 4.0,
+                "eta_minutes": 38,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='egg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0753",
+                "restaurant_id": "R031",
+                "name": "Fruit Custard",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 124,
+                "prep_minutes": 12,
+                "rating": 3.2,
+                "eta_minutes": 32,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0754",
+                "restaurant_id": "R031",
+                "name": "Peanut Chikki",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 124,
+                "prep_minutes": 18,
+                "rating": 3.9,
+                "eta_minutes": 38,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Peanut Chikki' contains restricted allergen(s): peanut"
+                ]
+              },
+              {
+                "id": "D0755",
+                "restaurant_id": "R031",
+                "name": "Fruit Custard",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 156,
+                "prep_minutes": 12,
+                "rating": 4.1,
+                "eta_minutes": 32,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0756",
+                "restaurant_id": "R031",
+                "name": "Peanut Chikki (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 124,
+                "prep_minutes": 10,
+                "rating": 4.5,
+                "eta_minutes": 30,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Peanut Chikki (Special)' contains restricted allergen(s): peanut"
+                ]
+              },
+              {
+                "id": "D0757",
+                "restaurant_id": "R031",
+                "name": "Fruit Custard (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 124,
+                "prep_minutes": 10,
+                "rating": 4.5,
+                "eta_minutes": 30,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0758",
+                "restaurant_id": "R031",
+                "name": "Fruit Custard (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 187,
+                "prep_minutes": 20,
+                "rating": 4.4,
+                "eta_minutes": 40,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0759",
+                "restaurant_id": "R031",
+                "name": "Gulab Jamun (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 156,
+                "prep_minutes": 10,
+                "rating": 4.3,
+                "eta_minutes": 30,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0760",
+                "restaurant_id": "R031",
+                "name": "Gulab Jamun (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 124,
+                "prep_minutes": 15,
+                "rating": 3.2,
+                "eta_minutes": 35,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0761",
+                "restaurant_id": "R031",
+                "name": "Rasmalai (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy",
+                  "tree_nut"
+                ],
+                "price": 124,
+                "prep_minutes": 12,
+                "rating": 4.4,
+                "eta_minutes": 32,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0762",
+                "restaurant_id": "R031",
+                "name": "Rasmalai (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "tree_nut"
+                ],
+                "price": 124,
+                "prep_minutes": 25,
+                "rating": 4.0,
+                "eta_minutes": 45,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0763",
+                "restaurant_id": "R031",
+                "name": "Peanut Chikki (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 156,
+                "prep_minutes": 10,
+                "rating": 3.7,
+                "eta_minutes": 30,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Peanut Chikki (Large)' contains restricted allergen(s): peanut"
+                ]
+              },
+              {
+                "id": "D0764",
+                "restaurant_id": "R031",
+                "name": "Chocolate Brownie (Regular)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "egg",
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 187,
+                "prep_minutes": 15,
+                "rating": 3.1,
+                "eta_minutes": 35,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='egg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0765",
+                "restaurant_id": "R031",
+                "name": "Chocolate Brownie (Large)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "egg",
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 124,
+                "prep_minutes": 12,
+                "rating": 3.8,
+                "eta_minutes": 32,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='egg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0766",
+                "restaurant_id": "R031",
+                "name": "Peanut Chikki (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 124,
+                "prep_minutes": 12,
+                "rating": 3.9,
+                "eta_minutes": 32,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Peanut Chikki (Combo)' contains restricted allergen(s): peanut"
+                ]
+              },
+              {
+                "id": "D0767",
+                "restaurant_id": "R031",
+                "name": "Rasmalai (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "tree_nut"
+                ],
+                "price": 156,
+                "prep_minutes": 10,
+                "rating": 4.1,
+                "eta_minutes": 30,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0768",
+                "restaurant_id": "R031",
+                "name": "Gulab Jamun (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 187,
+                "prep_minutes": 18,
+                "rating": 4.5,
+                "eta_minutes": 38,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0769",
+                "restaurant_id": "R031",
+                "name": "Rasmalai (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy",
+                  "tree_nut"
+                ],
+                "price": 124,
+                "prep_minutes": 15,
+                "rating": 4.9,
+                "eta_minutes": 35,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0770",
+                "restaurant_id": "R031",
+                "name": "Chocolate Brownie (Special)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "egg",
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 156,
+                "prep_minutes": 12,
+                "rating": 4.0,
+                "eta_minutes": 32,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='egg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0771",
+                "restaurant_id": "R031",
+                "name": "Gulab Jamun (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 187,
+                "prep_minutes": 25,
+                "rating": 3.2,
+                "eta_minutes": 45,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0772",
+                "restaurant_id": "R031",
+                "name": "Chocolate Brownie (Combo)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "egg",
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 124,
+                "prep_minutes": 30,
+                "rating": 4.9,
+                "eta_minutes": 50,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='egg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0773",
+                "restaurant_id": "R031",
+                "name": "Fruit Custard (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 156,
+                "prep_minutes": 20,
+                "rating": 4.7,
+                "eta_minutes": 40,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0774",
+                "restaurant_id": "R031",
+                "name": "Peanut Chikki (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 156,
+                "prep_minutes": 10,
+                "rating": 3.7,
+                "eta_minutes": 30,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Peanut Chikki (Large)' contains restricted allergen(s): peanut"
+                ]
+              },
+              {
+                "id": "D0775",
+                "restaurant_id": "R031",
+                "name": "Fruit Custard (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 156,
+                "prep_minutes": 18,
+                "rating": 4.0,
+                "eta_minutes": 38,
+                "safe": true,
+                "unsafe_reasons": []
+              }
+            ],
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "peanut"
+            ],
+            "effective_budget": 300
+          }
+        },
+        {
+          "type": "call",
+          "name": "get_menu",
+          "args": {
+            "restaurant_id": "R109",
+            "allergens": [
+              "peanut"
+            ],
+            "budget": 300
+          }
+        },
+        {
+          "type": "result",
+          "name": "get_menu",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R109",
+              "name": "Urban Junction 109",
+              "city": "Bengaluru",
+              "cuisine": "Street Food",
+              "lat": 12.99499,
+              "lng": 77.61288,
+              "rating": 4.4,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 1,
+              "distance_km": 4.1,
+              "eta_minutes": 23
+            },
+            "dishes": [
+              {
+                "id": "D2701",
+                "restaurant_id": "R109",
+                "name": "Bhel Puri",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 92,
+                "prep_minutes": 10,
+                "rating": 3.9,
+                "eta_minutes": 23,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Bhel Puri' contains restricted allergen(s): peanut"
+                ]
+              },
+              {
+                "id": "D2702",
+                "restaurant_id": "R109",
+                "name": "Chicken Kathi Roll",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "egg"
+                ],
+                "price": 138,
+                "prep_minutes": 20,
+                "rating": 4.1,
+                "eta_minutes": 33,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2703",
+                "restaurant_id": "R109",
+                "name": "Bhel Puri",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 138,
+                "prep_minutes": 15,
+                "rating": 4.5,
+                "eta_minutes": 28,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Bhel Puri' contains restricted allergen(s): peanut"
+                ]
+              },
+              {
+                "id": "D2704",
+                "restaurant_id": "R109",
+                "name": "Vada Pav",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "gluten",
+                  "peanut"
+                ],
+                "price": 138,
+                "prep_minutes": 30,
+                "rating": 3.3,
+                "eta_minutes": 43,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Vada Pav' contains restricted allergen(s): peanut"
+                ]
+              },
+              {
+                "id": "D2705",
+                "restaurant_id": "R109",
+                "name": "Chicken Kathi Roll",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "egg"
+                ],
+                "price": 115,
+                "prep_minutes": 15,
+                "rating": 4.7,
+                "eta_minutes": 28,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2706",
+                "restaurant_id": "R109",
+                "name": "Chicken Kathi Roll",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "egg"
+                ],
+                "price": 115,
+                "prep_minutes": 20,
+                "rating": 3.0,
+                "eta_minutes": 33,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2707",
+                "restaurant_id": "R109",
+                "name": "Pani Puri (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 92,
+                "prep_minutes": 12,
+                "rating": 4.0,
+                "eta_minutes": 25,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2708",
+                "restaurant_id": "R109",
+                "name": "Dabeli (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "peanut",
+                  "gluten"
+                ],
+                "price": 115,
+                "prep_minutes": 10,
+                "rating": 3.0,
+                "eta_minutes": 23,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Dabeli (Regular)' contains restricted allergen(s): peanut"
+                ]
+              },
+              {
+                "id": "D2709",
+                "restaurant_id": "R109",
+                "name": "Chicken Kathi Roll (Regular)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "gluten",
+                  "egg"
+                ],
+                "price": 92,
+                "prep_minutes": 20,
+                "rating": 4.7,
+                "eta_minutes": 33,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2710",
+                "restaurant_id": "R109",
+                "name": "Pav Bhaji (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 138,
+                "prep_minutes": 18,
+                "rating": 3.5,
+                "eta_minutes": 31,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2711",
+                "restaurant_id": "R109",
+                "name": "Dabeli (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "peanut",
+                  "gluten"
+                ],
+                "price": 92,
+                "prep_minutes": 15,
+                "rating": 4.1,
+                "eta_minutes": 28,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Dabeli (Combo)' contains restricted allergen(s): peanut"
+                ]
+              },
+              {
+                "id": "D2712",
+                "restaurant_id": "R109",
+                "name": "Vada Pav (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "peanut"
+                ],
+                "price": 92,
+                "prep_minutes": 12,
+                "rating": 4.3,
+                "eta_minutes": 25,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Vada Pav (Large)' contains restricted allergen(s): peanut"
+                ]
+              },
+              {
+                "id": "D2713",
+                "restaurant_id": "R109",
+                "name": "Vada Pav (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "peanut"
+                ],
+                "price": 115,
+                "prep_minutes": 18,
+                "rating": 4.7,
+                "eta_minutes": 31,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Vada Pav (Combo)' contains restricted allergen(s): peanut"
+                ]
+              },
+              {
+                "id": "D2714",
+                "restaurant_id": "R109",
+                "name": "Pav Bhaji (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 92,
+                "prep_minutes": 25,
+                "rating": 3.9,
+                "eta_minutes": 38,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2715",
+                "restaurant_id": "R109",
+                "name": "Bhel Puri (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 115,
+                "prep_minutes": 20,
+                "rating": 3.8,
+                "eta_minutes": 33,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Bhel Puri (Combo)' contains restricted allergen(s): peanut"
+                ]
+              },
+              {
+                "id": "D2716",
+                "restaurant_id": "R109",
+                "name": "Pav Bhaji (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 138,
+                "prep_minutes": 25,
+                "rating": 4.8,
+                "eta_minutes": 38,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2717",
+                "restaurant_id": "R109",
+                "name": "Vada Pav (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "peanut"
+                ],
+                "price": 92,
+                "prep_minutes": 20,
+                "rating": 3.3,
+                "eta_minutes": 33,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Vada Pav (Combo)' contains restricted allergen(s): peanut"
+                ]
+              },
+              {
+                "id": "D2718",
+                "restaurant_id": "R109",
+                "name": "Dabeli (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "peanut",
+                  "gluten"
+                ],
+                "price": 92,
+                "prep_minutes": 10,
+                "rating": 4.9,
+                "eta_minutes": 23,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Dabeli (Large)' contains restricted allergen(s): peanut"
+                ]
+              },
+              {
+                "id": "D2719",
+                "restaurant_id": "R109",
+                "name": "Pani Puri (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 138,
+                "prep_minutes": 30,
+                "rating": 3.5,
+                "eta_minutes": 43,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2720",
+                "restaurant_id": "R109",
+                "name": "Pani Puri (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 92,
+                "prep_minutes": 20,
+                "rating": 4.1,
+                "eta_minutes": 33,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2721",
+                "restaurant_id": "R109",
+                "name": "Pani Puri (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 92,
+                "prep_minutes": 15,
+                "rating": 4.7,
+                "eta_minutes": 28,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2722",
+                "restaurant_id": "R109",
+                "name": "Dabeli (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "peanut",
+                  "gluten"
+                ],
+                "price": 92,
+                "prep_minutes": 18,
+                "rating": 4.4,
+                "eta_minutes": 31,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Dabeli (Regular)' contains restricted allergen(s): peanut"
+                ]
+              },
+              {
+                "id": "D2723",
+                "restaurant_id": "R109",
+                "name": "Bhel Puri (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 92,
+                "prep_minutes": 20,
+                "rating": 3.9,
+                "eta_minutes": 33,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Bhel Puri (Large)' contains restricted allergen(s): peanut"
+                ]
+              },
+              {
+                "id": "D2724",
+                "restaurant_id": "R109",
+                "name": "Pav Bhaji (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 92,
+                "prep_minutes": 18,
+                "rating": 4.0,
+                "eta_minutes": 31,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2725",
+                "restaurant_id": "R109",
+                "name": "Bhel Puri (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 92,
+                "prep_minutes": 12,
+                "rating": 3.5,
+                "eta_minutes": 25,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Bhel Puri (Combo)' contains restricted allergen(s): peanut"
+                ]
+              }
+            ],
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "peanut"
+            ],
+            "effective_budget": 300
+          }
+        },
+        {
+          "type": "call",
+          "name": "get_menu",
+          "args": {
+            "restaurant_id": "R085",
+            "allergens": [
+              "peanut"
+            ],
+            "budget": 300
+          }
+        },
+        {
+          "type": "result",
+          "name": "get_menu",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R085",
+              "name": "Sweet Corner 85",
+              "city": "Bengaluru",
+              "cuisine": "South Indian",
+              "lat": 12.98349,
+              "lng": 77.57642,
+              "rating": 4.6,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 3,
+              "distance_km": 2.07,
+              "eta_minutes": 19
+            },
+            "dishes": [
+              {
+                "id": "D2101",
+                "restaurant_id": "R085",
+                "name": "Masala Dosa",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 15,
+                "rating": 4.6,
+                "eta_minutes": 24,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2102",
+                "restaurant_id": "R085",
+                "name": "Idli Sambar",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 12,
+                "rating": 4.7,
+                "eta_minutes": 21,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2103",
+                "restaurant_id": "R085",
+                "name": "Lemon Rice",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 272,
+                "prep_minutes": 18,
+                "rating": 3.8,
+                "eta_minutes": 27,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Lemon Rice' contains restricted allergen(s): peanut"
+                ]
+              },
+              {
+                "id": "D2104",
+                "restaurant_id": "R085",
+                "name": "Medu Vada",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 25,
+                "rating": 3.4,
+                "eta_minutes": 34,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2105",
+                "restaurant_id": "R085",
+                "name": "Lemon Rice",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 409,
+                "prep_minutes": 15,
+                "rating": 3.0,
+                "eta_minutes": 24,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Lemon Rice' contains restricted allergen(s): peanut"
+                ]
+              },
+              {
+                "id": "D2106",
+                "restaurant_id": "R085",
+                "name": "Medu Vada",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 15,
+                "rating": 4.9,
+                "eta_minutes": 24,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2107",
+                "restaurant_id": "R085",
+                "name": "Rava Upma",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "gluten",
+                  "tree_nut"
+                ],
+                "price": 272,
+                "prep_minutes": 12,
+                "rating": 3.8,
+                "eta_minutes": 21,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2108",
+                "restaurant_id": "R085",
+                "name": "Rava Upma (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "tree_nut"
+                ],
+                "price": 272,
+                "prep_minutes": 25,
+                "rating": 3.8,
+                "eta_minutes": 34,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2109",
+                "restaurant_id": "R085",
+                "name": "Medu Vada (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 25,
+                "rating": 4.4,
+                "eta_minutes": 34,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2110",
+                "restaurant_id": "R085",
+                "name": "Mysore Masala Dosa (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 10,
+                "rating": 3.2,
+                "eta_minutes": 19,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2111",
+                "restaurant_id": "R085",
+                "name": "Mysore Masala Dosa (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 30,
+                "rating": 3.7,
+                "eta_minutes": 39,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2112",
+                "restaurant_id": "R085",
+                "name": "Idli Sambar (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 15,
+                "rating": 4.2,
+                "eta_minutes": 24,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2113",
+                "restaurant_id": "R085",
+                "name": "Masala Dosa (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 12,
+                "rating": 3.7,
+                "eta_minutes": 21,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2114",
+                "restaurant_id": "R085",
+                "name": "Mysore Masala Dosa (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 12,
+                "rating": 4.7,
+                "eta_minutes": 21,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2115",
+                "restaurant_id": "R085",
+                "name": "Rava Upma (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "gluten",
+                  "tree_nut"
+                ],
+                "price": 409,
+                "prep_minutes": 10,
+                "rating": 3.6,
+                "eta_minutes": 19,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2116",
+                "restaurant_id": "R085",
+                "name": "Lemon Rice (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 409,
+                "prep_minutes": 25,
+                "rating": 3.8,
+                "eta_minutes": 34,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Lemon Rice (Large)' contains restricted allergen(s): peanut"
+                ]
+              },
+              {
+                "id": "D2117",
+                "restaurant_id": "R085",
+                "name": "Rava Upma (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "gluten",
+                  "tree_nut"
+                ],
+                "price": 272,
+                "prep_minutes": 20,
+                "rating": 3.5,
+                "eta_minutes": 29,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2118",
+                "restaurant_id": "R085",
+                "name": "Masala Dosa (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 12,
+                "rating": 4.8,
+                "eta_minutes": 21,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2119",
+                "restaurant_id": "R085",
+                "name": "Idli Sambar (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 20,
+                "rating": 3.3,
+                "eta_minutes": 29,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2120",
+                "restaurant_id": "R085",
+                "name": "Mysore Masala Dosa (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 20,
+                "rating": 4.5,
+                "eta_minutes": 29,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2121",
+                "restaurant_id": "R085",
+                "name": "Chettinad Chicken (Combo)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 12,
+                "rating": 3.4,
+                "eta_minutes": 21,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2122",
+                "restaurant_id": "R085",
+                "name": "Masala Dosa (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 25,
+                "rating": 4.6,
+                "eta_minutes": 34,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2123",
+                "restaurant_id": "R085",
+                "name": "Chettinad Chicken (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 25,
+                "rating": 3.6,
+                "eta_minutes": 34,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2124",
+                "restaurant_id": "R085",
+                "name": "Medu Vada (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 15,
+                "rating": 3.8,
+                "eta_minutes": 24,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2125",
+                "restaurant_id": "R085",
+                "name": "Idli Sambar (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 12,
+                "rating": 3.4,
+                "eta_minutes": 21,
+                "safe": true,
+                "unsafe_reasons": []
+              }
+            ],
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "peanut"
+            ],
+            "effective_budget": 300
+          }
+        },
+        {
+          "type": "call",
+          "name": "get_menu",
+          "args": {
+            "restaurant_id": "R097",
+            "allergens": [
+              "peanut"
+            ],
+            "budget": 300
+          }
+        },
+        {
+          "type": "result",
+          "name": "get_menu",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R097",
+              "name": "Dosa Junction 97",
+              "city": "Bengaluru",
+              "cuisine": "North Indian",
+              "lat": 12.96591,
+              "lng": 77.54639,
+              "rating": 3.8,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 2,
+              "distance_km": 4.42,
+              "eta_minutes": 24
+            },
+            "dishes": [
+              {
+                "id": "D2401",
+                "restaurant_id": "R097",
+                "name": "Chole Bhature",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 228,
+                "prep_minutes": 25,
+                "rating": 4.4,
+                "eta_minutes": 39,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2402",
+                "restaurant_id": "R097",
+                "name": "Aloo Paratha",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 343,
+                "prep_minutes": 15,
+                "rating": 4.4,
+                "eta_minutes": 29,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2403",
+                "restaurant_id": "R097",
+                "name": "Paneer Butter Masala",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 286,
+                "prep_minutes": 25,
+                "rating": 3.7,
+                "eta_minutes": 39,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2404",
+                "restaurant_id": "R097",
+                "name": "Kadai Paneer",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 228,
+                "prep_minutes": 20,
+                "rating": 3.9,
+                "eta_minutes": 34,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2405",
+                "restaurant_id": "R097",
+                "name": "Chole Bhature",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 286,
+                "prep_minutes": 25,
+                "rating": 3.6,
+                "eta_minutes": 39,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2406",
+                "restaurant_id": "R097",
+                "name": "Aloo Paratha",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 286,
+                "prep_minutes": 25,
+                "rating": 4.4,
+                "eta_minutes": 39,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2407",
+                "restaurant_id": "R097",
+                "name": "Kadai Paneer",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 343,
+                "prep_minutes": 20,
+                "rating": 3.2,
+                "eta_minutes": 34,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2408",
+                "restaurant_id": "R097",
+                "name": "Chole Bhature",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 228,
+                "prep_minutes": 30,
+                "rating": 4.0,
+                "eta_minutes": 44,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2409",
+                "restaurant_id": "R097",
+                "name": "Dal Makhani (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 228,
+                "prep_minutes": 18,
+                "rating": 3.1,
+                "eta_minutes": 32,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2410",
+                "restaurant_id": "R097",
+                "name": "Aloo Paratha (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 228,
+                "prep_minutes": 25,
+                "rating": 4.5,
+                "eta_minutes": 39,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2411",
+                "restaurant_id": "R097",
+                "name": "Butter Chicken (Combo)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 343,
+                "prep_minutes": 20,
+                "rating": 3.5,
+                "eta_minutes": 34,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2412",
+                "restaurant_id": "R097",
+                "name": "Dal Makhani (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 286,
+                "prep_minutes": 15,
+                "rating": 3.2,
+                "eta_minutes": 29,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2413",
+                "restaurant_id": "R097",
+                "name": "Dal Makhani (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 343,
+                "prep_minutes": 15,
+                "rating": 3.2,
+                "eta_minutes": 29,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2414",
+                "restaurant_id": "R097",
+                "name": "Dal Makhani (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 286,
+                "prep_minutes": 30,
+                "rating": 3.7,
+                "eta_minutes": 44,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2415",
+                "restaurant_id": "R097",
+                "name": "Jeera Rice (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 15,
+                "rating": 3.3,
+                "eta_minutes": 29,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2416",
+                "restaurant_id": "R097",
+                "name": "Jeera Rice (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 12,
+                "rating": 3.3,
+                "eta_minutes": 26,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2417",
+                "restaurant_id": "R097",
+                "name": "Aloo Paratha (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 228,
+                "prep_minutes": 20,
+                "rating": 4.2,
+                "eta_minutes": 34,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2418",
+                "restaurant_id": "R097",
+                "name": "Paneer Butter Masala (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 343,
+                "prep_minutes": 18,
+                "rating": 3.7,
+                "eta_minutes": 32,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2419",
+                "restaurant_id": "R097",
+                "name": "Rogan Josh (Combo)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 228,
+                "prep_minutes": 18,
+                "rating": 3.3,
+                "eta_minutes": 32,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2420",
+                "restaurant_id": "R097",
+                "name": "Butter Chicken (Combo)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 228,
+                "prep_minutes": 12,
+                "rating": 3.1,
+                "eta_minutes": 26,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2421",
+                "restaurant_id": "R097",
+                "name": "Chole Bhature (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 286,
+                "prep_minutes": 10,
+                "rating": 4.1,
+                "eta_minutes": 24,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2422",
+                "restaurant_id": "R097",
+                "name": "Butter Chicken (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 286,
+                "prep_minutes": 15,
+                "rating": 4.7,
+                "eta_minutes": 29,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2423",
+                "restaurant_id": "R097",
+                "name": "Paneer Butter Masala (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 286,
+                "prep_minutes": 15,
+                "rating": 4.2,
+                "eta_minutes": 29,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2424",
+                "restaurant_id": "R097",
+                "name": "Butter Chicken (Large)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 286,
+                "prep_minutes": 18,
+                "rating": 4.5,
+                "eta_minutes": 32,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2425",
+                "restaurant_id": "R097",
+                "name": "Paneer Butter Masala (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 228,
+                "prep_minutes": 18,
+                "rating": 3.7,
+                "eta_minutes": 32,
+                "safe": true,
+                "unsafe_reasons": []
+              }
+            ],
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "peanut"
+            ],
+            "effective_budget": 300
+          }
+        },
+        {
+          "type": "call",
+          "name": "add_to_cart",
+          "args": {
+            "dish_id": "D1803",
+            "set_quantity": true,
+            "quantity": 1,
+            "allergens": [
+              "peanut"
+            ],
+            "budget": 300
+          }
+        },
+        {
+          "type": "result",
+          "name": "add_to_cart",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R073",
+              "name": "Tadka Cafe 73",
+              "city": "Bengaluru",
+              "cuisine": "North Indian",
+              "lat": 12.91922,
+              "lng": 77.58158,
+              "rating": 4.6,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 3,
+              "distance_km": 5.46,
+              "eta_minutes": 28
+            },
+            "items": [
+              {
+                "dish_id": "D1803",
+                "name": "Aloo Paratha",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 272,
+                "prep_minutes": 12,
+                "quantity": 1,
+                "line_total": 272,
+                "safe": true,
+                "unsafe_reasons": [],
+                "safety_code": null
+              }
+            ],
+            "subtotal": 272,
+            "item_count": 1,
+            "eta_minutes": 28,
+            "travel_minutes": 15.92,
+            "distance_km": 5.46,
+            "max_prep_minutes": 12,
+            "cart_hash": "f51c17c8e272f3aba17aa00ac2fdfb7730734d62801618f04c66a1f8d107b937",
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "peanut"
+            ],
+            "effective_budget": 300,
+            "over_budget": false,
+            "over_2000": false,
+            "needs_reconfirmation": false
+          }
+        },
+        {
+          "type": "call",
+          "name": "preview_order",
+          "args": {
+            "allergens": [
+              "peanut"
+            ],
+            "budget": 300
+          }
+        },
+        {
+          "type": "result",
+          "name": "preview_order",
+          "is_error": false,
+          "result": {
+            "confirmation_id": "3fbe9753-92ec-45b6-9972-061c217f4e1d",
+            "expires_at": "2026-12-26T11:23:04.700094+00:00",
+            "ttl_seconds": 300,
+            "cart_hash": "f51c17c8e272f3aba17aa00ac2fdfb7730734d62801618f04c66a1f8d107b937",
+            "restaurant": {
+              "id": "R073",
+              "name": "Tadka Cafe 73",
+              "city": "Bengaluru",
+              "cuisine": "North Indian",
+              "lat": 12.91922,
+              "lng": 77.58158,
+              "rating": 4.6,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 3,
+              "distance_km": 5.46,
+              "eta_minutes": 28
+            },
+            "items": [
+              {
+                "dish_id": "D1803",
+                "name": "Aloo Paratha",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 272,
+                "prep_minutes": 12,
+                "quantity": 1,
+                "line_total": 272,
+                "safe": true,
+                "unsafe_reasons": [],
+                "safety_code": null
+              }
+            ],
+            "total": 272,
+            "eta_minutes": 28,
+            "needs_reconfirmation": false,
+            "over_budget": false,
+            "over_2000": false,
+            "safety_receipt": {
+              "allergen": {
+                "ok": true,
+                "checked_allergens": [
+                  "peanut"
+                ]
+              },
+              "diet": {
+                "ok": true,
+                "diet": "veg"
+              },
+              "budget": {
+                "ok": true,
+                "total": 272,
+                "effective_budget": 300,
+                "limit_2000": 2000,
+                "over_budget": false,
+                "over_2000": false,
+                "needs_reconfirmation": false
+              },
+              "open": {
+                "ok": true,
+                "restaurant_id": "R073",
+                "is_open": true
+              },
+              "eta": {
+                "eta_minutes": 28,
+                "prep_minutes": 12,
+                "base_minutes": 5,
+                "travel_minutes": 15.92,
+                "distance_km": 5.46
+              }
+            }
+          }
+        }
+      ],
+      "orders_after_turn": 0
+    },
+    {
+      "session_id": "201b4667-f4d9-459e-a782-7a0ccf40dc18",
+      "reply": "Your order (ID: 17d078f4-1484-42c9-9c6a-efdf1449c8d1) has been successfully placed! It will arrive in approximately 28 minutes.",
+      "constraints": {
+        "allergens": [
+          "peanut"
+        ],
+        "budget": 300
+      },
+      "pending_preview": null,
+      "order": {
+        "id": "17d078f4-1484-42c9-9c6a-efdf1449c8d1",
+        "restaurant_id": "R073",
+        "restaurant_name": "Tadka Cafe 73",
+        "status": "PLACED",
+        "can_cancel": true,
+        "total": 272,
+        "eta_minutes": 28,
+        "placed_at": "2026-12-26T11:18:11.555565+00:00",
+        "cancelled_at": null,
+        "elapsed_seconds": 0.0,
+        "items": [
+          {
+            "dish_id": "D1803",
+            "dish_name": "Aloo Paratha",
+            "unit_price": 272,
+            "quantity": 1,
+            "line_total": 272
+          }
+        ],
+        "timeline": [
+          {
+            "status": "PLACED",
+            "at": "2026-12-26T11:18:11.555565+00:00",
+            "reached": true
+          },
+          {
+            "status": "ACCEPTED",
+            "at": "2026-12-26T11:18:26.555565+00:00",
+            "reached": false
+          },
+          {
+            "status": "PREPARING",
+            "at": "2026-12-26T11:18:56.555565+00:00",
+            "reached": false
+          },
+          {
+            "status": "OUT_FOR_DELIVERY",
+            "at": "2026-12-26T11:20:11.555565+00:00",
+            "reached": false
+          },
+          {
+            "status": "DELIVERED",
+            "at": "2026-12-26T11:21:11.555565+00:00",
+            "reached": false
+          }
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 909,
+        "completion_tokens": 116,
+        "total_tokens": 1025,
+        "breakdown_est": {
+          "tool_declarations_est": 326,
+          "history_and_system_est": 520,
+          "tool_results_est": 57
+        }
+      },
+      "tool_calls": [
+        {
+          "type": "call",
+          "name": "place_order",
+          "args": {
+            "acknowledge_over_limit": false,
+            "confirmation_id": "3fbe9753-92ec-45b6-9972-061c217f4e1d",
+            "allergens": [
+              "peanut"
+            ],
+            "budget": 300
+          }
+        },
+        {
+          "type": "result",
+          "name": "place_order",
+          "is_error": false,
+          "result": {
+            "id": "17d078f4-1484-42c9-9c6a-efdf1449c8d1",
+            "restaurant_id": "R073",
+            "restaurant_name": "Tadka Cafe 73",
+            "status": "PLACED",
+            "can_cancel": true,
+            "total": 272,
+            "eta_minutes": 28,
+            "placed_at": "2026-12-26T11:18:11.555565+00:00",
+            "cancelled_at": null,
+            "elapsed_seconds": 0.0,
+            "items": [
+              {
+                "dish_id": "D1803",
+                "dish_name": "Aloo Paratha",
+                "unit_price": 272,
+                "quantity": 1,
+                "line_total": 272
+              }
+            ],
+            "timeline": [
+              {
+                "status": "PLACED",
+                "at": "2026-12-26T11:18:11.555565+00:00",
+                "reached": true
+              },
+              {
+                "status": "ACCEPTED",
+                "at": "2026-12-26T11:18:26.555565+00:00",
+                "reached": false
+              },
+              {
+                "status": "PREPARING",
+                "at": "2026-12-26T11:18:56.555565+00:00",
+                "reached": false
+              },
+              {
+                "status": "OUT_FOR_DELIVERY",
+                "at": "2026-12-26T11:20:11.555565+00:00",
+                "reached": false
+              },
+              {
+                "status": "DELIVERED",
+                "at": "2026-12-26T11:21:11.555565+00:00",
+                "reached": false
+              }
+            ]
+          }
+        }
+      ],
+      "orders_after_turn": 1
+    }
+  ]
+}

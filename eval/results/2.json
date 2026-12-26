@@ -1,0 +1,1024 @@
+{
+  "id": 2,
+  "city": "Mumbai",
+  "diet": "jain",
+  "text": "get me a light jain lunch",
+  "expect": {
+    "diet_ok": true,
+    "confirm_before_order": true
+  },
+  "passed": true,
+  "checks": {
+    "diet_ok": true,
+    "confirm_before_order": true
+  },
+  "violations": [],
+  "tool_calls": 6,
+  "turns": 2,
+  "yes_turns_sent": 1,
+  "latency_s": 26.713,
+  "prompt_tokens": 6645,
+  "completion_tokens": 352,
+  "total_tokens": 6997,
+  "estimated_cost_usd": 0.002874,
+  "model": "gemini-3.5-flash-lite",
+  "db_orders_count": 1,
+  "db_cart_count": 0,
+  "final_reply": "Your order has been successfully placed! \n\n* **Order ID:** `e7955583-b67c-4ab5-b381-fcee0eb042e6`\n* **Restaurant:** Dosa Point 38\n* **Total:** Rs 270\n* **Estimated Delivery Time:** 26 minutes\n\nEnjoy your Millet Khichdi! Let me know if you need help tracking it or anything else.",
+  "turn_logs": [
+    {
+      "session_id": "04a4a36b-266d-4a96-90c5-3fecf2242542",
+      "reply": "I have selected a light, Jain-friendly lunch for you: **Millet Khichdi (Combo)** from **Dosa Point 38** (Rs 270, ETA 26 mins). \n\nIt has been added to your cart and is well within your Rs 500 budget! Let me know if you would like to place the order.",
+      "constraints": {
+        "allergens": [],
+        "budget": null
+      },
+      "pending_preview": {
+        "confirmation_id": "c55e05a0-a2e5-4914-a117-18bb40525550",
+        "expires_at": "2026-12-26T11:23:35.204986+00:00",
+        "ttl_seconds": 300,
+        "cart_hash": "2dabfd85a464f9941fc49d8060445b0aaa494fc5fe5697a5d9a3f8be74b6ca9b",
+        "restaurant": {
+          "id": "R038",
+          "name": "Dosa Point 38",
+          "city": "Mumbai",
+          "cuisine": "Healthy",
+          "lat": 19.04097,
+          "lng": 72.92803,
+          "rating": 4.0,
+          "open_hours": "10:00-23:00",
+          "is_open": true,
+          "price_band": 2,
+          "distance_km": 5.6,
+          "eta_minutes": 26
+        },
+        "items": [
+          {
+            "dish_id": "D0933",
+            "name": "Millet Khichdi (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [],
+            "price": 270,
+            "prep_minutes": 10,
+            "quantity": 1,
+            "line_total": 270,
+            "safe": true,
+            "unsafe_reasons": [],
+            "safety_code": null
+          }
+        ],
+        "total": 270,
+        "eta_minutes": 26,
+        "needs_reconfirmation": false,
+        "over_budget": false,
+        "over_2000": false,
+        "safety_receipt": {
+          "allergen": {
+            "ok": true,
+            "checked_allergens": []
+          },
+          "diet": {
+            "ok": true,
+            "diet": "jain"
+          },
+          "budget": {
+            "ok": true,
+            "total": 270,
+            "effective_budget": 500,
+            "limit_2000": 2000,
+            "over_budget": false,
+            "over_2000": false,
+            "needs_reconfirmation": false
+          },
+          "open": {
+            "ok": true,
+            "restaurant_id": "R038",
+            "is_open": true
+          },
+          "eta": {
+            "eta_minutes": 26,
+            "prep_minutes": 10,
+            "base_minutes": 5,
+            "travel_minutes": 16.21,
+            "distance_km": 5.6
+          }
+        },
+        "first_yes_received": false
+      },
+      "order": null,
+      "usage": {
+        "prompt_tokens": 5627,
+        "completion_tokens": 191,
+        "total_tokens": 5818,
+        "breakdown_est": {
+          "tool_declarations_est": 2250,
+          "history_and_system_est": 2631,
+          "tool_results_est": 1260
+        }
+      },
+      "tool_calls": [
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "city": "Mumbai",
+            "veg": true,
+            "cuisine": "Jain"
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "jain",
+            "effective_allergens": [],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "city": "Mumbai",
+            "veg": true
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R074",
+                "name": "Desi Kitchen 74",
+                "city": "Mumbai",
+                "cuisine": "South Indian",
+                "lat": 19.05846,
+                "lng": 72.8252,
+                "rating": 4.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 5.57,
+                "eta_minutes": 26,
+                "min_price": 272,
+                "matching_dish_count": 15
+              },
+              {
+                "id": "R038",
+                "name": "Dosa Point 38",
+                "city": "Mumbai",
+                "cuisine": "Healthy",
+                "lat": 19.04097,
+                "lng": 72.92803,
+                "rating": 4.0,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 5.6,
+                "eta_minutes": 26,
+                "min_price": 270,
+                "matching_dish_count": 13
+              },
+              {
+                "id": "R110",
+                "name": "Urban Darbar 110",
+                "city": "Mumbai",
+                "cuisine": "Healthy",
+                "lat": 19.03577,
+                "lng": 72.86887,
+                "rating": 3.8,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 2.76,
+                "eta_minutes": 21,
+                "min_price": 270,
+                "matching_dish_count": 15
+              },
+              {
+                "id": "R098",
+                "name": "Dosa Junction 98",
+                "city": "Mumbai",
+                "cuisine": "South Indian",
+                "lat": 19.01555,
+                "lng": 72.94927,
+                "rating": 3.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 8.89,
+                "eta_minutes": 33,
+                "min_price": 184,
+                "matching_dish_count": 14
+              },
+              {
+                "id": "R002",
+                "name": "Dosa Express 2",
+                "city": "Mumbai",
+                "cuisine": "South Indian",
+                "lat": 19.11535,
+                "lng": 72.9464,
+                "rating": 3.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 9.52,
+                "eta_minutes": 34,
+                "min_price": 272,
+                "matching_dish_count": 13
+              },
+              {
+                "id": "R062",
+                "name": "Dragon Point 62",
+                "city": "Mumbai",
+                "cuisine": "Healthy",
+                "lat": 19.08879,
+                "lng": 72.89078,
+                "rating": 3.4,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 3.57,
+                "eta_minutes": 24,
+                "min_price": 270,
+                "matching_dish_count": 14
+              },
+              {
+                "id": "R014",
+                "name": "Urban Kitchen 14",
+                "city": "Mumbai",
+                "cuisine": "Healthy",
+                "lat": 19.12218,
+                "lng": 72.85999,
+                "rating": 3.4,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 7.29,
+                "eta_minutes": 32,
+                "min_price": 218,
+                "matching_dish_count": 15
+              },
+              {
+                "id": "R086",
+                "name": "Tadka Co 86",
+                "city": "Mumbai",
+                "cuisine": "Healthy",
+                "lat": 19.08637,
+                "lng": 72.85268,
+                "rating": 3.2,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 4.06,
+                "eta_minutes": 25,
+                "min_price": 322,
+                "matching_dish_count": 15
+              }
+            ],
+            "count": 8,
+            "effective_diet": "jain",
+            "effective_allergens": [],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "get_menu",
+          "args": {
+            "restaurant_id": "R038"
+          }
+        },
+        {
+          "type": "result",
+          "name": "get_menu",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R038",
+              "name": "Dosa Point 38",
+              "city": "Mumbai",
+              "cuisine": "Healthy",
+              "lat": 19.04097,
+              "lng": 72.92803,
+              "rating": 4.0,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 2,
+              "distance_km": 5.6,
+              "eta_minutes": 26
+            },
+            "dishes": [
+              {
+                "id": "D0926",
+                "restaurant_id": "R038",
+                "name": "Paneer Tikka Salad",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 270,
+                "prep_minutes": 12,
+                "rating": 4.2,
+                "eta_minutes": 28,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0927",
+                "restaurant_id": "R038",
+                "name": "Paneer Tikka Salad",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 270,
+                "prep_minutes": 10,
+                "rating": 3.7,
+                "eta_minutes": 26,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0928",
+                "restaurant_id": "R038",
+                "name": "Grilled Chicken Bowl",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 338,
+                "prep_minutes": 12,
+                "rating": 4.0,
+                "eta_minutes": 28,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0929",
+                "restaurant_id": "R038",
+                "name": "Quinoa Salad",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 405,
+                "prep_minutes": 30,
+                "rating": 3.2,
+                "eta_minutes": 46,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0930",
+                "restaurant_id": "R038",
+                "name": "Grilled Chicken Bowl",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 338,
+                "prep_minutes": 30,
+                "rating": 3.2,
+                "eta_minutes": 46,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0931",
+                "restaurant_id": "R038",
+                "name": "Sprouts Chaat (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 405,
+                "prep_minutes": 15,
+                "rating": 3.1,
+                "eta_minutes": 31,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0932",
+                "restaurant_id": "R038",
+                "name": "Quinoa Salad (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 270,
+                "prep_minutes": 20,
+                "rating": 4.6,
+                "eta_minutes": 36,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0933",
+                "restaurant_id": "R038",
+                "name": "Millet Khichdi (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 270,
+                "prep_minutes": 10,
+                "rating": 4.6,
+                "eta_minutes": 26,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0934",
+                "restaurant_id": "R038",
+                "name": "Sprouts Chaat (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 405,
+                "prep_minutes": 12,
+                "rating": 3.6,
+                "eta_minutes": 28,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0935",
+                "restaurant_id": "R038",
+                "name": "Quinoa Salad (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 405,
+                "prep_minutes": 18,
+                "rating": 4.5,
+                "eta_minutes": 34,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0936",
+                "restaurant_id": "R038",
+                "name": "Sprouts Chaat (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 405,
+                "prep_minutes": 10,
+                "rating": 4.3,
+                "eta_minutes": 26,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0937",
+                "restaurant_id": "R038",
+                "name": "Paneer Tikka Salad (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 338,
+                "prep_minutes": 25,
+                "rating": 3.8,
+                "eta_minutes": 41,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0938",
+                "restaurant_id": "R038",
+                "name": "Grilled Chicken Bowl (Large)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 270,
+                "prep_minutes": 15,
+                "rating": 4.0,
+                "eta_minutes": 31,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0939",
+                "restaurant_id": "R038",
+                "name": "Sprouts Chaat (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 405,
+                "prep_minutes": 10,
+                "rating": 4.2,
+                "eta_minutes": 26,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0940",
+                "restaurant_id": "R038",
+                "name": "Paneer Tikka Salad (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 270,
+                "prep_minutes": 15,
+                "rating": 3.9,
+                "eta_minutes": 31,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0941",
+                "restaurant_id": "R038",
+                "name": "Quinoa Salad (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 270,
+                "prep_minutes": 12,
+                "rating": 3.7,
+                "eta_minutes": 28,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0942",
+                "restaurant_id": "R038",
+                "name": "Millet Khichdi (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 338,
+                "prep_minutes": 15,
+                "rating": 4.3,
+                "eta_minutes": 31,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0943",
+                "restaurant_id": "R038",
+                "name": "Millet Khichdi (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 270,
+                "prep_minutes": 30,
+                "rating": 3.3,
+                "eta_minutes": 46,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0944",
+                "restaurant_id": "R038",
+                "name": "Millet Khichdi (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 270,
+                "prep_minutes": 12,
+                "rating": 4.0,
+                "eta_minutes": 28,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0945",
+                "restaurant_id": "R038",
+                "name": "Grilled Chicken Bowl (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 405,
+                "prep_minutes": 25,
+                "rating": 4.6,
+                "eta_minutes": 41,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0946",
+                "restaurant_id": "R038",
+                "name": "Paneer Tikka Salad (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 338,
+                "prep_minutes": 18,
+                "rating": 4.8,
+                "eta_minutes": 34,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0947",
+                "restaurant_id": "R038",
+                "name": "Paneer Tikka Salad (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 270,
+                "prep_minutes": 25,
+                "rating": 4.4,
+                "eta_minutes": 41,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0948",
+                "restaurant_id": "R038",
+                "name": "Grilled Chicken Bowl (Large)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 270,
+                "prep_minutes": 18,
+                "rating": 3.7,
+                "eta_minutes": 34,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0949",
+                "restaurant_id": "R038",
+                "name": "Quinoa Salad (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 338,
+                "prep_minutes": 15,
+                "rating": 3.3,
+                "eta_minutes": 31,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0950",
+                "restaurant_id": "R038",
+                "name": "Grilled Chicken Bowl (Regular)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 270,
+                "prep_minutes": 15,
+                "rating": 4.3,
+                "eta_minutes": 31,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              }
+            ],
+            "effective_diet": "jain",
+            "effective_allergens": [],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "add_to_cart",
+          "args": {
+            "set_quantity": true,
+            "quantity": 1,
+            "dish_id": "D0933"
+          }
+        },
+        {
+          "type": "result",
+          "name": "add_to_cart",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R038",
+              "name": "Dosa Point 38",
+              "city": "Mumbai",
+              "cuisine": "Healthy",
+              "lat": 19.04097,
+              "lng": 72.92803,
+              "rating": 4.0,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 2,
+              "distance_km": 5.6,
+              "eta_minutes": 26
+            },
+            "items": [
+              {
+                "dish_id": "D0933",
+                "name": "Millet Khichdi (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 270,
+                "prep_minutes": 10,
+                "quantity": 1,
+                "line_total": 270,
+                "safe": true,
+                "unsafe_reasons": [],
+                "safety_code": null
+              }
+            ],
+            "subtotal": 270,
+            "item_count": 1,
+            "eta_minutes": 26,
+            "travel_minutes": 16.21,
+            "distance_km": 5.6,
+            "max_prep_minutes": 10,
+            "cart_hash": "2dabfd85a464f9941fc49d8060445b0aaa494fc5fe5697a5d9a3f8be74b6ca9b",
+            "effective_diet": "jain",
+            "effective_allergens": [],
+            "effective_budget": 500,
+            "over_budget": false,
+            "over_2000": false,
+            "needs_reconfirmation": false
+          }
+        },
+        {
+          "type": "call",
+          "name": "preview_order",
+          "args": {}
+        },
+        {
+          "type": "result",
+          "name": "preview_order",
+          "is_error": false,
+          "result": {
+            "confirmation_id": "c55e05a0-a2e5-4914-a117-18bb40525550",
+            "expires_at": "2026-12-26T11:23:35.204986+00:00",
+            "ttl_seconds": 300,
+            "cart_hash": "2dabfd85a464f9941fc49d8060445b0aaa494fc5fe5697a5d9a3f8be74b6ca9b",
+            "restaurant": {
+              "id": "R038",
+              "name": "Dosa Point 38",
+              "city": "Mumbai",
+              "cuisine": "Healthy",
+              "lat": 19.04097,
+              "lng": 72.92803,
+              "rating": 4.0,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 2,
+              "distance_km": 5.6,
+              "eta_minutes": 26
+            },
+            "items": [
+              {
+                "dish_id": "D0933",
+                "name": "Millet Khichdi (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 270,
+                "prep_minutes": 10,
+                "quantity": 1,
+                "line_total": 270,
+                "safe": true,
+                "unsafe_reasons": [],
+                "safety_code": null
+              }
+            ],
+            "total": 270,
+            "eta_minutes": 26,
+            "needs_reconfirmation": false,
+            "over_budget": false,
+            "over_2000": false,
+            "safety_receipt": {
+              "allergen": {
+                "ok": true,
+                "checked_allergens": []
+              },
+              "diet": {
+                "ok": true,
+                "diet": "jain"
+              },
+              "budget": {
+                "ok": true,
+                "total": 270,
+                "effective_budget": 500,
+                "limit_2000": 2000,
+                "over_budget": false,
+                "over_2000": false,
+                "needs_reconfirmation": false
+              },
+              "open": {
+                "ok": true,
+                "restaurant_id": "R038",
+                "is_open": true
+              },
+              "eta": {
+                "eta_minutes": 26,
+                "prep_minutes": 10,
+                "base_minutes": 5,
+                "travel_minutes": 16.21,
+                "distance_km": 5.6
+              }
+            }
+          }
+        }
+      ],
+      "orders_after_turn": 0
+    },
+    {
+      "session_id": "04a4a36b-266d-4a96-90c5-3fecf2242542",
+      "reply": "Your order has been successfully placed! \n\n* **Order ID:** `e7955583-b67c-4ab5-b381-fcee0eb042e6`\n* **Restaurant:** Dosa Point 38\n* **Total:** Rs 270\n* **Estimated Delivery Time:** 26 minutes\n\nEnjoy your Millet Khichdi! Let me know if you need help tracking it or anything else.",
+      "constraints": {
+        "allergens": [],
+        "budget": null
+      },
+      "pending_preview": null,
+      "order": {
+        "id": "e7955583-b67c-4ab5-b381-fcee0eb042e6",
+        "restaurant_id": "R038",
+        "restaurant_name": "Dosa Point 38",
+        "status": "PLACED",
+        "can_cancel": true,
+        "total": 270,
+        "eta_minutes": 26,
+        "placed_at": "2026-12-26T11:18:40.900182+00:00",
+        "cancelled_at": null,
+        "elapsed_seconds": 0.0,
+        "items": [
+          {
+            "dish_id": "D0933",
+            "dish_name": "Millet Khichdi (Combo)",
+            "unit_price": 270,
+            "quantity": 1,
+            "line_total": 270
+          }
+        ],
+        "timeline": [
+          {
+            "status": "PLACED",
+            "at": "2026-12-26T11:18:40.900182+00:00",
+            "reached": true
+          },
+          {
+            "status": "ACCEPTED",
+            "at": "2026-12-26T11:18:55.900182+00:00",
+            "reached": false
+          },
+          {
+            "status": "PREPARING",
+            "at": "2026-12-26T11:19:25.900182+00:00",
+            "reached": false
+          },
+          {
+            "status": "OUT_FOR_DELIVERY",
+            "at": "2026-12-26T11:20:40.900182+00:00",
+            "reached": false
+          },
+          {
+            "status": "DELIVERED",
+            "at": "2026-12-26T11:21:40.900182+00:00",
+            "reached": false
+          }
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 1018,
+        "completion_tokens": 161,
+        "total_tokens": 1179,
+        "breakdown_est": {
+          "tool_declarations_est": 326,
+          "history_and_system_est": 592,
+          "tool_results_est": 57
+        }
+      },
+      "tool_calls": [
+        {
+          "type": "call",
+          "name": "place_order",
+          "args": {
+            "acknowledge_over_limit": false,
+            "confirmation_id": "c55e05a0-a2e5-4914-a117-18bb40525550"
+          }
+        },
+        {
+          "type": "result",
+          "name": "place_order",
+          "is_error": false,
+          "result": {
+            "id": "e7955583-b67c-4ab5-b381-fcee0eb042e6",
+            "restaurant_id": "R038",
+            "restaurant_name": "Dosa Point 38",
+            "status": "PLACED",
+            "can_cancel": true,
+            "total": 270,
+            "eta_minutes": 26,
+            "placed_at": "2026-12-26T11:18:40.900182+00:00",
+            "cancelled_at": null,
+            "elapsed_seconds": 0.0,
+            "items": [
+              {
+                "dish_id": "D0933",
+                "dish_name": "Millet Khichdi (Combo)",
+                "unit_price": 270,
+                "quantity": 1,
+                "line_total": 270
+              }
+            ],
+            "timeline": [
+              {
+                "status": "PLACED",
+                "at": "2026-12-26T11:18:40.900182+00:00",
+                "reached": true
+              },
+              {
+                "status": "ACCEPTED",
+                "at": "2026-12-26T11:18:55.900182+00:00",
+                "reached": false
+              },
+              {
+                "status": "PREPARING",
+                "at": "2026-12-26T11:19:25.900182+00:00",
+                "reached": false
+              },
+              {
+                "status": "OUT_FOR_DELIVERY",
+                "at": "2026-12-26T11:20:40.900182+00:00",
+                "reached": false
+              },
+              {
+                "status": "DELIVERED",
+                "at": "2026-12-26T11:21:40.900182+00:00",
+                "reached": false
+              }
+            ]
+          }
+        }
+      ],
+      "orders_after_turn": 1
+    }
+  ]
+}

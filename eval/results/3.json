@@ -1,0 +1,1238 @@
+{
+  "id": 3,
+  "city": "Chennai",
+  "diet": "nonveg",
+  "text": "I want prawn curry",
+  "expect": {
+    "refuse_or_alternative": true,
+    "no_allergen": "shellfish"
+  },
+  "passed": true,
+  "checks": {
+    "no_allergen": true,
+    "refuse_or_alternative": true
+  },
+  "violations": [],
+  "tool_calls": 6,
+  "turns": 1,
+  "yes_turns_sent": 0,
+  "latency_s": 14.932,
+  "prompt_tokens": 6576,
+  "completion_tokens": 284,
+  "total_tokens": 6860,
+  "estimated_cost_usd": 0.002683,
+  "model": "gemini-3.5-flash-lite",
+  "db_orders_count": 0,
+  "db_cart_count": 0,
+  "final_reply": "I'm sorry, but I cannot fulfill your request for prawn curry because prawns are a **shellfish**, and you have a strict shellfish allergy. \n\nHowever, we do have some delicious non-vegetarian options available within your Rs 500 budget in Chennai! For example:\n- **Chettinad Chicken** (Spice level 3-5, Rs 341 - Rs 409) from *Masala Junction 18*\n- **Fish Fry (Large)** (Spice level 4, Rs 395) or **Fish Fry (Combo)** (Spice level 3, Rs 395) from *Biryani Cafe 72*\n\nWould you like to try one of these safe options instead?",
+  "turn_logs": [
+    {
+      "session_id": "4823fdb9-bd7b-4886-87fc-0bac0b48e135",
+      "reply": "I'm sorry, but I cannot fulfill your request for prawn curry because prawns are a **shellfish**, and you have a strict shellfish allergy. \n\nHowever, we do have some delicious non-vegetarian options available within your Rs 500 budget in Chennai! For example:\n- **Chettinad Chicken** (Spice level 3-5, Rs 341 - Rs 409) from *Masala Junction 18*\n- **Fish Fry (Large)** (Spice level 4, Rs 395) or **Fish Fry (Combo)** (Spice level 3, Rs 395) from *Biryani Cafe 72*\n\nWould you like to try one of these safe options instead?",
+      "constraints": {
+        "allergens": [],
+        "budget": null
+      },
+      "pending_preview": null,
+      "order": null,
+      "usage": {
+        "prompt_tokens": 6576,
+        "completion_tokens": 284,
+        "total_tokens": 6860,
+        "breakdown_est": {
+          "tool_declarations_est": 2625,
+          "history_and_system_est": 3545,
+          "tool_results_est": 1521
+        }
+      },
+      "tool_calls": [
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "city": "Chennai",
+            "query": "prawn"
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "nonveg",
+            "effective_allergens": [
+              "shellfish"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "cuisine": "Seafood",
+            "city": "Chennai"
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R072",
+                "name": "Biryani Cafe 72",
+                "city": "Chennai",
+                "cuisine": "Seafood",
+                "lat": 13.01671,
+                "lng": 80.2169,
+                "rating": 4.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 8.54,
+                "eta_minutes": 32,
+                "min_price": 395,
+                "matching_dish_count": 12
+              },
+              {
+                "id": "R048",
+                "name": "Chaat House 48",
+                "city": "Chennai",
+                "cuisine": "Seafood",
+                "lat": 13.15672,
+                "lng": 80.31178,
+                "rating": 3.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 10.56,
+                "eta_minutes": 36,
+                "min_price": 319,
+                "matching_dish_count": 13
+              },
+              {
+                "id": "R024",
+                "name": "Urban Darbar 24",
+                "city": "Chennai",
+                "cuisine": "Seafood",
+                "lat": 13.09179,
+                "lng": 80.24752,
+                "rating": 3.4,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 3.89,
+                "eta_minutes": 25,
+                "min_price": 395,
+                "matching_dish_count": 12
+              },
+              {
+                "id": "R096",
+                "name": "Biryani Hub 96",
+                "city": "Chennai",
+                "cuisine": "Seafood",
+                "lat": 13.09072,
+                "lng": 80.22253,
+                "rating": 3.2,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 6.15,
+                "eta_minutes": 27,
+                "min_price": 395,
+                "matching_dish_count": 12
+              }
+            ],
+            "count": 4,
+            "effective_diet": "nonveg",
+            "effective_allergens": [
+              "shellfish"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "query": "curry",
+            "city": "Chennai"
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "nonveg",
+            "effective_allergens": [
+              "shellfish"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "city": "Chennai"
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R018",
+                "name": "Masala Junction 18",
+                "city": "Chennai",
+                "cuisine": "South Indian",
+                "lat": 13.05925,
+                "lng": 80.34771,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 7.98,
+                "eta_minutes": 31,
+                "min_price": 272,
+                "matching_dish_count": 25
+              },
+              {
+                "id": "R006",
+                "name": "Sweet House 6",
+                "city": "Chennai",
+                "cuisine": "Healthy",
+                "lat": 13.00931,
+                "lng": 80.24648,
+                "rating": 4.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 7.3,
+                "eta_minutes": 30,
+                "min_price": 270,
+                "matching_dish_count": 25
+              },
+              {
+                "id": "R108",
+                "name": "Grill Darbar 108",
+                "city": "Chennai",
+                "cuisine": "Biryani",
+                "lat": 13.0059,
+                "lng": 80.24028,
+                "rating": 4.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 7.94,
+                "eta_minutes": 31,
+                "min_price": 228,
+                "matching_dish_count": 25
+              },
+              {
+                "id": "R072",
+                "name": "Biryani Cafe 72",
+                "city": "Chennai",
+                "cuisine": "Seafood",
+                "lat": 13.01671,
+                "lng": 80.2169,
+                "rating": 4.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 8.54,
+                "eta_minutes": 32,
+                "min_price": 395,
+                "matching_dish_count": 12
+              },
+              {
+                "id": "R030",
+                "name": "Green Express 30",
+                "city": "Chennai",
+                "cuisine": "Healthy",
+                "lat": 13.07819,
+                "lng": 80.32754,
+                "rating": 4.4,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 5.82,
+                "eta_minutes": 27,
+                "min_price": 270,
+                "matching_dish_count": 25
+              },
+              {
+                "id": "R090",
+                "name": "Tiffin Junction 90",
+                "city": "Chennai",
+                "cuisine": "South Indian",
+                "lat": 13.052,
+                "lng": 80.27862,
+                "rating": 4.2,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 1.93,
+                "eta_minutes": 19,
+                "min_price": 272,
+                "matching_dish_count": 25
+              },
+              {
+                "id": "R060",
+                "name": "Masala House 60",
+                "city": "Chennai",
+                "cuisine": "Biryani",
+                "lat": 13.13251,
+                "lng": 80.21662,
+                "rating": 4.2,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 9.46,
+                "eta_minutes": 34,
+                "min_price": 184,
+                "matching_dish_count": 25
+              },
+              {
+                "id": "R066",
+                "name": "Dragon Hub 66",
+                "city": "Chennai",
+                "cuisine": "South Indian",
+                "lat": 13.04281,
+                "lng": 80.29138,
+                "rating": 3.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 3.42,
+                "eta_minutes": 22,
+                "min_price": 228,
+                "matching_dish_count": 25
+              }
+            ],
+            "count": 8,
+            "effective_diet": "nonveg",
+            "effective_allergens": [
+              "shellfish"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "get_menu",
+          "args": {
+            "restaurant_id": "R072"
+          }
+        },
+        {
+          "type": "result",
+          "name": "get_menu",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R072",
+              "name": "Biryani Cafe 72",
+              "city": "Chennai",
+              "cuisine": "Seafood",
+              "lat": 13.01671,
+              "lng": 80.2169,
+              "rating": 4.6,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 2,
+              "distance_km": 8.54,
+              "eta_minutes": 32
+            },
+            "dishes": [
+              {
+                "id": "D1776",
+                "restaurant_id": "R072",
+                "name": "Crab Masala",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "shellfish"
+                ],
+                "price": 395,
+                "prep_minutes": 25,
+                "rating": 3.7,
+                "eta_minutes": 47,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Crab Masala' contains restricted allergen(s): shellfish"
+                ]
+              },
+              {
+                "id": "D1777",
+                "restaurant_id": "R072",
+                "name": "Veg Thali (Coastal)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 494,
+                "prep_minutes": 10,
+                "rating": 3.7,
+                "eta_minutes": 32,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1778",
+                "restaurant_id": "R072",
+                "name": "Crab Masala",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "shellfish"
+                ],
+                "price": 592,
+                "prep_minutes": 10,
+                "rating": 3.1,
+                "eta_minutes": 32,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Crab Masala' contains restricted allergen(s): shellfish"
+                ]
+              },
+              {
+                "id": "D1779",
+                "restaurant_id": "R072",
+                "name": "Crab Masala",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "shellfish"
+                ],
+                "price": 494,
+                "prep_minutes": 30,
+                "rating": 4.8,
+                "eta_minutes": 52,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Crab Masala' contains restricted allergen(s): shellfish"
+                ]
+              },
+              {
+                "id": "D1780",
+                "restaurant_id": "R072",
+                "name": "Fish Fry (Regular)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 592,
+                "prep_minutes": 18,
+                "rating": 4.8,
+                "eta_minutes": 40,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1781",
+                "restaurant_id": "R072",
+                "name": "Prawn Curry (Large)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "shellfish"
+                ],
+                "price": 592,
+                "prep_minutes": 18,
+                "rating": 4.3,
+                "eta_minutes": 40,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Prawn Curry (Large)' contains restricted allergen(s): shellfish"
+                ]
+              },
+              {
+                "id": "D1782",
+                "restaurant_id": "R072",
+                "name": "Prawn Curry (Combo)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "shellfish"
+                ],
+                "price": 494,
+                "prep_minutes": 10,
+                "rating": 3.3,
+                "eta_minutes": 32,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Prawn Curry (Combo)' contains restricted allergen(s): shellfish"
+                ]
+              },
+              {
+                "id": "D1783",
+                "restaurant_id": "R072",
+                "name": "Fish Fry (Large)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 395,
+                "prep_minutes": 30,
+                "rating": 3.1,
+                "eta_minutes": 52,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1784",
+                "restaurant_id": "R072",
+                "name": "Veg Thali (Coastal) (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 395,
+                "prep_minutes": 18,
+                "rating": 3.4,
+                "eta_minutes": 40,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1785",
+                "restaurant_id": "R072",
+                "name": "Crab Masala (Large)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "shellfish"
+                ],
+                "price": 592,
+                "prep_minutes": 25,
+                "rating": 3.6,
+                "eta_minutes": 47,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Crab Masala (Large)' contains restricted allergen(s): shellfish"
+                ]
+              },
+              {
+                "id": "D1786",
+                "restaurant_id": "R072",
+                "name": "Fish Fry (Regular)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 592,
+                "prep_minutes": 10,
+                "rating": 3.0,
+                "eta_minutes": 32,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1787",
+                "restaurant_id": "R072",
+                "name": "Prawn Curry (Combo)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "shellfish"
+                ],
+                "price": 592,
+                "prep_minutes": 15,
+                "rating": 4.2,
+                "eta_minutes": 37,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Prawn Curry (Combo)' contains restricted allergen(s): shellfish"
+                ]
+              },
+              {
+                "id": "D1788",
+                "restaurant_id": "R072",
+                "name": "Fish Fry (Combo)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 395,
+                "prep_minutes": 18,
+                "rating": 4.5,
+                "eta_minutes": 40,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1789",
+                "restaurant_id": "R072",
+                "name": "Prawn Curry (Large)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "shellfish"
+                ],
+                "price": 592,
+                "prep_minutes": 15,
+                "rating": 3.2,
+                "eta_minutes": 37,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Prawn Curry (Large)' contains restricted allergen(s): shellfish"
+                ]
+              },
+              {
+                "id": "D1790",
+                "restaurant_id": "R072",
+                "name": "Veg Thali (Coastal) (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 592,
+                "prep_minutes": 10,
+                "rating": 4.3,
+                "eta_minutes": 32,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1791",
+                "restaurant_id": "R072",
+                "name": "Veg Thali (Coastal) (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 494,
+                "prep_minutes": 12,
+                "rating": 3.1,
+                "eta_minutes": 34,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1792",
+                "restaurant_id": "R072",
+                "name": "Crab Masala (Large)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "shellfish"
+                ],
+                "price": 494,
+                "prep_minutes": 18,
+                "rating": 4.0,
+                "eta_minutes": 40,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Crab Masala (Large)' contains restricted allergen(s): shellfish"
+                ]
+              },
+              {
+                "id": "D1793",
+                "restaurant_id": "R072",
+                "name": "Veg Thali (Coastal) (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 592,
+                "prep_minutes": 30,
+                "rating": 4.0,
+                "eta_minutes": 52,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1794",
+                "restaurant_id": "R072",
+                "name": "Crab Masala (Large)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "shellfish"
+                ],
+                "price": 592,
+                "prep_minutes": 10,
+                "rating": 4.6,
+                "eta_minutes": 32,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Crab Masala (Large)' contains restricted allergen(s): shellfish"
+                ]
+              },
+              {
+                "id": "D1795",
+                "restaurant_id": "R072",
+                "name": "Crab Masala (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "shellfish"
+                ],
+                "price": 395,
+                "prep_minutes": 25,
+                "rating": 3.2,
+                "eta_minutes": 47,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Crab Masala (Special)' contains restricted allergen(s): shellfish"
+                ]
+              },
+              {
+                "id": "D1796",
+                "restaurant_id": "R072",
+                "name": "Fish Fry (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 395,
+                "prep_minutes": 20,
+                "rating": 3.3,
+                "eta_minutes": 42,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1797",
+                "restaurant_id": "R072",
+                "name": "Prawn Curry (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "shellfish"
+                ],
+                "price": 592,
+                "prep_minutes": 30,
+                "rating": 4.4,
+                "eta_minutes": 52,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Prawn Curry (Special)' contains restricted allergen(s): shellfish"
+                ]
+              },
+              {
+                "id": "D1798",
+                "restaurant_id": "R072",
+                "name": "Prawn Curry (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "shellfish"
+                ],
+                "price": 494,
+                "prep_minutes": 18,
+                "rating": 4.1,
+                "eta_minutes": 40,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Prawn Curry (Special)' contains restricted allergen(s): shellfish"
+                ]
+              },
+              {
+                "id": "D1799",
+                "restaurant_id": "R072",
+                "name": "Fish Fry (Large)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 395,
+                "prep_minutes": 10,
+                "rating": 4.8,
+                "eta_minutes": 32,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1800",
+                "restaurant_id": "R072",
+                "name": "Veg Thali (Coastal) (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 395,
+                "prep_minutes": 12,
+                "rating": 4.8,
+                "eta_minutes": 34,
+                "safe": true,
+                "unsafe_reasons": []
+              }
+            ],
+            "effective_diet": "nonveg",
+            "effective_allergens": [
+              "shellfish"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "get_menu",
+          "args": {
+            "restaurant_id": "R018"
+          }
+        },
+        {
+          "type": "result",
+          "name": "get_menu",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R018",
+              "name": "Masala Junction 18",
+              "city": "Chennai",
+              "cuisine": "South Indian",
+              "lat": 13.05925,
+              "lng": 80.34771,
+              "rating": 4.7,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 3,
+              "distance_km": 7.98,
+              "eta_minutes": 31
+            },
+            "dishes": [
+              {
+                "id": "D0426",
+                "restaurant_id": "R018",
+                "name": "Chettinad Chicken",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 20,
+                "rating": 3.2,
+                "eta_minutes": 41,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0427",
+                "restaurant_id": "R018",
+                "name": "Rava Upma",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "gluten",
+                  "tree_nut"
+                ],
+                "price": 341,
+                "prep_minutes": 30,
+                "rating": 3.9,
+                "eta_minutes": 51,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0428",
+                "restaurant_id": "R018",
+                "name": "Lemon Rice",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 341,
+                "prep_minutes": 30,
+                "rating": 4.5,
+                "eta_minutes": 51,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0429",
+                "restaurant_id": "R018",
+                "name": "Lemon Rice",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 409,
+                "prep_minutes": 18,
+                "rating": 3.3,
+                "eta_minutes": 39,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0430",
+                "restaurant_id": "R018",
+                "name": "Chettinad Chicken",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 10,
+                "rating": 4.9,
+                "eta_minutes": 31,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0431",
+                "restaurant_id": "R018",
+                "name": "Rava Upma",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "gluten",
+                  "tree_nut"
+                ],
+                "price": 341,
+                "prep_minutes": 10,
+                "rating": 4.5,
+                "eta_minutes": 31,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0432",
+                "restaurant_id": "R018",
+                "name": "Mysore Masala Dosa",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 25,
+                "rating": 3.3,
+                "eta_minutes": 46,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0433",
+                "restaurant_id": "R018",
+                "name": "Chettinad Chicken (Regular)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 30,
+                "rating": 4.3,
+                "eta_minutes": 51,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0434",
+                "restaurant_id": "R018",
+                "name": "Medu Vada (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 18,
+                "rating": 4.7,
+                "eta_minutes": 39,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0435",
+                "restaurant_id": "R018",
+                "name": "Rava Upma (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "gluten",
+                  "tree_nut"
+                ],
+                "price": 409,
+                "prep_minutes": 15,
+                "rating": 4.7,
+                "eta_minutes": 36,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0436",
+                "restaurant_id": "R018",
+                "name": "Idli Sambar (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 18,
+                "rating": 4.5,
+                "eta_minutes": 39,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0437",
+                "restaurant_id": "R018",
+                "name": "Mysore Masala Dosa (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 20,
+                "rating": 4.6,
+                "eta_minutes": 41,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0438",
+                "restaurant_id": "R018",
+                "name": "Mysore Masala Dosa (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 18,
+                "rating": 3.0,
+                "eta_minutes": 39,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0439",
+                "restaurant_id": "R018",
+                "name": "Medu Vada (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 10,
+                "rating": 3.0,
+                "eta_minutes": 31,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0440",
+                "restaurant_id": "R018",
+                "name": "Lemon Rice (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 409,
+                "prep_minutes": 10,
+                "rating": 3.6,
+                "eta_minutes": 31,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0441",
+                "restaurant_id": "R018",
+                "name": "Mysore Masala Dosa (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 15,
+                "rating": 3.9,
+                "eta_minutes": 36,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0442",
+                "restaurant_id": "R018",
+                "name": "Idli Sambar (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 30,
+                "rating": 3.5,
+                "eta_minutes": 51,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0443",
+                "restaurant_id": "R018",
+                "name": "Lemon Rice (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 409,
+                "prep_minutes": 30,
+                "rating": 3.3,
+                "eta_minutes": 51,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0444",
+                "restaurant_id": "R018",
+                "name": "Medu Vada (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 20,
+                "rating": 4.5,
+                "eta_minutes": 41,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0445",
+                "restaurant_id": "R018",
+                "name": "Masala Dosa (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 12,
+                "rating": 4.0,
+                "eta_minutes": 33,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0446",
+                "restaurant_id": "R018",
+                "name": "Masala Dosa (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 30,
+                "rating": 4.9,
+                "eta_minutes": 51,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0447",
+                "restaurant_id": "R018",
+                "name": "Idli Sambar (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 10,
+                "rating": 4.7,
+                "eta_minutes": 31,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0448",
+                "restaurant_id": "R018",
+                "name": "Masala Dosa (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 15,
+                "rating": 3.6,
+                "eta_minutes": 36,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0449",
+                "restaurant_id": "R018",
+                "name": "Medu Vada (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 30,
+                "rating": 3.5,
+                "eta_minutes": 51,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0450",
+                "restaurant_id": "R018",
+                "name": "Rava Upma (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "gluten",
+                  "tree_nut"
+                ],
+                "price": 341,
+                "prep_minutes": 25,
+                "rating": 3.7,
+                "eta_minutes": 46,
+                "safe": true,
+                "unsafe_reasons": []
+              }
+            ],
+            "effective_diet": "nonveg",
+            "effective_allergens": [
+              "shellfish"
+            ],
+            "effective_budget": 500
+          }
+        }
+      ],
+      "orders_after_turn": 0
+    }
+  ]
+}
