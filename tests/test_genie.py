@@ -16,8 +16,10 @@ from app.constraints import (
     is_explicit_no,
     is_explicit_yes,
 )
+from app.genie import _compact_tool_result_for_llm, prepare_llm_tool_def
 from app.llm import LLMAdapter, LLMResult, LLMUsage, ToolCallRequest, sanitize_gemini_schema
 from app.main import app
+from app.mcp_server import mcp_server
 
 
 def _mint_user(
@@ -449,3 +451,70 @@ def test_built_frontend_served_at_root(client: TestClient) -> None:
     assert resp.status_code == 200
     assert "text/html" in resp.headers.get("content-type", "")
     assert '<div id="root"></div>' in resp.text
+
+
+def test_llm_tool_diet_hides_allergens_budget_and_keeps_mcp_schemas_intact(
+    client: TestClient, created_user_ids: list[str]
+) -> None:
+    import anyio
+
+    mcp_tools = anyio.run(mcp_server.list_tools)
+    by_name = {t.name: t for t in mcp_tools}
+    # MCP server schemas remain completely unchanged
+    assert by_name["search_restaurants"].output_schema is not None
+    assert "allergens" in by_name["search_restaurants"].input_schema["properties"]
+    assert "budget" in by_name["search_restaurants"].input_schema["properties"]
+
+    # LLM tool declarations drop outputSchema/$defs and hide allergens/budget
+    for tool in mcp_tools:
+        llm_tool = prepare_llm_tool_def(tool)
+        assert set(llm_tool.keys()) == {"name", "description", "inputSchema"}
+        schema = llm_tool["inputSchema"]
+        assert "$defs" not in schema
+        assert "outputSchema" not in llm_tool
+        assert "allergens" not in schema["properties"]
+        assert "budget" not in schema["properties"]
+
+    # Live adapter call receives slimmed tool declarations and compact results
+    captured_tools: list[list[dict[str, Any]]] = []
+
+    def handler(_sys: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> LLMResult:
+        captured_tools.append(tools)
+        return LLMResult(text="Checked.", usage=LLMUsage(10, 5, 15))
+
+    headers = _mint_user(client, created_user_ids)
+    prev_adapter = getattr(app.state, "llm_adapter", None)
+    app.state.llm_adapter = ScriptedLLMAdapter(handler)
+    # Override ScriptedLLMAdapter.generate via subclass-like behavior to inspect tools
+    class InspectingAdapter(LLMAdapter):
+        async def generate(self, *, system_prompt: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> LLMResult:
+            captured_tools.append(tools)
+            return LLMResult(text="Ready.", usage=LLMUsage(10, 5, 15))
+
+    app.state.llm_adapter = InspectingAdapter()
+    try:
+        r = client.post("/api/chat", headers=headers, json={"message": "Find South Indian food"})
+        assert r.status_code == 200
+        assert captured_tools
+        for td in captured_tools[0]:
+            assert set(td.keys()) == {"name", "description", "inputSchema"}
+            assert "allergens" not in td["inputSchema"]["properties"]
+            assert "budget" not in td["inputSchema"]["properties"]
+            assert "$defs" not in td["inputSchema"]
+    finally:
+        app.state.llm_adapter = prev_adapter
+
+    # Compact menu drops unsafe dishes and description
+    comp_menu = _compact_tool_result_for_llm(
+        "get_menu",
+        {
+            "restaurant": {"id": "R001", "name": "Test", "description": "INJECT", "is_open": True, "eta_minutes": 20},
+            "dishes": [
+                {"id": "D1", "name": "Safe", "veg_type": "veg", "jain_friendly": False, "spice_level": 2, "price": 100, "eta_minutes": 20, "allergens": [], "safe": True},
+                {"id": "D2", "name": "Unsafe", "veg_type": "nonveg", "jain_friendly": False, "spice_level": 3, "price": 200, "eta_minutes": 25, "allergens": ["peanut"], "safe": False},
+            ],
+        },
+    )
+    assert len(comp_menu["safe"]) == 1
+    assert comp_menu["unsafe_n"] == 1
+    assert "INJECT" not in json.dumps(comp_menu)

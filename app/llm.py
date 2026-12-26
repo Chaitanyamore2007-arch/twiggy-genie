@@ -73,7 +73,14 @@ def sanitize_gemini_schema(schema: dict[str, Any]) -> dict[str, Any]:
 
         cleaned: dict[str, Any] = {}
         for k, v in obj.items():
-            if k in ("$schema", "$defs", "title", "additionalProperties", "default"):
+            if k in (
+                "$schema",
+                "$defs",
+                "outputSchema",
+                "title",
+                "additionalProperties",
+                "default",
+            ):
                 continue
             if k == "properties" and isinstance(v, dict):
                 cleaned["properties"] = {pk: _clean(pv) for pk, pv in v.items()}

@@ -43,6 +43,76 @@ _CONSTRAINT_TOOLS = frozenset(
 )
 
 
+_HIDDEN_LLM_PARAMS = frozenset({"allergens", "budget"})
+
+_LLM_TOOL_DESCRIPTIONS: dict[str, str] = {
+    "search_restaurants": "Search open restaurants.",
+    "get_menu": "Get restaurant menu with safe dish flags.",
+    "add_to_cart": "Add dish_id (qty 1-50) to cart, or edit/swap.",
+    "view_cart": "View current cart.",
+    "preview_order": "Preview cart and safety receipt.",
+    "place_order": "Place confirmed order.",
+    "track_order": "Track order status.",
+    "cancel_order": "Cancel order before delivery.",
+}
+
+
+def prepare_llm_tool_def(tool: Any) -> dict[str, Any]:
+    """Build a compact LLM-only tool definition (name+description+inputSchema; no outputSchema/$defs/allergens/budget)."""
+    raw_schema = dict(getattr(tool, "input_schema", None) or {})
+    raw_schema.pop("$defs", None)
+    raw_schema.pop("$schema", None)
+    raw_schema.pop("title", None)
+    raw_schema.pop("additionalProperties", None)
+
+    props = dict(raw_schema.get("properties") or {})
+    compact_props: dict[str, Any] = {}
+    for pname, pspec in props.items():
+        if pname in _HIDDEN_LLM_PARAMS:
+            continue
+        if isinstance(pspec, dict):
+            # Keep only schema shape (and unwrap nullable anyOf) without verbose prose
+            cleaned = dict(pspec)
+            cleaned.pop("title", None)
+            cleaned.pop("default", None)
+            if "anyOf" in cleaned and isinstance(cleaned["anyOf"], list):
+                non_null = [
+                    b for b in cleaned["anyOf"]
+                    if isinstance(b, dict) and b.get("type") != "null"
+                ]
+                if non_null:
+                    cleaned = dict(non_null[0])
+            cleaned.pop("description", None)
+            compact_props[pname] = cleaned
+        else:
+            compact_props[pname] = pspec
+
+    required = [
+        r for r in (raw_schema.get("required") or [])
+        if r not in _HIDDEN_LLM_PARAMS and r in compact_props
+    ]
+    input_schema: dict[str, Any] = {
+        "type": "object",
+        "properties": compact_props,
+    }
+    if required:
+        input_schema["required"] = required
+
+    name = str(tool.name)
+    desc = _LLM_TOOL_DESCRIPTIONS.get(name) or (getattr(tool, "description", None) or "")
+    return {
+        "name": name,
+        "description": desc,
+        "inputSchema": input_schema,
+    }
+
+
+def _approx_tokens(obj: Any) -> int:
+    """Rough char/4 token estimate for per-component telemetry alongside exact provider usage."""
+    text = obj if isinstance(obj, str) else json.dumps(obj, separators=(",", ":"))
+    return max(1, (len(text) + 3) // 4) if text else 0
+
+
 def _strip_description(obj: Any) -> Any:
     if isinstance(obj, list):
         return [_strip_description(item) for item in obj]
@@ -64,59 +134,69 @@ def _compact_tool_result_for_llm(tool_name: str, data: dict[str, Any]) -> dict[s
 
     if tool_name == "search_restaurants":
         restaurants = cleaned.get("restaurants") or []
-        compact_list = [
-            {
-                "id": r.get("id"),
-                "name": r.get("name"),
-                "city": r.get("city"),
-                "cuisine": r.get("cuisine"),
-                "rating": r.get("rating"),
-                "eta_minutes": r.get("eta_minutes"),
-                "min_price": r.get("min_price"),
-                "matching_dish_count": r.get("matching_dish_count"),
-            }
-            for r in restaurants[:5]
-        ]
         return {
-            "restaurants": compact_list,
-            "total_matches": len(restaurants),
-            "effective_diet": cleaned.get("effective_diet"),
-            "effective_allergens": cleaned.get("effective_allergens"),
-            "effective_budget": cleaned.get("effective_budget"),
+            "matches": [
+                f"{r.get('id')} {r.get('name')} ({r.get('cuisine')}, {r.get('rating')}, {r.get('eta_minutes')}m, min {r.get('min_price')})"
+                for r in restaurants[:5]
+            ],
+            "n": len(restaurants),
         }
 
     if tool_name == "get_menu":
         dishes = cleaned.get("dishes") or []
-        safe_dishes = [
-            {
-                "id": d.get("id"),
-                "name": d.get("name"),
-                "veg_type": d.get("veg_type"),
-                "jain_friendly": d.get("jain_friendly"),
-                "spice_level": d.get("spice_level"),
-                "allergens": d.get("allergens"),
-                "price": d.get("price"),
-                "eta_minutes": d.get("eta_minutes"),
-                "rating": d.get("rating"),
-            }
-            for d in dishes
-            if d.get("safe") is True
-        ][:15]
+        safe = [d for d in dishes if d.get("safe") is True]
         rest = cleaned.get("restaurant") or {}
         return {
-            "restaurant": {
-                "id": rest.get("id"),
-                "name": rest.get("name"),
-                "city": rest.get("city"),
-                "cuisine": rest.get("cuisine"),
-                "is_open": rest.get("is_open"),
-                "eta_minutes": rest.get("eta_minutes"),
-            },
-            "safe_dishes": safe_dishes,
-            "safe_count": len([d for d in dishes if d.get("safe") is True]),
-            "unsafe_count": len([d for d in dishes if not d.get("safe")]),
-            "effective_diet": cleaned.get("effective_diet"),
-            "effective_allergens": cleaned.get("effective_allergens"),
+            "rest": f"{rest.get('id')} {rest.get('name')} ({'open' if rest.get('is_open') else 'closed'}, {rest.get('eta_minutes')}m)",
+            "safe": [
+                f"{d.get('id')} {d.get('name')} ({d.get('veg_type')}"
+                + (", jain" if d.get("jain_friendly") else "")
+                + f", spice {d.get('spice_level')}, Rs {d.get('price')}, {d.get('eta_minutes')}m"
+                + (f", contains {' '.join(d.get('allergens') or [])}" if d.get("allergens") else "")
+                + ")"
+                for d in safe[:8]
+            ],
+            "safe_n": len(safe),
+            "unsafe_n": len(dishes) - len(safe),
+        }
+
+    if tool_name in ("add_to_cart", "view_cart"):
+        rest = cleaned.get("restaurant") or {}
+        items = cleaned.get("items") or []
+        return {
+            "rest": f"{rest.get('id')} {rest.get('name')}" if rest else None,
+            "items": [
+                f"{i.get('dish_id')} {i.get('name')} x{i.get('quantity')} Rs {i.get('line_total')}"
+                for i in items
+            ],
+            "sub": cleaned.get("subtotal", 0),
+            "eta": cleaned.get("eta_minutes"),
+            "over_2000": bool(cleaned.get("over_2000")),
+            "over_budget": bool(cleaned.get("over_budget")),
+        }
+
+    if tool_name == "preview_order":
+        items = cleaned.get("items") or []
+        return {
+            "confirmation_id": cleaned.get("confirmation_id"),
+            "items": [
+                f"{i.get('dish_id')} {i.get('name')} x{i.get('quantity')} Rs {i.get('line_total')}"
+                for i in items
+            ],
+            "total": cleaned.get("total"),
+            "eta": cleaned.get("eta_minutes"),
+            "reconfirm": bool(cleaned.get("needs_reconfirmation")),
+            "receipt": "ok",
+        }
+
+    if tool_name in ("place_order", "track_order", "cancel_order"):
+        return {
+            "id": cleaned.get("id"),
+            "restaurant": cleaned.get("restaurant_name"),
+            "status": cleaned.get("status"),
+            "total": cleaned.get("total"),
+            "eta": cleaned.get("eta_minutes"),
+            "can_cancel": cleaned.get("can_cancel"),
         }
 
     return cleaned
@@ -267,42 +347,27 @@ def _build_system_prompt(
     all_allergens = list(
         dict.fromkeys([*(user.get("allergens") or []), *constraints_allergens])
     )
-    cart_summary = {
-        "restaurant_id": (current_cart.get("restaurant") or {}).get("id"),
-        "restaurant_name": (current_cart.get("restaurant") or {}).get("name"),
-        "subtotal": current_cart.get("subtotal", 0),
-        "items": [
-            {
-                "dish_id": i["dish_id"],
-                "name": i["name"],
-                "quantity": i["quantity"],
-                "price": i["price"],
-            }
-            for i in (current_cart.get("items") or [])
-        ],
-    }
+    items = current_cart.get("items") or []
+    cart_summary = (
+        f"{(current_cart.get('restaurant') or {}).get('id')}: "
+        + ", ".join(f"{i['dish_id']}({i['name']})x{i['quantity']}" for i in items)
+        + f" sub=Rs{current_cart.get('subtotal', 0)}"
+        if items
+        else "empty"
+    )
 
     lines = [
-        "You are Twiggy Genie, a safe food ordering assistant.",
-        f"User profile: diet={user['diet']}, city={user.get('city') or 'unspecified'}, "
-        f"effective_allergens={all_allergens}, effective_budget_rs={effective_budget}.",
-        f"Current cart: {json.dumps(cart_summary)}",
-        "Rules:",
-        "- Use ONLY the provided MCP tools. Never invent restaurant ids, dish ids, prices, or allergens.",
-        "- Always get dish_id from get_menu before calling add_to_cart; same-name dishes have different dish_ids.",
-        "- Never recommend unsafe dishes or closed restaurants. If requested item violates allergens/diet, refuse and suggest safe alternatives.",
-        "- When modifying an existing cart item: use add_to_cart(dish_id=..., quantity=N, set_quantity=True) to set quantity, or add_to_cart(dish_id=new_id, quantity=1, replace_dish_id=old_id) to swap dishes.",
-        "- When you add or edit items for an order, call preview_order so the user can review the safety receipt.",
-        "- Never promise an order is placed until place_order succeeds.",
+        "Twiggy Genie food assistant. Use MCP tools only; never invent ids/prices/allergens.",
+        f"Profile: diet={user['diet']}, city={user.get('city') or 'any'}, "
+        f"allergens={all_allergens}, budget=Rs{effective_budget}. Cart: {cart_summary}.",
+        "Rules: get dish_id from get_menu before add_to_cart; refuse unsafe items & offer safe ones; "
+        "use add_to_cart(set_quantity=true) or replace_dish_id to edit cart; call preview_order after cart changes.",
     ]
     if ambiguous_kind == "vague_request":
-        lines.append(
-            "- The user's request is ambiguous. Ask EXACTLY ONE short clarifying question (e.g., preferred cuisine, flavor, or budget) and do NOT add any dish."
-        )
+        lines.append("Ambiguous request: ask ONE short clarifying question; do NOT add any dish.")
     if allow_place_order and pending_preview is not None:
         lines.append(
-            f"- The user explicitly confirmed preview confirmation_id={pending_preview['confirmation_id']}. "
-            "Call place_order now with that confirmation_id."
+            f"Confirmed preview confirmation_id={pending_preview['confirmation_id']}; call place_order now."
         )
     return "\n".join(lines)
 
@@ -353,6 +418,7 @@ async def run_genie_turn_stream(
     tool_trace: list[dict[str, Any]] = []
     placed_order: dict[str, Any] | None = None
     reply_text = ""
+    breakdown = {"tool_declarations_est": 0, "history_and_system_est": 0, "tool_results_est": 0}
 
     async with httpx2.AsyncClient(
         transport=httpx2.ASGITransport(app=asgi_app),
@@ -507,11 +573,7 @@ async def run_genie_turn_stream(
 
                     # Filter tools exposed to the model based on code-enforced gates
                     all_tool_defs = [
-                        {
-                            "name": t.name,
-                            "description": t.description or "",
-                            "inputSchema": t.input_schema,
-                        }
+                        prepare_llm_tool_def(t)
                         for t in tools_result.tools
                     ]
                     offered_tools: list[dict[str, Any]] = []
@@ -547,11 +609,19 @@ async def run_genie_turn_stream(
                             else None
                         ),
                     )
+                    capped_history = [
+                        {
+                            "role": m["role"],
+                            "content": (
+                                m["content"][:300]
+                                if m["role"] == "assistant"
+                                else m["content"]
+                            ),
+                        }
+                        for m in history[-min(MAX_CHAT_HISTORY_MESSAGES, 6) :]
+                    ]
                     llm_messages: list[dict[str, Any]] = [
-                        *[
-                            {"role": m["role"], "content": m["content"]}
-                            for m in history[-MAX_CHAT_HISTORY_MESSAGES:]
-                        ],
+                        *capped_history,
                         {"role": "user", "content": user_message},
                     ]
 
@@ -559,6 +629,13 @@ async def run_genie_turn_stream(
                     previewed_in_turn = False
 
                     for _step in range(MAX_GENIE_TOOL_STEPS):
+                        breakdown["tool_declarations_est"] += _approx_tokens(offered_tools)
+                        breakdown["history_and_system_est"] += _approx_tokens(system_prompt) + _approx_tokens(
+                            [m for m in llm_messages if m["role"] in ("user", "assistant")]
+                        )
+                        breakdown["tool_results_est"] += _approx_tokens(
+                            [m for m in llm_messages if m["role"] == "tool"]
+                        )
                         llm_res = await adapter.generate(
                             system_prompt=system_prompt,
                             messages=llm_messages,
@@ -772,11 +849,12 @@ async def run_genie_turn_stream(
     )
 
     logger.info(
-        "Genie turn complete session_id=%s prompt_tokens=%d completion_tokens=%d total_tokens=%d",
+        "Genie turn complete session_id=%s prompt_tokens=%d completion_tokens=%d total_tokens=%d breakdown_est=%s",
         sid,
         total_usage.prompt_tokens,
         total_usage.completion_tokens,
         total_usage.total_tokens,
+        breakdown,
     )
 
     yield {"event": "cart", "data": {"cart": latest_cart}}
@@ -808,6 +886,7 @@ async def run_genie_turn_stream(
                 "prompt_tokens": total_usage.prompt_tokens,
                 "completion_tokens": total_usage.completion_tokens,
                 "total_tokens": total_usage.total_tokens,
+                "breakdown_est": breakdown,
             },
             "tool_calls": tool_trace,
         },
