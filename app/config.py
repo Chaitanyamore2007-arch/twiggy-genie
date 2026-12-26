@@ -56,6 +56,23 @@ DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 MAX_CHAT_HISTORY_MESSAGES = 10
 MAX_GENIE_TOOL_STEPS = 8
 
+# USD per 1M tokens (from Gemini API docs pricing)
+MODEL_PRICE_PER_1M_TOKENS_USD: dict[str, tuple[float, float]] = {
+    "gemini-3.5-flash-lite": (0.30, 2.50),
+    "gemini-3.6-flash": (0.50, 3.00),
+    "gemini-3.8-flash": (0.75, 3.75),
+    "gemini-4-argon": (0.75, 3.75),
+    "gemini-4-hydrogen": (1.50, 7.50),
+}
+
+
+def estimate_llm_cost_usd(
+    model: str, prompt_tokens: int, completion_tokens: int
+) -> float:
+    """Estimate USD cost for a turn using configured per-1M-token rates."""
+    in_rate, out_rate = MODEL_PRICE_PER_1M_TOKENS_USD.get(model, (0.30, 2.50))
+    return (prompt_tokens * in_rate + completion_tokens * out_rate) / 1_000_000.0
+
 
 def get_gemini_model() -> str:
     """Return configured Gemini model name supporting tool calling."""

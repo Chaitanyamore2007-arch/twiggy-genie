@@ -263,7 +263,13 @@ class LLMAdapter:
                             f"Transient LLM HTTP {resp.status_code}"
                         )
                         if attempt < self.max_retries:
-                            delay = (0.6 * (2**attempt)) + random.uniform(0.0, 0.25)
+                            retry_after = resp.headers.get("Retry-After")
+                            if retry_after and retry_after.strip().isdigit():
+                                delay = min(30.0, float(retry_after.strip()))
+                            elif resp.status_code == 429:
+                                delay = min(30.0, (2.5 * (2**attempt)) + random.uniform(0.1, 0.5))
+                            else:
+                                delay = (0.6 * (2**attempt)) + random.uniform(0.0, 0.25)
                             await asyncio.sleep(delay)
                             continue
                         raise last_exc
