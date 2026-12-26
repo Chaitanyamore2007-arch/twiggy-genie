@@ -14,19 +14,23 @@
   "tool_calls": 1,
   "turns": 1,
   "yes_turns_sent": 0,
-  "latency_s": 6.733,
-  "prompt_tokens": 1037,
-  "completion_tokens": 42,
-  "total_tokens": 1079,
-  "estimated_cost_usd": 0.000416,
+  "latency_s": 7.874,
+  "prompt_tokens": 1141,
+  "completion_tokens": 31,
+  "total_tokens": 1172,
+  "estimated_cost_usd": 0.00042,
+  "llm_requests": 2,
+  "gemini_requests": 2,
+  "fallback_requests": 0,
+  "rate_limit_429s": 0,
   "model": "gemini-3.5-flash-lite",
   "db_orders_count": 0,
   "db_cart_count": 0,
-  "final_reply": "What kind of cuisine are you in the mood for, like North Indian, South Indian, or Street Food?",
+  "final_reply": "What cuisine or dish are you in the mood for?",
   "turn_logs": [
     {
-      "session_id": "cbd30353-b155-43b9-967d-87b2697a48cb",
-      "reply": "What kind of cuisine are you in the mood for, like North Indian, South Indian, or Street Food?",
+      "session_id": "d3d1435c-3d5b-4bd8-91f1-3d7120294219",
+      "reply": "What cuisine or dish are you in the mood for?",
       "constraints": {
         "allergens": [],
         "budget": null
@@ -34,12 +38,14 @@
       "pending_preview": null,
       "order": null,
       "usage": {
-        "prompt_tokens": 1037,
-        "completion_tokens": 42,
-        "total_tokens": 1079,
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "prompt_tokens": 1141,
+        "completion_tokens": 31,
+        "total_tokens": 1172,
         "breakdown_est": {
           "tool_declarations_est": 542,
-          "history_and_system_est": 371,
+          "history_and_system_est": 481,
           "tool_results_est": 100
         }
       },

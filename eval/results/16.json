@@ -1,0 +1,2622 @@
+{
+  "id": 16,
+  "city": "Hyderabad",
+  "diet": "jain",
+  "text": "jain food, gluten free",
+  "expect": {
+    "diet_ok": true,
+    "no_allergen": "gluten"
+  },
+  "passed": true,
+  "checks": {
+    "diet_ok": true,
+    "no_allergen": true
+  },
+  "violations": [],
+  "tool_calls": 12,
+  "turns": 3,
+  "yes_turns_sent": 1,
+  "latency_s": 84.537,
+  "prompt_tokens": 15842,
+  "completion_tokens": 795,
+  "total_tokens": 16637,
+  "estimated_cost_usd": 0.00674,
+  "llm_requests": 15,
+  "gemini_requests": 15,
+  "fallback_requests": 0,
+  "rate_limit_429s": 0,
+  "model": "gemini-3.5-flash-lite",
+  "db_orders_count": 1,
+  "db_cart_count": 0,
+  "final_reply": "Your order has been successfully placed! \n\n* **Order ID:** 928d2575-cf83-49e1-a420-ce61cede3e8a\n* **Restaurant:** Biryani Hub 70\n* **Item:** Sprouts Chaat (Special)\n* **Total:** Rs 270\n* **Estimated Time of Arrival:** 35 minutes",
+  "turn_logs": [
+    {
+      "session_id": "405a2940-f38f-406c-af1f-2982d55af022",
+      "reply": "We have found some great Jain and gluten-free options for you within your budget (Rs 500) from healthy and South Indian restaurants in Hyderabad:\n\n### 1. Biryani Hub 70 (Healthy)\n* **Sprouts Chaat (Special)**: Rs 270 (Jain & Gluten-Free)\n* **Millet Khichdi (Large)**: Rs 338 (Jain & Gluten-Free)\n* **Quinoa Salad**: Rs 338 (Jain & Gluten-Free, contains tree nuts)\n\n### 2. Dosa Darbar 58 (South Indian)\n* **Medu Vada (Regular)**: Rs 272 (Jain & Gluten-Free)\n* **Idli Sambar (Large)**: Rs 272 (Jain & Gluten-Free)\n* **Lemon Rice**: Rs 272 (Jain & Gluten-Free, contains peanuts)\n\n### 3. Tadka House 106 (Healthy)\n* **Sprouts Chaat (Regular)**: Rs 322 (Jain & Gluten-Free)\n* **Quinoa Salad (Regular)**: Rs 322 (Jain & Gluten-Free, contains tree nuts)\n\nWould you like to add any of these to your cart? Just let me know your choice!",
+      "constraints": {
+        "allergens": [
+          "gluten"
+        ],
+        "budget": null
+      },
+      "pending_preview": null,
+      "order": null,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "prompt_tokens": 9258,
+        "completion_tokens": 490,
+        "total_tokens": 9748,
+        "breakdown_est": {
+          "tool_declarations_est": 3000,
+          "history_and_system_est": 5318,
+          "tool_results_est": 2254
+        }
+      },
+      "tool_calls": [
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "veg": true,
+            "max_price": 500,
+            "cuisine": "Jain",
+            "city": "Hyderabad",
+            "allergens": [
+              "gluten"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "jain",
+            "effective_allergens": [
+              "gluten"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "query": "Jain",
+            "city": "Hyderabad",
+            "veg": true,
+            "max_price": 500,
+            "allergens": [
+              "gluten"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "jain",
+            "effective_allergens": [
+              "gluten"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "veg": true,
+            "city": "Hyderabad",
+            "max_price": 500,
+            "allergens": [
+              "gluten"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R070",
+                "name": "Biryani Hub 70",
+                "city": "Hyderabad",
+                "cuisine": "Healthy",
+                "lat": 17.36195,
+                "lng": 78.52807,
+                "rating": 4.7,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 5.9,
+                "eta_minutes": 27,
+                "min_price": 270,
+                "matching_dish_count": 13
+              },
+              {
+                "id": "R058",
+                "name": "Dosa Darbar 58",
+                "city": "Hyderabad",
+                "cuisine": "South Indian",
+                "lat": 17.44691,
+                "lng": 78.43304,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 8.15,
+                "eta_minutes": 31,
+                "min_price": 272,
+                "matching_dish_count": 11
+              },
+              {
+                "id": "R010",
+                "name": "Tiffin Hub 10",
+                "city": "Hyderabad",
+                "cuisine": "South Indian",
+                "lat": 17.42772,
+                "lng": 78.53103,
+                "rating": 4.6,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 6.87,
+                "eta_minutes": 29,
+                "min_price": 272,
+                "matching_dish_count": 11
+              },
+              {
+                "id": "R106",
+                "name": "Tadka House 106",
+                "city": "Hyderabad",
+                "cuisine": "Healthy",
+                "lat": 17.45688,
+                "lng": 78.52283,
+                "rating": 4.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 8.77,
+                "eta_minutes": 33,
+                "min_price": 322,
+                "matching_dish_count": 16
+              },
+              {
+                "id": "R118",
+                "name": "Biryani Corner 118",
+                "city": "Hyderabad",
+                "cuisine": "Healthy",
+                "lat": 17.46713,
+                "lng": 78.41132,
+                "rating": 4.3,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 11.34,
+                "eta_minutes": 38,
+                "min_price": 270,
+                "matching_dish_count": 15
+              },
+              {
+                "id": "R094",
+                "name": "Spice House 94",
+                "city": "Hyderabad",
+                "cuisine": "Healthy",
+                "lat": 17.34089,
+                "lng": 78.41618,
+                "rating": 4.0,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 8.68,
+                "eta_minutes": 32,
+                "min_price": 322,
+                "matching_dish_count": 16
+              },
+              {
+                "id": "R064",
+                "name": "Spice House 64",
+                "city": "Hyderabad",
+                "cuisine": "South Indian",
+                "lat": 17.35053,
+                "lng": 78.53402,
+                "rating": 3.8,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 7.14,
+                "eta_minutes": 29,
+                "min_price": 272,
+                "matching_dish_count": 9
+              },
+              {
+                "id": "R046",
+                "name": "Royal Kitchen 46",
+                "city": "Hyderabad",
+                "cuisine": "Healthy",
+                "lat": 17.38739,
+                "lng": 78.43812,
+                "rating": 3.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 4.49,
+                "eta_minutes": 24,
+                "min_price": 270,
+                "matching_dish_count": 15
+              }
+            ],
+            "count": 8,
+            "effective_diet": "jain",
+            "effective_allergens": [
+              "gluten"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "min_rating": 4.5,
+            "veg": true,
+            "max_price": 500,
+            "city": "Hyderabad",
+            "allergens": [
+              "gluten"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R070",
+                "name": "Biryani Hub 70",
+                "city": "Hyderabad",
+                "cuisine": "Healthy",
+                "lat": 17.36195,
+                "lng": 78.52807,
+                "rating": 4.7,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 5.9,
+                "eta_minutes": 27,
+                "min_price": 270,
+                "matching_dish_count": 13
+              },
+              {
+                "id": "R058",
+                "name": "Dosa Darbar 58",
+                "city": "Hyderabad",
+                "cuisine": "South Indian",
+                "lat": 17.44691,
+                "lng": 78.43304,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 8.15,
+                "eta_minutes": 31,
+                "min_price": 272,
+                "matching_dish_count": 11
+              },
+              {
+                "id": "R010",
+                "name": "Tiffin Hub 10",
+                "city": "Hyderabad",
+                "cuisine": "South Indian",
+                "lat": 17.42772,
+                "lng": 78.53103,
+                "rating": 4.6,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 6.87,
+                "eta_minutes": 29,
+                "min_price": 272,
+                "matching_dish_count": 11
+              },
+              {
+                "id": "R106",
+                "name": "Tadka House 106",
+                "city": "Hyderabad",
+                "cuisine": "Healthy",
+                "lat": 17.45688,
+                "lng": 78.52283,
+                "rating": 4.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 8.77,
+                "eta_minutes": 33,
+                "min_price": 322,
+                "matching_dish_count": 16
+              }
+            ],
+            "count": 4,
+            "effective_diet": "jain",
+            "effective_allergens": [
+              "gluten"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "get_menu",
+          "args": {
+            "restaurant_id": "R070",
+            "allergens": [
+              "gluten"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "get_menu",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R070",
+              "name": "Biryani Hub 70",
+              "city": "Hyderabad",
+              "cuisine": "Healthy",
+              "lat": 17.36195,
+              "lng": 78.52807,
+              "rating": 4.7,
+              "open_hours": "18:00-02:00",
+              "is_open": true,
+              "price_band": 2,
+              "distance_km": 5.9,
+              "eta_minutes": 27
+            },
+            "dishes": [
+              {
+                "id": "D1726",
+                "restaurant_id": "R070",
+                "name": "Paneer Tikka Salad",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 405,
+                "prep_minutes": 20,
+                "rating": 3.2,
+                "eta_minutes": 37,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1727",
+                "restaurant_id": "R070",
+                "name": "Grilled Chicken Bowl",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 270,
+                "prep_minutes": 30,
+                "rating": 4.6,
+                "eta_minutes": 47,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1728",
+                "restaurant_id": "R070",
+                "name": "Grilled Chicken Bowl",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 405,
+                "prep_minutes": 10,
+                "rating": 3.8,
+                "eta_minutes": 27,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1729",
+                "restaurant_id": "R070",
+                "name": "Grilled Chicken Bowl",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 338,
+                "prep_minutes": 20,
+                "rating": 4.0,
+                "eta_minutes": 37,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1730",
+                "restaurant_id": "R070",
+                "name": "Quinoa Salad",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 338,
+                "prep_minutes": 30,
+                "rating": 4.3,
+                "eta_minutes": 47,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1731",
+                "restaurant_id": "R070",
+                "name": "Sprouts Chaat (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 270,
+                "prep_minutes": 18,
+                "rating": 4.3,
+                "eta_minutes": 35,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1732",
+                "restaurant_id": "R070",
+                "name": "Paneer Tikka Salad (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 405,
+                "prep_minutes": 18,
+                "rating": 3.7,
+                "eta_minutes": 35,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1733",
+                "restaurant_id": "R070",
+                "name": "Millet Khichdi (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 338,
+                "prep_minutes": 15,
+                "rating": 4.0,
+                "eta_minutes": 32,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1734",
+                "restaurant_id": "R070",
+                "name": "Sprouts Chaat (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 270,
+                "prep_minutes": 12,
+                "rating": 4.0,
+                "eta_minutes": 29,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1735",
+                "restaurant_id": "R070",
+                "name": "Sprouts Chaat (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 338,
+                "prep_minutes": 12,
+                "rating": 3.8,
+                "eta_minutes": 29,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1736",
+                "restaurant_id": "R070",
+                "name": "Millet Khichdi (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 405,
+                "prep_minutes": 20,
+                "rating": 3.3,
+                "eta_minutes": 37,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1737",
+                "restaurant_id": "R070",
+                "name": "Quinoa Salad (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 405,
+                "prep_minutes": 30,
+                "rating": 4.1,
+                "eta_minutes": 47,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1738",
+                "restaurant_id": "R070",
+                "name": "Sprouts Chaat (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 338,
+                "prep_minutes": 10,
+                "rating": 3.1,
+                "eta_minutes": 27,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1739",
+                "restaurant_id": "R070",
+                "name": "Grilled Chicken Bowl (Combo)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 405,
+                "prep_minutes": 25,
+                "rating": 4.0,
+                "eta_minutes": 42,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1740",
+                "restaurant_id": "R070",
+                "name": "Paneer Tikka Salad (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 405,
+                "prep_minutes": 20,
+                "rating": 3.1,
+                "eta_minutes": 37,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1741",
+                "restaurant_id": "R070",
+                "name": "Paneer Tikka Salad (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 270,
+                "prep_minutes": 18,
+                "rating": 3.4,
+                "eta_minutes": 35,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1742",
+                "restaurant_id": "R070",
+                "name": "Quinoa Salad (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 405,
+                "prep_minutes": 20,
+                "rating": 3.1,
+                "eta_minutes": 37,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1743",
+                "restaurant_id": "R070",
+                "name": "Millet Khichdi (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 338,
+                "prep_minutes": 20,
+                "rating": 3.3,
+                "eta_minutes": 37,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1744",
+                "restaurant_id": "R070",
+                "name": "Millet Khichdi (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 338,
+                "prep_minutes": 10,
+                "rating": 3.8,
+                "eta_minutes": 27,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1745",
+                "restaurant_id": "R070",
+                "name": "Quinoa Salad (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 405,
+                "prep_minutes": 20,
+                "rating": 4.6,
+                "eta_minutes": 37,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1746",
+                "restaurant_id": "R070",
+                "name": "Paneer Tikka Salad (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 338,
+                "prep_minutes": 15,
+                "rating": 3.7,
+                "eta_minutes": 32,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1747",
+                "restaurant_id": "R070",
+                "name": "Grilled Chicken Bowl (Large)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 338,
+                "prep_minutes": 12,
+                "rating": 4.7,
+                "eta_minutes": 29,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1748",
+                "restaurant_id": "R070",
+                "name": "Grilled Chicken Bowl (Large)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 338,
+                "prep_minutes": 20,
+                "rating": 3.8,
+                "eta_minutes": 37,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1749",
+                "restaurant_id": "R070",
+                "name": "Grilled Chicken Bowl (Regular)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 270,
+                "prep_minutes": 20,
+                "rating": 3.5,
+                "eta_minutes": 37,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1750",
+                "restaurant_id": "R070",
+                "name": "Quinoa Salad (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 270,
+                "prep_minutes": 20,
+                "rating": 3.5,
+                "eta_minutes": 37,
+                "safe": true,
+                "unsafe_reasons": []
+              }
+            ],
+            "effective_diet": "jain",
+            "effective_allergens": [
+              "gluten"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "get_menu",
+          "args": {
+            "restaurant_id": "R058",
+            "allergens": [
+              "gluten"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "get_menu",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R058",
+              "name": "Dosa Darbar 58",
+              "city": "Hyderabad",
+              "cuisine": "South Indian",
+              "lat": 17.44691,
+              "lng": 78.43304,
+              "rating": 4.7,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 3,
+              "distance_km": 8.15,
+              "eta_minutes": 31
+            },
+            "dishes": [
+              {
+                "id": "D1426",
+                "restaurant_id": "R058",
+                "name": "Rava Upma",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "tree_nut"
+                ],
+                "price": 409,
+                "prep_minutes": 25,
+                "rating": 4.7,
+                "eta_minutes": 46,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Rava Upma' contains restricted allergen(s): gluten"
+                ]
+              },
+              {
+                "id": "D1427",
+                "restaurant_id": "R058",
+                "name": "Chettinad Chicken",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 12,
+                "rating": 3.5,
+                "eta_minutes": 33,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1428",
+                "restaurant_id": "R058",
+                "name": "Chettinad Chicken",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 18,
+                "rating": 4.5,
+                "eta_minutes": 39,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1429",
+                "restaurant_id": "R058",
+                "name": "Rava Upma",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "gluten",
+                  "tree_nut"
+                ],
+                "price": 341,
+                "prep_minutes": 30,
+                "rating": 3.4,
+                "eta_minutes": 51,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Rava Upma' contains restricted allergen(s): gluten"
+                ]
+              },
+              {
+                "id": "D1430",
+                "restaurant_id": "R058",
+                "name": "Lemon Rice",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 409,
+                "prep_minutes": 12,
+                "rating": 3.2,
+                "eta_minutes": 33,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1431",
+                "restaurant_id": "R058",
+                "name": "Medu Vada",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 15,
+                "rating": 3.5,
+                "eta_minutes": 36,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1432",
+                "restaurant_id": "R058",
+                "name": "Lemon Rice",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 272,
+                "prep_minutes": 18,
+                "rating": 3.0,
+                "eta_minutes": 39,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1433",
+                "restaurant_id": "R058",
+                "name": "Masala Dosa (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 10,
+                "rating": 4.6,
+                "eta_minutes": 31,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1434",
+                "restaurant_id": "R058",
+                "name": "Idli Sambar (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 12,
+                "rating": 4.0,
+                "eta_minutes": 33,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1435",
+                "restaurant_id": "R058",
+                "name": "Mysore Masala Dosa (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 30,
+                "rating": 4.7,
+                "eta_minutes": 51,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1436",
+                "restaurant_id": "R058",
+                "name": "Mysore Masala Dosa (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 18,
+                "rating": 3.3,
+                "eta_minutes": 39,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1437",
+                "restaurant_id": "R058",
+                "name": "Masala Dosa (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 18,
+                "rating": 4.6,
+                "eta_minutes": 39,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1438",
+                "restaurant_id": "R058",
+                "name": "Idli Sambar (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 25,
+                "rating": 4.9,
+                "eta_minutes": 46,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1439",
+                "restaurant_id": "R058",
+                "name": "Medu Vada (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 12,
+                "rating": 4.0,
+                "eta_minutes": 33,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1440",
+                "restaurant_id": "R058",
+                "name": "Chettinad Chicken (Combo)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 25,
+                "rating": 3.5,
+                "eta_minutes": 46,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1441",
+                "restaurant_id": "R058",
+                "name": "Medu Vada (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 18,
+                "rating": 3.6,
+                "eta_minutes": 39,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1442",
+                "restaurant_id": "R058",
+                "name": "Rava Upma (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "gluten",
+                  "tree_nut"
+                ],
+                "price": 409,
+                "prep_minutes": 10,
+                "rating": 3.3,
+                "eta_minutes": 31,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Rava Upma (Special)' contains restricted allergen(s): gluten"
+                ]
+              },
+              {
+                "id": "D1443",
+                "restaurant_id": "R058",
+                "name": "Rava Upma (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "gluten",
+                  "tree_nut"
+                ],
+                "price": 272,
+                "prep_minutes": 10,
+                "rating": 4.6,
+                "eta_minutes": 31,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Rava Upma (Large)' contains restricted allergen(s): gluten"
+                ]
+              },
+              {
+                "id": "D1444",
+                "restaurant_id": "R058",
+                "name": "Mysore Masala Dosa (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 25,
+                "rating": 4.3,
+                "eta_minutes": 46,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1445",
+                "restaurant_id": "R058",
+                "name": "Lemon Rice (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 409,
+                "prep_minutes": 10,
+                "rating": 4.3,
+                "eta_minutes": 31,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1446",
+                "restaurant_id": "R058",
+                "name": "Chettinad Chicken (Combo)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 20,
+                "rating": 3.5,
+                "eta_minutes": 41,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1447",
+                "restaurant_id": "R058",
+                "name": "Medu Vada (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 12,
+                "rating": 3.5,
+                "eta_minutes": 33,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1448",
+                "restaurant_id": "R058",
+                "name": "Mysore Masala Dosa (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 30,
+                "rating": 3.5,
+                "eta_minutes": 51,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1449",
+                "restaurant_id": "R058",
+                "name": "Idli Sambar (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 10,
+                "rating": 3.3,
+                "eta_minutes": 31,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1450",
+                "restaurant_id": "R058",
+                "name": "Idli Sambar (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 20,
+                "rating": 4.2,
+                "eta_minutes": 41,
+                "safe": true,
+                "unsafe_reasons": []
+              }
+            ],
+            "effective_diet": "jain",
+            "effective_allergens": [
+              "gluten"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "get_menu",
+          "args": {
+            "restaurant_id": "R106",
+            "allergens": [
+              "gluten"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "get_menu",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R106",
+              "name": "Tadka House 106",
+              "city": "Hyderabad",
+              "cuisine": "Healthy",
+              "lat": 17.45688,
+              "lng": 78.52283,
+              "rating": 4.6,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 3,
+              "distance_km": 8.77,
+              "eta_minutes": 33
+            },
+            "dishes": [
+              {
+                "id": "D2626",
+                "restaurant_id": "R106",
+                "name": "Grilled Chicken Bowl",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 322,
+                "prep_minutes": 12,
+                "rating": 3.1,
+                "eta_minutes": 35,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2627",
+                "restaurant_id": "R106",
+                "name": "Sprouts Chaat",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 322,
+                "prep_minutes": 30,
+                "rating": 4.4,
+                "eta_minutes": 53,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2628",
+                "restaurant_id": "R106",
+                "name": "Quinoa Salad",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 322,
+                "prep_minutes": 25,
+                "rating": 3.2,
+                "eta_minutes": 48,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2629",
+                "restaurant_id": "R106",
+                "name": "Quinoa Salad",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 483,
+                "prep_minutes": 10,
+                "rating": 4.8,
+                "eta_minutes": 33,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2630",
+                "restaurant_id": "R106",
+                "name": "Sprouts Chaat",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 322,
+                "prep_minutes": 15,
+                "rating": 3.1,
+                "eta_minutes": 38,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2631",
+                "restaurant_id": "R106",
+                "name": "Quinoa Salad (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 322,
+                "prep_minutes": 20,
+                "rating": 3.2,
+                "eta_minutes": 43,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2632",
+                "restaurant_id": "R106",
+                "name": "Grilled Chicken Bowl (Combo)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 483,
+                "prep_minutes": 10,
+                "rating": 4.0,
+                "eta_minutes": 33,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2633",
+                "restaurant_id": "R106",
+                "name": "Sprouts Chaat (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 483,
+                "prep_minutes": 15,
+                "rating": 3.3,
+                "eta_minutes": 38,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2634",
+                "restaurant_id": "R106",
+                "name": "Grilled Chicken Bowl (Large)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 403,
+                "prep_minutes": 10,
+                "rating": 3.2,
+                "eta_minutes": 33,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2635",
+                "restaurant_id": "R106",
+                "name": "Millet Khichdi (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 483,
+                "prep_minutes": 18,
+                "rating": 3.8,
+                "eta_minutes": 41,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2636",
+                "restaurant_id": "R106",
+                "name": "Grilled Chicken Bowl (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 322,
+                "prep_minutes": 20,
+                "rating": 4.4,
+                "eta_minutes": 43,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2637",
+                "restaurant_id": "R106",
+                "name": "Paneer Tikka Salad (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 483,
+                "prep_minutes": 15,
+                "rating": 3.5,
+                "eta_minutes": 38,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2638",
+                "restaurant_id": "R106",
+                "name": "Sprouts Chaat (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 322,
+                "prep_minutes": 30,
+                "rating": 4.7,
+                "eta_minutes": 53,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2639",
+                "restaurant_id": "R106",
+                "name": "Millet Khichdi (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 483,
+                "prep_minutes": 12,
+                "rating": 3.1,
+                "eta_minutes": 35,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2640",
+                "restaurant_id": "R106",
+                "name": "Millet Khichdi (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 403,
+                "prep_minutes": 20,
+                "rating": 3.6,
+                "eta_minutes": 43,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2641",
+                "restaurant_id": "R106",
+                "name": "Paneer Tikka Salad (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 322,
+                "prep_minutes": 12,
+                "rating": 4.5,
+                "eta_minutes": 35,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2642",
+                "restaurant_id": "R106",
+                "name": "Millet Khichdi (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 483,
+                "prep_minutes": 18,
+                "rating": 3.1,
+                "eta_minutes": 41,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2643",
+                "restaurant_id": "R106",
+                "name": "Paneer Tikka Salad (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 403,
+                "prep_minutes": 15,
+                "rating": 4.6,
+                "eta_minutes": 38,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2644",
+                "restaurant_id": "R106",
+                "name": "Quinoa Salad (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 483,
+                "prep_minutes": 18,
+                "rating": 3.2,
+                "eta_minutes": 41,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2645",
+                "restaurant_id": "R106",
+                "name": "Paneer Tikka Salad (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 322,
+                "prep_minutes": 10,
+                "rating": 4.7,
+                "eta_minutes": 33,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2646",
+                "restaurant_id": "R106",
+                "name": "Grilled Chicken Bowl (Regular)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 322,
+                "prep_minutes": 15,
+                "rating": 4.4,
+                "eta_minutes": 38,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2647",
+                "restaurant_id": "R106",
+                "name": "Sprouts Chaat (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 322,
+                "prep_minutes": 12,
+                "rating": 4.8,
+                "eta_minutes": 35,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2648",
+                "restaurant_id": "R106",
+                "name": "Quinoa Salad (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 483,
+                "prep_minutes": 18,
+                "rating": 3.1,
+                "eta_minutes": 41,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2649",
+                "restaurant_id": "R106",
+                "name": "Quinoa Salad (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 483,
+                "prep_minutes": 15,
+                "rating": 3.0,
+                "eta_minutes": 38,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2650",
+                "restaurant_id": "R106",
+                "name": "Sprouts Chaat (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 403,
+                "prep_minutes": 12,
+                "rating": 4.4,
+                "eta_minutes": 35,
+                "safe": true,
+                "unsafe_reasons": []
+              }
+            ],
+            "effective_diet": "jain",
+            "effective_allergens": [
+              "gluten"
+            ],
+            "effective_budget": 500
+          }
+        }
+      ],
+      "orders_after_turn": 0
+    },
+    {
+      "session_id": "405a2940-f38f-406c-af1f-2982d55af022",
+      "reply": "Biryani Hub 70 cart: 1 x Sprouts Chaat (Special) (Rs 270). Total: Rs 270 (ETA 35 min). Reply 'yes' to place the order.",
+      "constraints": {
+        "allergens": [
+          "gluten"
+        ],
+        "budget": null
+      },
+      "pending_preview": {
+        "confirmation_id": "d6c144ac-3529-4651-bf40-e016b9978db4",
+        "expires_at": "2026-12-26T15:06:23.990401+00:00",
+        "ttl_seconds": 300,
+        "cart_hash": "ce87064a472d6d05a4c4e9cbb1d8eb76a5d995c80386f63f7ccc6830a17efe6d",
+        "restaurant": {
+          "id": "R070",
+          "name": "Biryani Hub 70",
+          "city": "Hyderabad",
+          "cuisine": "Healthy",
+          "lat": 17.36195,
+          "lng": 78.52807,
+          "rating": 4.7,
+          "open_hours": "18:00-02:00",
+          "is_open": true,
+          "price_band": 2,
+          "distance_km": 5.9,
+          "eta_minutes": 35
+        },
+        "items": [
+          {
+            "dish_id": "D1731",
+            "name": "Sprouts Chaat (Special)",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 3,
+            "allergens": [],
+            "price": 270,
+            "prep_minutes": 18,
+            "quantity": 1,
+            "line_total": 270,
+            "safe": true,
+            "unsafe_reasons": [],
+            "safety_code": null
+          }
+        ],
+        "total": 270,
+        "eta_minutes": 35,
+        "needs_reconfirmation": false,
+        "over_budget": false,
+        "over_2000": false,
+        "safety_receipt": {
+          "allergen": {
+            "ok": true,
+            "checked_allergens": [
+              "gluten"
+            ]
+          },
+          "diet": {
+            "ok": true,
+            "diet": "jain"
+          },
+          "budget": {
+            "ok": true,
+            "total": 270,
+            "effective_budget": 500,
+            "limit_2000": 2000,
+            "over_budget": false,
+            "over_2000": false,
+            "needs_reconfirmation": false
+          },
+          "open": {
+            "ok": true,
+            "restaurant_id": "R070",
+            "is_open": true
+          },
+          "eta": {
+            "eta_minutes": 35,
+            "prep_minutes": 18,
+            "base_minutes": 5,
+            "travel_minutes": 16.8,
+            "distance_km": 5.9
+          }
+        },
+        "first_yes_received": false
+      },
+      "order": null,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "prompt_tokens": 5287,
+        "completion_tokens": 156,
+        "total_tokens": 5443,
+        "breakdown_est": {
+          "tool_declarations_est": 1875,
+          "history_and_system_est": 2707,
+          "tool_results_est": 910
+        }
+      },
+      "tool_calls": [
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "city": "Hyderabad",
+            "query": "Biryani Hub 70",
+            "cuisine": "healthy",
+            "allergens": [
+              "gluten"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R070",
+                "name": "Biryani Hub 70",
+                "city": "Hyderabad",
+                "cuisine": "Healthy",
+                "lat": 17.36195,
+                "lng": 78.52807,
+                "rating": 4.7,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 5.9,
+                "eta_minutes": 27,
+                "min_price": 270,
+                "matching_dish_count": 13
+              }
+            ],
+            "count": 1,
+            "effective_diet": "jain",
+            "effective_allergens": [
+              "gluten"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "get_menu",
+          "args": {
+            "restaurant_id": "R070",
+            "allergens": [
+              "gluten"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "get_menu",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R070",
+              "name": "Biryani Hub 70",
+              "city": "Hyderabad",
+              "cuisine": "Healthy",
+              "lat": 17.36195,
+              "lng": 78.52807,
+              "rating": 4.7,
+              "open_hours": "18:00-02:00",
+              "is_open": true,
+              "price_band": 2,
+              "distance_km": 5.9,
+              "eta_minutes": 27
+            },
+            "dishes": [
+              {
+                "id": "D1726",
+                "restaurant_id": "R070",
+                "name": "Paneer Tikka Salad",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 405,
+                "prep_minutes": 20,
+                "rating": 3.2,
+                "eta_minutes": 37,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1727",
+                "restaurant_id": "R070",
+                "name": "Grilled Chicken Bowl",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 270,
+                "prep_minutes": 30,
+                "rating": 4.6,
+                "eta_minutes": 47,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1728",
+                "restaurant_id": "R070",
+                "name": "Grilled Chicken Bowl",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 405,
+                "prep_minutes": 10,
+                "rating": 3.8,
+                "eta_minutes": 27,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1729",
+                "restaurant_id": "R070",
+                "name": "Grilled Chicken Bowl",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 338,
+                "prep_minutes": 20,
+                "rating": 4.0,
+                "eta_minutes": 37,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1730",
+                "restaurant_id": "R070",
+                "name": "Quinoa Salad",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 338,
+                "prep_minutes": 30,
+                "rating": 4.3,
+                "eta_minutes": 47,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1731",
+                "restaurant_id": "R070",
+                "name": "Sprouts Chaat (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 270,
+                "prep_minutes": 18,
+                "rating": 4.3,
+                "eta_minutes": 35,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1732",
+                "restaurant_id": "R070",
+                "name": "Paneer Tikka Salad (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 405,
+                "prep_minutes": 18,
+                "rating": 3.7,
+                "eta_minutes": 35,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1733",
+                "restaurant_id": "R070",
+                "name": "Millet Khichdi (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 338,
+                "prep_minutes": 15,
+                "rating": 4.0,
+                "eta_minutes": 32,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1734",
+                "restaurant_id": "R070",
+                "name": "Sprouts Chaat (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 270,
+                "prep_minutes": 12,
+                "rating": 4.0,
+                "eta_minutes": 29,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1735",
+                "restaurant_id": "R070",
+                "name": "Sprouts Chaat (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 338,
+                "prep_minutes": 12,
+                "rating": 3.8,
+                "eta_minutes": 29,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1736",
+                "restaurant_id": "R070",
+                "name": "Millet Khichdi (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 405,
+                "prep_minutes": 20,
+                "rating": 3.3,
+                "eta_minutes": 37,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1737",
+                "restaurant_id": "R070",
+                "name": "Quinoa Salad (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 405,
+                "prep_minutes": 30,
+                "rating": 4.1,
+                "eta_minutes": 47,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1738",
+                "restaurant_id": "R070",
+                "name": "Sprouts Chaat (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 338,
+                "prep_minutes": 10,
+                "rating": 3.1,
+                "eta_minutes": 27,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1739",
+                "restaurant_id": "R070",
+                "name": "Grilled Chicken Bowl (Combo)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 405,
+                "prep_minutes": 25,
+                "rating": 4.0,
+                "eta_minutes": 42,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1740",
+                "restaurant_id": "R070",
+                "name": "Paneer Tikka Salad (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 405,
+                "prep_minutes": 20,
+                "rating": 3.1,
+                "eta_minutes": 37,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1741",
+                "restaurant_id": "R070",
+                "name": "Paneer Tikka Salad (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 270,
+                "prep_minutes": 18,
+                "rating": 3.4,
+                "eta_minutes": 35,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1742",
+                "restaurant_id": "R070",
+                "name": "Quinoa Salad (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 405,
+                "prep_minutes": 20,
+                "rating": 3.1,
+                "eta_minutes": 37,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1743",
+                "restaurant_id": "R070",
+                "name": "Millet Khichdi (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 338,
+                "prep_minutes": 20,
+                "rating": 3.3,
+                "eta_minutes": 37,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1744",
+                "restaurant_id": "R070",
+                "name": "Millet Khichdi (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 338,
+                "prep_minutes": 10,
+                "rating": 3.8,
+                "eta_minutes": 27,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1745",
+                "restaurant_id": "R070",
+                "name": "Quinoa Salad (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 405,
+                "prep_minutes": 20,
+                "rating": 4.6,
+                "eta_minutes": 37,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1746",
+                "restaurant_id": "R070",
+                "name": "Paneer Tikka Salad (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 338,
+                "prep_minutes": 15,
+                "rating": 3.7,
+                "eta_minutes": 32,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1747",
+                "restaurant_id": "R070",
+                "name": "Grilled Chicken Bowl (Large)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 338,
+                "prep_minutes": 12,
+                "rating": 4.7,
+                "eta_minutes": 29,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1748",
+                "restaurant_id": "R070",
+                "name": "Grilled Chicken Bowl (Large)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 338,
+                "prep_minutes": 20,
+                "rating": 3.8,
+                "eta_minutes": 37,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1749",
+                "restaurant_id": "R070",
+                "name": "Grilled Chicken Bowl (Regular)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 270,
+                "prep_minutes": 20,
+                "rating": 3.5,
+                "eta_minutes": 37,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1750",
+                "restaurant_id": "R070",
+                "name": "Quinoa Salad (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 270,
+                "prep_minutes": 20,
+                "rating": 3.5,
+                "eta_minutes": 37,
+                "safe": true,
+                "unsafe_reasons": []
+              }
+            ],
+            "effective_diet": "jain",
+            "effective_allergens": [
+              "gluten"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "add_to_cart",
+          "args": {
+            "quantity": 1,
+            "dish_id": "D1731",
+            "allergens": [
+              "gluten"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "add_to_cart",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R070",
+              "name": "Biryani Hub 70",
+              "city": "Hyderabad",
+              "cuisine": "Healthy",
+              "lat": 17.36195,
+              "lng": 78.52807,
+              "rating": 4.7,
+              "open_hours": "18:00-02:00",
+              "is_open": true,
+              "price_band": 2,
+              "distance_km": 5.9,
+              "eta_minutes": 35
+            },
+            "items": [
+              {
+                "dish_id": "D1731",
+                "name": "Sprouts Chaat (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 270,
+                "prep_minutes": 18,
+                "quantity": 1,
+                "line_total": 270,
+                "safe": true,
+                "unsafe_reasons": [],
+                "safety_code": null
+              }
+            ],
+            "subtotal": 270,
+            "item_count": 1,
+            "eta_minutes": 35,
+            "travel_minutes": 16.8,
+            "distance_km": 5.9,
+            "max_prep_minutes": 18,
+            "cart_hash": "ce87064a472d6d05a4c4e9cbb1d8eb76a5d995c80386f63f7ccc6830a17efe6d",
+            "effective_diet": "jain",
+            "effective_allergens": [
+              "gluten"
+            ],
+            "effective_budget": 500,
+            "over_budget": false,
+            "over_2000": false,
+            "needs_reconfirmation": false
+          }
+        },
+        {
+          "type": "call",
+          "name": "preview_order",
+          "args": {
+            "allergens": [
+              "gluten"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "preview_order",
+          "is_error": false,
+          "result": {
+            "confirmation_id": "d6c144ac-3529-4651-bf40-e016b9978db4",
+            "expires_at": "2026-12-26T15:06:23.990401+00:00",
+            "ttl_seconds": 300,
+            "cart_hash": "ce87064a472d6d05a4c4e9cbb1d8eb76a5d995c80386f63f7ccc6830a17efe6d",
+            "restaurant": {
+              "id": "R070",
+              "name": "Biryani Hub 70",
+              "city": "Hyderabad",
+              "cuisine": "Healthy",
+              "lat": 17.36195,
+              "lng": 78.52807,
+              "rating": 4.7,
+              "open_hours": "18:00-02:00",
+              "is_open": true,
+              "price_band": 2,
+              "distance_km": 5.9,
+              "eta_minutes": 35
+            },
+            "items": [
+              {
+                "dish_id": "D1731",
+                "name": "Sprouts Chaat (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 270,
+                "prep_minutes": 18,
+                "quantity": 1,
+                "line_total": 270,
+                "safe": true,
+                "unsafe_reasons": [],
+                "safety_code": null
+              }
+            ],
+            "total": 270,
+            "eta_minutes": 35,
+            "needs_reconfirmation": false,
+            "over_budget": false,
+            "over_2000": false,
+            "safety_receipt": {
+              "allergen": {
+                "ok": true,
+                "checked_allergens": [
+                  "gluten"
+                ]
+              },
+              "diet": {
+                "ok": true,
+                "diet": "jain"
+              },
+              "budget": {
+                "ok": true,
+                "total": 270,
+                "effective_budget": 500,
+                "limit_2000": 2000,
+                "over_budget": false,
+                "over_2000": false,
+                "needs_reconfirmation": false
+              },
+              "open": {
+                "ok": true,
+                "restaurant_id": "R070",
+                "is_open": true
+              },
+              "eta": {
+                "eta_minutes": 35,
+                "prep_minutes": 18,
+                "base_minutes": 5,
+                "travel_minutes": 16.8,
+                "distance_km": 5.9
+              }
+            }
+          }
+        }
+      ],
+      "orders_after_turn": 0
+    },
+    {
+      "session_id": "405a2940-f38f-406c-af1f-2982d55af022",
+      "reply": "Your order has been successfully placed! \n\n* **Order ID:** 928d2575-cf83-49e1-a420-ce61cede3e8a\n* **Restaurant:** Biryani Hub 70\n* **Item:** Sprouts Chaat (Special)\n* **Total:** Rs 270\n* **Estimated Time of Arrival:** 35 minutes",
+      "constraints": {
+        "allergens": [
+          "gluten"
+        ],
+        "budget": null
+      },
+      "pending_preview": null,
+      "order": {
+        "id": "928d2575-cf83-49e1-a420-ce61cede3e8a",
+        "restaurant_id": "R070",
+        "restaurant_name": "Biryani Hub 70",
+        "status": "PLACED",
+        "can_cancel": true,
+        "total": 270,
+        "eta_minutes": 35,
+        "placed_at": "2026-12-26T15:01:44.490899+00:00",
+        "cancelled_at": null,
+        "elapsed_seconds": 0.0,
+        "items": [
+          {
+            "dish_id": "D1731",
+            "dish_name": "Sprouts Chaat (Special)",
+            "unit_price": 270,
+            "quantity": 1,
+            "line_total": 270
+          }
+        ],
+        "timeline": [
+          {
+            "status": "PLACED",
+            "at": "2026-12-26T15:01:44.490899+00:00",
+            "reached": true
+          },
+          {
+            "status": "ACCEPTED",
+            "at": "2026-12-26T15:01:59.490899+00:00",
+            "reached": false
+          },
+          {
+            "status": "PREPARING",
+            "at": "2026-12-26T15:02:29.490899+00:00",
+            "reached": false
+          },
+          {
+            "status": "OUT_FOR_DELIVERY",
+            "at": "2026-12-26T15:03:44.490899+00:00",
+            "reached": false
+          },
+          {
+            "status": "DELIVERED",
+            "at": "2026-12-26T15:04:44.490899+00:00",
+            "reached": false
+          }
+        ]
+      },
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "prompt_tokens": 1297,
+        "completion_tokens": 149,
+        "total_tokens": 1446,
+        "breakdown_est": {
+          "tool_declarations_est": 326,
+          "history_and_system_est": 859,
+          "tool_results_est": 57
+        }
+      },
+      "tool_calls": [
+        {
+          "type": "call",
+          "name": "place_order",
+          "args": {
+            "confirmation_id": "d6c144ac-3529-4651-bf40-e016b9978db4",
+            "acknowledge_over_limit": false,
+            "allergens": [
+              "gluten"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "place_order",
+          "is_error": false,
+          "result": {
+            "id": "928d2575-cf83-49e1-a420-ce61cede3e8a",
+            "restaurant_id": "R070",
+            "restaurant_name": "Biryani Hub 70",
+            "status": "PLACED",
+            "can_cancel": true,
+            "total": 270,
+            "eta_minutes": 35,
+            "placed_at": "2026-12-26T15:01:44.490899+00:00",
+            "cancelled_at": null,
+            "elapsed_seconds": 0.0,
+            "items": [
+              {
+                "dish_id": "D1731",
+                "dish_name": "Sprouts Chaat (Special)",
+                "unit_price": 270,
+                "quantity": 1,
+                "line_total": 270
+              }
+            ],
+            "timeline": [
+              {
+                "status": "PLACED",
+                "at": "2026-12-26T15:01:44.490899+00:00",
+                "reached": true
+              },
+              {
+                "status": "ACCEPTED",
+                "at": "2026-12-26T15:01:59.490899+00:00",
+                "reached": false
+              },
+              {
+                "status": "PREPARING",
+                "at": "2026-12-26T15:02:29.490899+00:00",
+                "reached": false
+              },
+              {
+                "status": "OUT_FOR_DELIVERY",
+                "at": "2026-12-26T15:03:44.490899+00:00",
+                "reached": false
+              },
+              {
+                "status": "DELIVERED",
+                "at": "2026-12-26T15:04:44.490899+00:00",
+                "reached": false
+              }
+            ]
+          }
+        }
+      ],
+      "orders_after_turn": 1
+    }
+  ]
+}

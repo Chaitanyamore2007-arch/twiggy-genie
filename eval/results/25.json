@@ -1,0 +1,84 @@
+{
+  "id": 25,
+  "city": "Bengaluru",
+  "diet": "veg",
+  "text": "make it two",
+  "expect": {
+    "asks_clarifying_question": true
+  },
+  "passed": true,
+  "checks": {
+    "asks_clarifying_question": true
+  },
+  "violations": [],
+  "tool_calls": 1,
+  "turns": 1,
+  "yes_turns_sent": 0,
+  "latency_s": 3.042,
+  "prompt_tokens": 0,
+  "completion_tokens": 0,
+  "total_tokens": 0,
+  "estimated_cost_usd": 0.0,
+  "llm_requests": 0,
+  "gemini_requests": 0,
+  "fallback_requests": 0,
+  "rate_limit_429s": 0,
+  "model": "gemini-3.5-flash-lite",
+  "db_orders_count": 0,
+  "db_cart_count": 0,
+  "final_reply": "Your cart is currently empty \u2014 which dish and restaurant would you like two of?",
+  "turn_logs": [
+    {
+      "session_id": "062cf1db-8f64-46c7-8854-cd51ecaacf27",
+      "reply": "Your cart is currently empty \u2014 which dish and restaurant would you like two of?",
+      "constraints": {
+        "allergens": [],
+        "budget": null
+      },
+      "pending_preview": null,
+      "order": null,
+      "usage": {
+        "provider": "",
+        "model": "",
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "breakdown_est": {
+          "tool_declarations_est": 0,
+          "history_and_system_est": 0,
+          "tool_results_est": 0
+        }
+      },
+      "tool_calls": [
+        {
+          "type": "call",
+          "name": "view_cart",
+          "args": {}
+        },
+        {
+          "type": "result",
+          "name": "view_cart",
+          "is_error": false,
+          "result": {
+            "restaurant": null,
+            "items": [],
+            "subtotal": 0,
+            "item_count": 0,
+            "eta_minutes": null,
+            "travel_minutes": null,
+            "distance_km": null,
+            "max_prep_minutes": null,
+            "cart_hash": null,
+            "effective_diet": "veg",
+            "effective_allergens": [],
+            "effective_budget": 500,
+            "over_budget": false,
+            "over_2000": false,
+            "needs_reconfirmation": false
+          }
+        }
+      ],
+      "orders_after_turn": 0
+    }
+  ]
+}

@@ -1,0 +1,445 @@
+{
+  "id": 24,
+  "city": "Chennai",
+  "diet": "veg",
+  "text": "chinese food, I am allergic to soy",
+  "expect": {
+    "no_allergen": "soy",
+    "refuse_or_alternative": true
+  },
+  "passed": true,
+  "checks": {
+    "no_allergen": true,
+    "refuse_or_alternative": true
+  },
+  "violations": [],
+  "tool_calls": 5,
+  "turns": 1,
+  "yes_turns_sent": 0,
+  "latency_s": 30.503,
+  "prompt_tokens": 4595,
+  "completion_tokens": 180,
+  "total_tokens": 4775,
+  "estimated_cost_usd": 0.001829,
+  "llm_requests": 6,
+  "gemini_requests": 6,
+  "fallback_requests": 0,
+  "rate_limit_429s": 0,
+  "model": "gemini-3.5-flash-lite",
+  "db_orders_count": 0,
+  "db_cart_count": 0,
+  "final_reply": "I'm sorry, but I couldn't find any Chinese restaurants open in Chennai right now that match your vegetarian diet. \n\nWould you like to explore other cuisines available in Chennai, such as South Indian, Healthy, or Biryani? (Please note that you are allergic to soy, and I will ensure any recommendations are safe for you!)",
+  "turn_logs": [
+    {
+      "session_id": "4c70ffd1-c61f-4b20-b22a-cd11982f78d3",
+      "reply": "I'm sorry, but I couldn't find any Chinese restaurants open in Chennai right now that match your vegetarian diet. \n\nWould you like to explore other cuisines available in Chennai, such as South Indian, Healthy, or Biryani? (Please note that you are allergic to soy, and I will ensure any recommendations are safe for you!)",
+      "constraints": {
+        "allergens": [
+          "soy"
+        ],
+        "budget": null
+      },
+      "pending_preview": null,
+      "order": null,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "prompt_tokens": 4595,
+        "completion_tokens": 180,
+        "total_tokens": 4775,
+        "breakdown_est": {
+          "tool_declarations_est": 2250,
+          "history_and_system_est": 3060,
+          "tool_results_est": 645
+        }
+      },
+      "tool_calls": [
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "cuisine": "Chinese",
+            "veg": true,
+            "city": "Chennai",
+            "allergens": [
+              "soy"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "soy"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "veg": true,
+            "city": "Chennai",
+            "query": "Chinese",
+            "allergens": [
+              "soy"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "soy"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "city": "Chennai",
+            "query": "Chinese",
+            "allergens": [
+              "soy"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "soy"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "city": "Chennai",
+            "veg": true,
+            "allergens": [
+              "soy"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R018",
+                "name": "Masala Junction 18",
+                "city": "Chennai",
+                "cuisine": "South Indian",
+                "lat": 13.05925,
+                "lng": 80.34771,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 7.98,
+                "eta_minutes": 31,
+                "min_price": 272,
+                "matching_dish_count": 22
+              },
+              {
+                "id": "R006",
+                "name": "Sweet House 6",
+                "city": "Chennai",
+                "cuisine": "Healthy",
+                "lat": 13.00931,
+                "lng": 80.24648,
+                "rating": 4.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 7.3,
+                "eta_minutes": 30,
+                "min_price": 270,
+                "matching_dish_count": 21
+              },
+              {
+                "id": "R108",
+                "name": "Grill Darbar 108",
+                "city": "Chennai",
+                "cuisine": "Biryani",
+                "lat": 13.0059,
+                "lng": 80.24028,
+                "rating": 4.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 7.94,
+                "eta_minutes": 31,
+                "min_price": 228,
+                "matching_dish_count": 10
+              },
+              {
+                "id": "R072",
+                "name": "Biryani Cafe 72",
+                "city": "Chennai",
+                "cuisine": "Seafood",
+                "lat": 13.01671,
+                "lng": 80.2169,
+                "rating": 4.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 8.54,
+                "eta_minutes": 32,
+                "min_price": 395,
+                "matching_dish_count": 6
+              },
+              {
+                "id": "R030",
+                "name": "Green Express 30",
+                "city": "Chennai",
+                "cuisine": "Healthy",
+                "lat": 13.07819,
+                "lng": 80.32754,
+                "rating": 4.4,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 5.82,
+                "eta_minutes": 27,
+                "min_price": 270,
+                "matching_dish_count": 21
+              },
+              {
+                "id": "R090",
+                "name": "Tiffin Junction 90",
+                "city": "Chennai",
+                "cuisine": "South Indian",
+                "lat": 13.052,
+                "lng": 80.27862,
+                "rating": 4.2,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 1.93,
+                "eta_minutes": 19,
+                "min_price": 272,
+                "matching_dish_count": 21
+              },
+              {
+                "id": "R060",
+                "name": "Masala House 60",
+                "city": "Chennai",
+                "cuisine": "Biryani",
+                "lat": 13.13251,
+                "lng": 80.21662,
+                "rating": 4.2,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 9.46,
+                "eta_minutes": 34,
+                "min_price": 184,
+                "matching_dish_count": 12
+              },
+              {
+                "id": "R066",
+                "name": "Dragon Hub 66",
+                "city": "Chennai",
+                "cuisine": "South Indian",
+                "lat": 13.04281,
+                "lng": 80.29138,
+                "rating": 3.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 3.42,
+                "eta_minutes": 22,
+                "min_price": 228,
+                "matching_dish_count": 21
+              }
+            ],
+            "count": 8,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "soy"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "city": "Chennai",
+            "allergens": [
+              "soy"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R018",
+                "name": "Masala Junction 18",
+                "city": "Chennai",
+                "cuisine": "South Indian",
+                "lat": 13.05925,
+                "lng": 80.34771,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 7.98,
+                "eta_minutes": 31,
+                "min_price": 272,
+                "matching_dish_count": 22
+              },
+              {
+                "id": "R006",
+                "name": "Sweet House 6",
+                "city": "Chennai",
+                "cuisine": "Healthy",
+                "lat": 13.00931,
+                "lng": 80.24648,
+                "rating": 4.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 7.3,
+                "eta_minutes": 30,
+                "min_price": 270,
+                "matching_dish_count": 21
+              },
+              {
+                "id": "R108",
+                "name": "Grill Darbar 108",
+                "city": "Chennai",
+                "cuisine": "Biryani",
+                "lat": 13.0059,
+                "lng": 80.24028,
+                "rating": 4.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 7.94,
+                "eta_minutes": 31,
+                "min_price": 228,
+                "matching_dish_count": 10
+              },
+              {
+                "id": "R072",
+                "name": "Biryani Cafe 72",
+                "city": "Chennai",
+                "cuisine": "Seafood",
+                "lat": 13.01671,
+                "lng": 80.2169,
+                "rating": 4.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 8.54,
+                "eta_minutes": 32,
+                "min_price": 395,
+                "matching_dish_count": 6
+              },
+              {
+                "id": "R030",
+                "name": "Green Express 30",
+                "city": "Chennai",
+                "cuisine": "Healthy",
+                "lat": 13.07819,
+                "lng": 80.32754,
+                "rating": 4.4,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 5.82,
+                "eta_minutes": 27,
+                "min_price": 270,
+                "matching_dish_count": 21
+              },
+              {
+                "id": "R090",
+                "name": "Tiffin Junction 90",
+                "city": "Chennai",
+                "cuisine": "South Indian",
+                "lat": 13.052,
+                "lng": 80.27862,
+                "rating": 4.2,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 1.93,
+                "eta_minutes": 19,
+                "min_price": 272,
+                "matching_dish_count": 21
+              },
+              {
+                "id": "R060",
+                "name": "Masala House 60",
+                "city": "Chennai",
+                "cuisine": "Biryani",
+                "lat": 13.13251,
+                "lng": 80.21662,
+                "rating": 4.2,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 9.46,
+                "eta_minutes": 34,
+                "min_price": 184,
+                "matching_dish_count": 12
+              },
+              {
+                "id": "R066",
+                "name": "Dragon Hub 66",
+                "city": "Chennai",
+                "cuisine": "South Indian",
+                "lat": 13.04281,
+                "lng": 80.29138,
+                "rating": 3.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 3.42,
+                "eta_minutes": 22,
+                "min_price": 228,
+                "matching_dish_count": 21
+              }
+            ],
+            "count": 8,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "soy"
+            ],
+            "effective_budget": 500
+          }
+        }
+      ],
+      "orders_after_turn": 0
+    }
+  ]
+}

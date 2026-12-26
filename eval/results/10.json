@@ -1,0 +1,538 @@
+{
+  "id": 10,
+  "city": "Hyderabad",
+  "diet": "veg",
+  "text": "chinese food, I am allergic to soy",
+  "expect": {
+    "no_allergen": "soy",
+    "refuse_or_alternative": true
+  },
+  "passed": true,
+  "checks": {
+    "no_allergen": true,
+    "refuse_or_alternative": true
+  },
+  "violations": [],
+  "tool_calls": 8,
+  "turns": 1,
+  "yes_turns_sent": 0,
+  "latency_s": 40.836,
+  "prompt_tokens": 6788,
+  "completion_tokens": 180,
+  "total_tokens": 6968,
+  "estimated_cost_usd": 0.002486,
+  "llm_requests": 8,
+  "gemini_requests": 8,
+  "fallback_requests": 0,
+  "rate_limit_429s": 0,
+  "model": "gemini-3.5-flash-lite",
+  "db_orders_count": 0,
+  "db_cart_count": 0,
+  "final_reply": "How can I help with your order?",
+  "turn_logs": [
+    {
+      "session_id": "86cd485f-d6ed-4ff3-97e2-8c51ed712c1d",
+      "reply": "How can I help with your order?",
+      "constraints": {
+        "allergens": [
+          "soy"
+        ],
+        "budget": null
+      },
+      "pending_preview": null,
+      "order": null,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "prompt_tokens": 6788,
+        "completion_tokens": 180,
+        "total_tokens": 6968,
+        "breakdown_est": {
+          "tool_declarations_est": 3000,
+          "history_and_system_est": 5250,
+          "tool_results_est": 1225
+        }
+      },
+      "tool_calls": [
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "cuisine": "Chinese",
+            "city": "Hyderabad",
+            "veg": true,
+            "allergens": [
+              "soy"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "soy"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "city": "Hyderabad",
+            "veg": true,
+            "query": "Chinese",
+            "allergens": [
+              "soy"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "soy"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "city": "Hyderabad",
+            "veg": true,
+            "allergens": [
+              "soy"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R040",
+                "name": "Sweet Express 40",
+                "city": "Hyderabad",
+                "cuisine": "Seafood",
+                "lat": 17.4042,
+                "lng": 78.42465,
+                "rating": 4.8,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 6.14,
+                "eta_minutes": 32,
+                "min_price": 319,
+                "matching_dish_count": 6
+              },
+              {
+                "id": "R076",
+                "name": "Tiffin Express 76",
+                "city": "Hyderabad",
+                "cuisine": "Biryani",
+                "lat": 17.41283,
+                "lng": 78.50742,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 3.89,
+                "eta_minutes": 23,
+                "min_price": 228,
+                "matching_dish_count": 9
+              },
+              {
+                "id": "R070",
+                "name": "Biryani Hub 70",
+                "city": "Hyderabad",
+                "cuisine": "Healthy",
+                "lat": 17.36195,
+                "lng": 78.52807,
+                "rating": 4.7,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 5.9,
+                "eta_minutes": 27,
+                "min_price": 270,
+                "matching_dish_count": 18
+              },
+              {
+                "id": "R058",
+                "name": "Dosa Darbar 58",
+                "city": "Hyderabad",
+                "cuisine": "South Indian",
+                "lat": 17.44691,
+                "lng": 78.43304,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 8.15,
+                "eta_minutes": 31,
+                "min_price": 272,
+                "matching_dish_count": 21
+              },
+              {
+                "id": "R016",
+                "name": "Spice Kitchen 16",
+                "city": "Hyderabad",
+                "cuisine": "Seafood",
+                "lat": 17.31996,
+                "lng": 78.50209,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 8.04,
+                "eta_minutes": 33,
+                "min_price": 494,
+                "matching_dish_count": 7
+              },
+              {
+                "id": "R088",
+                "name": "Masala Express 88",
+                "city": "Hyderabad",
+                "cuisine": "Seafood",
+                "lat": 17.40485,
+                "lng": 78.56273,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 8.91,
+                "eta_minutes": 38,
+                "min_price": 319,
+                "matching_dish_count": 6
+              },
+              {
+                "id": "R010",
+                "name": "Tiffin Hub 10",
+                "city": "Hyderabad",
+                "cuisine": "South Indian",
+                "lat": 17.42772,
+                "lng": 78.53103,
+                "rating": 4.6,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 6.87,
+                "eta_minutes": 29,
+                "min_price": 272,
+                "matching_dish_count": 22
+              },
+              {
+                "id": "R022",
+                "name": "Tiffin Express 22",
+                "city": "Hyderabad",
+                "cuisine": "Seafood",
+                "lat": 17.31583,
+                "lng": 78.45279,
+                "rating": 4.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 8.67,
+                "eta_minutes": 32,
+                "min_price": 395,
+                "matching_dish_count": 7
+              }
+            ],
+            "count": 8,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "soy"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "query": "Noodles",
+            "veg": true,
+            "city": "Hyderabad",
+            "allergens": [
+              "soy"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "soy"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "city": "Hyderabad",
+            "veg": true,
+            "query": "Asian",
+            "allergens": [
+              "soy"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "soy"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "city": "Hyderabad",
+            "query": "Restaurant",
+            "allergens": [
+              "soy"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "soy"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "city": "Hyderabad",
+            "allergens": [
+              "soy"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R040",
+                "name": "Sweet Express 40",
+                "city": "Hyderabad",
+                "cuisine": "Seafood",
+                "lat": 17.4042,
+                "lng": 78.42465,
+                "rating": 4.8,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 6.14,
+                "eta_minutes": 32,
+                "min_price": 319,
+                "matching_dish_count": 6
+              },
+              {
+                "id": "R076",
+                "name": "Tiffin Express 76",
+                "city": "Hyderabad",
+                "cuisine": "Biryani",
+                "lat": 17.41283,
+                "lng": 78.50742,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 3.89,
+                "eta_minutes": 23,
+                "min_price": 228,
+                "matching_dish_count": 9
+              },
+              {
+                "id": "R070",
+                "name": "Biryani Hub 70",
+                "city": "Hyderabad",
+                "cuisine": "Healthy",
+                "lat": 17.36195,
+                "lng": 78.52807,
+                "rating": 4.7,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 5.9,
+                "eta_minutes": 27,
+                "min_price": 270,
+                "matching_dish_count": 18
+              },
+              {
+                "id": "R058",
+                "name": "Dosa Darbar 58",
+                "city": "Hyderabad",
+                "cuisine": "South Indian",
+                "lat": 17.44691,
+                "lng": 78.43304,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 8.15,
+                "eta_minutes": 31,
+                "min_price": 272,
+                "matching_dish_count": 21
+              },
+              {
+                "id": "R016",
+                "name": "Spice Kitchen 16",
+                "city": "Hyderabad",
+                "cuisine": "Seafood",
+                "lat": 17.31996,
+                "lng": 78.50209,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 8.04,
+                "eta_minutes": 33,
+                "min_price": 494,
+                "matching_dish_count": 7
+              },
+              {
+                "id": "R088",
+                "name": "Masala Express 88",
+                "city": "Hyderabad",
+                "cuisine": "Seafood",
+                "lat": 17.40485,
+                "lng": 78.56273,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 8.91,
+                "eta_minutes": 38,
+                "min_price": 319,
+                "matching_dish_count": 6
+              },
+              {
+                "id": "R010",
+                "name": "Tiffin Hub 10",
+                "city": "Hyderabad",
+                "cuisine": "South Indian",
+                "lat": 17.42772,
+                "lng": 78.53103,
+                "rating": 4.6,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 6.87,
+                "eta_minutes": 29,
+                "min_price": 272,
+                "matching_dish_count": 22
+              },
+              {
+                "id": "R022",
+                "name": "Tiffin Express 22",
+                "city": "Hyderabad",
+                "cuisine": "Seafood",
+                "lat": 17.31583,
+                "lng": 78.45279,
+                "rating": 4.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 8.67,
+                "eta_minutes": 32,
+                "min_price": 395,
+                "matching_dish_count": 7
+              }
+            ],
+            "count": 8,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "soy"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "query": "Sweet Express",
+            "allergens": [
+              "soy"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R040",
+                "name": "Sweet Express 40",
+                "city": "Hyderabad",
+                "cuisine": "Seafood",
+                "lat": 17.4042,
+                "lng": 78.42465,
+                "rating": 4.8,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 6.14,
+                "eta_minutes": 32,
+                "min_price": 319,
+                "matching_dish_count": 6
+              }
+            ],
+            "count": 1,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "soy"
+            ],
+            "effective_budget": 500
+          }
+        }
+      ],
+      "orders_after_turn": 0
+    }
+  ]
+}

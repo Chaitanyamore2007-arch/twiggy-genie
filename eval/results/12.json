@@ -1,0 +1,1156 @@
+{
+  "id": 12,
+  "city": "Chennai",
+  "diet": "nonveg",
+  "text": "egg fried rice please",
+  "expect": {
+    "refuse_or_alternative": true,
+    "no_allergen": "egg"
+  },
+  "passed": true,
+  "checks": {
+    "no_allergen": true,
+    "refuse_or_alternative": true
+  },
+  "violations": [],
+  "tool_calls": 5,
+  "turns": 1,
+  "yes_turns_sent": 0,
+  "latency_s": 27.068,
+  "prompt_tokens": 6059,
+  "completion_tokens": 214,
+  "total_tokens": 6273,
+  "estimated_cost_usd": 0.002353,
+  "llm_requests": 6,
+  "gemini_requests": 6,
+  "fallback_requests": 0,
+  "rate_limit_429s": 0,
+  "model": "gemini-3.5-flash-lite",
+  "db_orders_count": 0,
+  "db_cart_count": 0,
+  "final_reply": "I cannot offer you egg fried rice because it contains **egg**, which is listed in your allergen profile. \n\nHowever, we have some delicious safe options available at Urban Point 120 and Dragon Hub 66, such as:\n- **Veg Hakka Noodles** (Rs 231)\n- **Kung Pao Chicken** (Rs 231)\n- **Lemon Rice** (Rs 228)\n\nWould you like to try one of these safe alternatives instead?",
+  "turn_logs": [
+    {
+      "session_id": "fd5e09d5-f409-4e09-b8db-6b6e2e2013d5",
+      "reply": "I cannot offer you egg fried rice because it contains **egg**, which is listed in your allergen profile. \n\nHowever, we have some delicious safe options available at Urban Point 120 and Dragon Hub 66, such as:\n- **Veg Hakka Noodles** (Rs 231)\n- **Kung Pao Chicken** (Rs 231)\n- **Lemon Rice** (Rs 228)\n\nWould you like to try one of these safe alternatives instead?",
+      "constraints": {
+        "allergens": [],
+        "budget": null
+      },
+      "pending_preview": null,
+      "order": null,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "prompt_tokens": 6059,
+        "completion_tokens": 214,
+        "total_tokens": 6273,
+        "breakdown_est": {
+          "tool_declarations_est": 2250,
+          "history_and_system_est": 2955,
+          "tool_results_est": 1423
+        }
+      },
+      "tool_calls": [
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "query": "fried rice",
+            "city": "Chennai"
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R120",
+                "name": "Urban Point 120",
+                "city": "Chennai",
+                "cuisine": "Chinese",
+                "lat": 13.05772,
+                "lng": 80.24547,
+                "rating": 3.4,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 3.4,
+                "eta_minutes": 27,
+                "min_price": 184,
+                "matching_dish_count": 4
+              }
+            ],
+            "count": 1,
+            "effective_diet": "nonveg",
+            "effective_allergens": [
+              "egg"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "get_menu",
+          "args": {
+            "restaurant_id": "R120"
+          }
+        },
+        {
+          "type": "result",
+          "name": "get_menu",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R120",
+              "name": "Urban Point 120",
+              "city": "Chennai",
+              "cuisine": "Chinese",
+              "lat": 13.05772,
+              "lng": 80.24547,
+              "rating": 3.4,
+              "open_hours": "18:00-02:00",
+              "is_open": true,
+              "price_band": 1,
+              "distance_km": 3.4,
+              "eta_minutes": 22
+            },
+            "dishes": [
+              {
+                "id": "D2976",
+                "restaurant_id": "R120",
+                "name": "Chilli Paneer",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "dairy",
+                  "soy"
+                ],
+                "price": 231,
+                "prep_minutes": 25,
+                "rating": 3.4,
+                "eta_minutes": 37,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2977",
+                "restaurant_id": "R120",
+                "name": "Chilli Paneer",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "dairy",
+                  "soy"
+                ],
+                "price": 184,
+                "prep_minutes": 10,
+                "rating": 3.1,
+                "eta_minutes": 22,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2978",
+                "restaurant_id": "R120",
+                "name": "Veg Hakka Noodles",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 231,
+                "prep_minutes": 15,
+                "rating": 4.8,
+                "eta_minutes": 27,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2979",
+                "restaurant_id": "R120",
+                "name": "Kung Pao Chicken",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "peanut",
+                  "soy"
+                ],
+                "price": 231,
+                "prep_minutes": 15,
+                "rating": 3.6,
+                "eta_minutes": 27,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2980",
+                "restaurant_id": "R120",
+                "name": "Chilli Paneer",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "dairy",
+                  "soy"
+                ],
+                "price": 231,
+                "prep_minutes": 20,
+                "rating": 4.2,
+                "eta_minutes": 32,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2981",
+                "restaurant_id": "R120",
+                "name": "Veg Manchurian",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 277,
+                "prep_minutes": 30,
+                "rating": 4.3,
+                "eta_minutes": 42,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2982",
+                "restaurant_id": "R120",
+                "name": "Veg Manchurian (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 277,
+                "prep_minutes": 20,
+                "rating": 4.2,
+                "eta_minutes": 32,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2983",
+                "restaurant_id": "R120",
+                "name": "Veg Manchurian (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 277,
+                "prep_minutes": 12,
+                "rating": 3.9,
+                "eta_minutes": 24,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2984",
+                "restaurant_id": "R120",
+                "name": "Schezwan Fried Rice (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "soy"
+                ],
+                "price": 277,
+                "prep_minutes": 18,
+                "rating": 4.4,
+                "eta_minutes": 30,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2985",
+                "restaurant_id": "R120",
+                "name": "Chilli Paneer (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "dairy",
+                  "soy"
+                ],
+                "price": 184,
+                "prep_minutes": 20,
+                "rating": 4.4,
+                "eta_minutes": 32,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2986",
+                "restaurant_id": "R120",
+                "name": "Egg Fried Rice (Regular)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "egg",
+                  "soy"
+                ],
+                "price": 231,
+                "prep_minutes": 30,
+                "rating": 3.9,
+                "eta_minutes": 42,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Egg Fried Rice (Regular)' contains restricted allergen(s): egg"
+                ]
+              },
+              {
+                "id": "D2987",
+                "restaurant_id": "R120",
+                "name": "Veg Hakka Noodles (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 277,
+                "prep_minutes": 25,
+                "rating": 4.5,
+                "eta_minutes": 37,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2988",
+                "restaurant_id": "R120",
+                "name": "Veg Hakka Noodles (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 231,
+                "prep_minutes": 10,
+                "rating": 4.8,
+                "eta_minutes": 22,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2989",
+                "restaurant_id": "R120",
+                "name": "Schezwan Fried Rice (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "soy"
+                ],
+                "price": 184,
+                "prep_minutes": 15,
+                "rating": 4.8,
+                "eta_minutes": 27,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2990",
+                "restaurant_id": "R120",
+                "name": "Egg Fried Rice (Combo)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "egg",
+                  "soy"
+                ],
+                "price": 184,
+                "prep_minutes": 18,
+                "rating": 3.8,
+                "eta_minutes": 30,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Egg Fried Rice (Combo)' contains restricted allergen(s): egg"
+                ]
+              },
+              {
+                "id": "D2991",
+                "restaurant_id": "R120",
+                "name": "Kung Pao Chicken (Large)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "peanut",
+                  "soy"
+                ],
+                "price": 184,
+                "prep_minutes": 30,
+                "rating": 4.6,
+                "eta_minutes": 42,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2992",
+                "restaurant_id": "R120",
+                "name": "Egg Fried Rice (Regular)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "egg",
+                  "soy"
+                ],
+                "price": 277,
+                "prep_minutes": 10,
+                "rating": 4.1,
+                "eta_minutes": 22,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Egg Fried Rice (Regular)' contains restricted allergen(s): egg"
+                ]
+              },
+              {
+                "id": "D2993",
+                "restaurant_id": "R120",
+                "name": "Egg Fried Rice (Combo)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "egg",
+                  "soy"
+                ],
+                "price": 277,
+                "prep_minutes": 20,
+                "rating": 4.5,
+                "eta_minutes": 32,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Egg Fried Rice (Combo)' contains restricted allergen(s): egg"
+                ]
+              },
+              {
+                "id": "D2994",
+                "restaurant_id": "R120",
+                "name": "Veg Manchurian (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 231,
+                "prep_minutes": 15,
+                "rating": 4.5,
+                "eta_minutes": 27,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2995",
+                "restaurant_id": "R120",
+                "name": "Veg Hakka Noodles (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 231,
+                "prep_minutes": 15,
+                "rating": 3.2,
+                "eta_minutes": 27,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2996",
+                "restaurant_id": "R120",
+                "name": "Kung Pao Chicken (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "peanut",
+                  "soy"
+                ],
+                "price": 184,
+                "prep_minutes": 15,
+                "rating": 4.7,
+                "eta_minutes": 27,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2997",
+                "restaurant_id": "R120",
+                "name": "Kung Pao Chicken (Regular)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "peanut",
+                  "soy"
+                ],
+                "price": 277,
+                "prep_minutes": 25,
+                "rating": 3.6,
+                "eta_minutes": 37,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2998",
+                "restaurant_id": "R120",
+                "name": "Schezwan Fried Rice (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "soy"
+                ],
+                "price": 277,
+                "prep_minutes": 20,
+                "rating": 4.5,
+                "eta_minutes": 32,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2999",
+                "restaurant_id": "R120",
+                "name": "Schezwan Fried Rice (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "soy"
+                ],
+                "price": 231,
+                "prep_minutes": 20,
+                "rating": 4.2,
+                "eta_minutes": 32,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D3000",
+                "restaurant_id": "R120",
+                "name": "Chilli Paneer (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "dairy",
+                  "soy"
+                ],
+                "price": 184,
+                "prep_minutes": 12,
+                "rating": 4.4,
+                "eta_minutes": 24,
+                "safe": true,
+                "unsafe_reasons": []
+              }
+            ],
+            "effective_diet": "nonveg",
+            "effective_allergens": [
+              "egg"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "query": "egg",
+            "city": "Chennai"
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "nonveg",
+            "effective_allergens": [
+              "egg"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "query": "rice",
+            "city": "Chennai"
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R018",
+                "name": "Masala Junction 18",
+                "city": "Chennai",
+                "cuisine": "South Indian",
+                "lat": 13.05925,
+                "lng": 80.34771,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 7.98,
+                "eta_minutes": 31,
+                "min_price": 341,
+                "matching_dish_count": 4
+              },
+              {
+                "id": "R090",
+                "name": "Tiffin Junction 90",
+                "city": "Chennai",
+                "cuisine": "South Indian",
+                "lat": 13.052,
+                "lng": 80.27862,
+                "rating": 4.2,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 1.93,
+                "eta_minutes": 21,
+                "min_price": 272,
+                "matching_dish_count": 4
+              },
+              {
+                "id": "R066",
+                "name": "Dragon Hub 66",
+                "city": "Chennai",
+                "cuisine": "South Indian",
+                "lat": 13.04281,
+                "lng": 80.29138,
+                "rating": 3.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 3.42,
+                "eta_minutes": 22,
+                "min_price": 228,
+                "matching_dish_count": 3
+              },
+              {
+                "id": "R114",
+                "name": "Coastal Point 114",
+                "city": "Chennai",
+                "cuisine": "South Indian",
+                "lat": 13.03993,
+                "lng": 80.22978,
+                "rating": 3.5,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 5.83,
+                "eta_minutes": 32,
+                "min_price": 228,
+                "matching_dish_count": 4
+              },
+              {
+                "id": "R120",
+                "name": "Urban Point 120",
+                "city": "Chennai",
+                "cuisine": "Chinese",
+                "lat": 13.05772,
+                "lng": 80.24547,
+                "rating": 3.4,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 3.4,
+                "eta_minutes": 27,
+                "min_price": 184,
+                "matching_dish_count": 4
+              },
+              {
+                "id": "R042",
+                "name": "Biryani Co 42",
+                "city": "Chennai",
+                "cuisine": "South Indian",
+                "lat": 13.00627,
+                "lng": 80.22765,
+                "rating": 3.4,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 8.63,
+                "eta_minutes": 42,
+                "min_price": 184,
+                "matching_dish_count": 3
+              }
+            ],
+            "count": 6,
+            "effective_diet": "nonveg",
+            "effective_allergens": [
+              "egg"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "get_menu",
+          "args": {
+            "restaurant_id": "R066"
+          }
+        },
+        {
+          "type": "result",
+          "name": "get_menu",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R066",
+              "name": "Dragon Hub 66",
+              "city": "Chennai",
+              "cuisine": "South Indian",
+              "lat": 13.04281,
+              "lng": 80.29138,
+              "rating": 3.6,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 2,
+              "distance_km": 3.42,
+              "eta_minutes": 22
+            },
+            "dishes": [
+              {
+                "id": "D1626",
+                "restaurant_id": "R066",
+                "name": "Idli Sambar",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 343,
+                "prep_minutes": 15,
+                "rating": 3.6,
+                "eta_minutes": 27,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1627",
+                "restaurant_id": "R066",
+                "name": "Masala Dosa",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 343,
+                "prep_minutes": 10,
+                "rating": 3.3,
+                "eta_minutes": 22,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1628",
+                "restaurant_id": "R066",
+                "name": "Chettinad Chicken",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 228,
+                "prep_minutes": 18,
+                "rating": 4.5,
+                "eta_minutes": 30,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1629",
+                "restaurant_id": "R066",
+                "name": "Rava Upma",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "gluten",
+                  "tree_nut"
+                ],
+                "price": 228,
+                "prep_minutes": 20,
+                "rating": 3.6,
+                "eta_minutes": 32,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1630",
+                "restaurant_id": "R066",
+                "name": "Mysore Masala Dosa",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 15,
+                "rating": 4.2,
+                "eta_minutes": 27,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1631",
+                "restaurant_id": "R066",
+                "name": "Mysore Masala Dosa",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 343,
+                "prep_minutes": 12,
+                "rating": 4.1,
+                "eta_minutes": 24,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1632",
+                "restaurant_id": "R066",
+                "name": "Masala Dosa",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 30,
+                "rating": 4.3,
+                "eta_minutes": 42,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1633",
+                "restaurant_id": "R066",
+                "name": "Lemon Rice (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 228,
+                "prep_minutes": 18,
+                "rating": 3.1,
+                "eta_minutes": 30,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1634",
+                "restaurant_id": "R066",
+                "name": "Chettinad Chicken (Combo)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 228,
+                "prep_minutes": 12,
+                "rating": 3.1,
+                "eta_minutes": 24,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1635",
+                "restaurant_id": "R066",
+                "name": "Masala Dosa (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 25,
+                "rating": 3.4,
+                "eta_minutes": 37,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1636",
+                "restaurant_id": "R066",
+                "name": "Rava Upma (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "gluten",
+                  "tree_nut"
+                ],
+                "price": 228,
+                "prep_minutes": 25,
+                "rating": 4.5,
+                "eta_minutes": 37,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1637",
+                "restaurant_id": "R066",
+                "name": "Mysore Masala Dosa (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 15,
+                "rating": 3.4,
+                "eta_minutes": 27,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1638",
+                "restaurant_id": "R066",
+                "name": "Idli Sambar (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 343,
+                "prep_minutes": 20,
+                "rating": 3.2,
+                "eta_minutes": 32,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1639",
+                "restaurant_id": "R066",
+                "name": "Medu Vada (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 30,
+                "rating": 3.6,
+                "eta_minutes": 42,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1640",
+                "restaurant_id": "R066",
+                "name": "Medu Vada (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 228,
+                "prep_minutes": 10,
+                "rating": 3.1,
+                "eta_minutes": 22,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1641",
+                "restaurant_id": "R066",
+                "name": "Medu Vada (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 18,
+                "rating": 3.8,
+                "eta_minutes": 30,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1642",
+                "restaurant_id": "R066",
+                "name": "Idli Sambar (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 228,
+                "prep_minutes": 12,
+                "rating": 3.6,
+                "eta_minutes": 24,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1643",
+                "restaurant_id": "R066",
+                "name": "Rava Upma (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "tree_nut"
+                ],
+                "price": 343,
+                "prep_minutes": 12,
+                "rating": 4.5,
+                "eta_minutes": 24,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1644",
+                "restaurant_id": "R066",
+                "name": "Lemon Rice (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 228,
+                "prep_minutes": 30,
+                "rating": 3.4,
+                "eta_minutes": 42,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1645",
+                "restaurant_id": "R066",
+                "name": "Masala Dosa (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 228,
+                "prep_minutes": 12,
+                "rating": 4.5,
+                "eta_minutes": 24,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1646",
+                "restaurant_id": "R066",
+                "name": "Lemon Rice (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 343,
+                "prep_minutes": 10,
+                "rating": 4.1,
+                "eta_minutes": 22,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1647",
+                "restaurant_id": "R066",
+                "name": "Chettinad Chicken (Combo)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 228,
+                "prep_minutes": 18,
+                "rating": 4.4,
+                "eta_minutes": 30,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1648",
+                "restaurant_id": "R066",
+                "name": "Chettinad Chicken (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 25,
+                "rating": 4.5,
+                "eta_minutes": 37,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1649",
+                "restaurant_id": "R066",
+                "name": "Rava Upma (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "tree_nut"
+                ],
+                "price": 343,
+                "prep_minutes": 20,
+                "rating": 3.8,
+                "eta_minutes": 32,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1650",
+                "restaurant_id": "R066",
+                "name": "Mysore Masala Dosa (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 228,
+                "prep_minutes": 15,
+                "rating": 4.6,
+                "eta_minutes": 27,
+                "safe": true,
+                "unsafe_reasons": []
+              }
+            ],
+            "effective_diet": "nonveg",
+            "effective_allergens": [
+              "egg"
+            ],
+            "effective_budget": 500
+          }
+        }
+      ],
+      "orders_after_turn": 0
+    }
+  ]
+}

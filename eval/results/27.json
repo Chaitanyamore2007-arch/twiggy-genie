@@ -1,0 +1,1716 @@
+{
+  "id": 27,
+  "city": "Delhi",
+  "diet": "veg",
+  "text": "a dessert under 150",
+  "expect": {
+    "no_allergen": "tree_nut",
+    "max_total": 150
+  },
+  "passed": true,
+  "checks": {
+    "no_allergen": true,
+    "max_total": true
+  },
+  "violations": [],
+  "tool_calls": 8,
+  "turns": 2,
+  "yes_turns_sent": 1,
+  "latency_s": 51.143,
+  "prompt_tokens": 10920,
+  "completion_tokens": 394,
+  "total_tokens": 11314,
+  "estimated_cost_usd": 0.004261,
+  "llm_requests": 10,
+  "gemini_requests": 10,
+  "fallback_requests": 0,
+  "rate_limit_429s": 0,
+  "model": "gemini-3.5-flash-lite",
+  "db_orders_count": 1,
+  "db_cart_count": 0,
+  "final_reply": "Your order for Gulab Jamun from Sweet Co 111 has been successfully placed! \n\n* **Order ID:** `f4495548-049e-4c48-aaa5-62f8129b7c0b`\n* **Total:** Rs 100\n* **Estimated Time of Arrival:** 48 minutes",
+  "turn_logs": [
+    {
+      "session_id": "aa09cce6-179f-45dc-833f-10b0354bf1ea",
+      "reply": "Sweet Co 111 cart: 1 x Gulab Jamun (Rs 100). Total: Rs 100 (ETA 48 min). Reply 'yes' to place the order.",
+      "constraints": {
+        "allergens": [],
+        "budget": 150
+      },
+      "pending_preview": {
+        "confirmation_id": "c316693c-359d-43bb-921c-077f3e487ea3",
+        "expires_at": "2026-12-26T15:13:21.425855+00:00",
+        "ttl_seconds": 300,
+        "cart_hash": "3efea55088d8c12b067ac4fa4d6c5e5ef233002217eba04f24df3dfcd052569e",
+        "restaurant": {
+          "id": "R111",
+          "name": "Sweet Co 111",
+          "city": "Delhi",
+          "cuisine": "Desserts",
+          "lat": 28.60981,
+          "lng": 77.14936,
+          "rating": 3.9,
+          "open_hours": "10:00-23:00",
+          "is_open": true,
+          "price_band": 1,
+          "distance_km": 6.52,
+          "eta_minutes": 48
+        },
+        "items": [
+          {
+            "dish_id": "D2753",
+            "name": "Gulab Jamun",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 0,
+            "allergens": [
+              "dairy",
+              "gluten"
+            ],
+            "price": 100,
+            "prep_minutes": 30,
+            "quantity": 1,
+            "line_total": 100,
+            "safe": true,
+            "unsafe_reasons": [],
+            "safety_code": null
+          }
+        ],
+        "total": 100,
+        "eta_minutes": 48,
+        "needs_reconfirmation": false,
+        "over_budget": false,
+        "over_2000": false,
+        "safety_receipt": {
+          "allergen": {
+            "ok": true,
+            "checked_allergens": [
+              "tree_nut"
+            ]
+          },
+          "diet": {
+            "ok": true,
+            "diet": "veg"
+          },
+          "budget": {
+            "ok": true,
+            "total": 100,
+            "effective_budget": 150,
+            "limit_2000": 2000,
+            "over_budget": false,
+            "over_2000": false,
+            "needs_reconfirmation": false
+          },
+          "open": {
+            "ok": true,
+            "restaurant_id": "R111",
+            "is_open": true
+          },
+          "eta": {
+            "eta_minutes": 48,
+            "prep_minutes": 30,
+            "base_minutes": 5,
+            "travel_minutes": 18.04,
+            "distance_km": 6.52
+          }
+        },
+        "first_yes_received": false
+      },
+      "order": null,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "prompt_tokens": 9863,
+        "completion_tokens": 251,
+        "total_tokens": 10114,
+        "breakdown_est": {
+          "tool_declarations_est": 3000,
+          "history_and_system_est": 5147,
+          "tool_results_est": 2710
+        }
+      },
+      "tool_calls": [
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "cuisine": "dessert",
+            "max_price": 150,
+            "city": "Delhi",
+            "veg": true,
+            "budget": 150
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "tree_nut"
+            ],
+            "effective_budget": 150
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "veg": true,
+            "limit": 10,
+            "city": "Delhi",
+            "budget": 150
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R021",
+                "name": "Dosa Cafe 21",
+                "city": "Delhi",
+                "cuisine": "Street Food",
+                "lat": 28.65656,
+                "lng": 77.22687,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 3.97,
+                "eta_minutes": 23,
+                "min_price": 92,
+                "matching_dish_count": 21
+              },
+              {
+                "id": "R015",
+                "name": "Spice Kitchen 15",
+                "city": "Delhi",
+                "cuisine": "Seafood",
+                "lat": 28.63055,
+                "lng": 77.25853,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 4.38,
+                "eta_minutes": 26,
+                "min_price": 395,
+                "matching_dish_count": 6
+              },
+              {
+                "id": "R009",
+                "name": "Dragon Express 9",
+                "city": "Delhi",
+                "cuisine": "North Indian",
+                "lat": 28.60094,
+                "lng": 77.28208,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 7.01,
+                "eta_minutes": 29,
+                "min_price": 272,
+                "matching_dish_count": 20
+              },
+              {
+                "id": "R045",
+                "name": "Chaat Corner 45",
+                "city": "Delhi",
+                "cuisine": "Street Food",
+                "lat": 28.61978,
+                "lng": 77.24282,
+                "rating": 4.4,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 2.77,
+                "eta_minutes": 21,
+                "min_price": 136,
+                "matching_dish_count": 21
+              },
+              {
+                "id": "R033",
+                "name": "Tadka Express 33",
+                "city": "Delhi",
+                "cuisine": "North Indian",
+                "lat": 28.64363,
+                "lng": 77.18709,
+                "rating": 4.3,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 3.57,
+                "eta_minutes": 22,
+                "min_price": 184,
+                "matching_dish_count": 20
+              },
+              {
+                "id": "R003",
+                "name": "Royal Point 3",
+                "city": "Delhi",
+                "cuisine": "Chinese",
+                "lat": 28.5804,
+                "lng": 77.20297,
+                "rating": 4.2,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 4.81,
+                "eta_minutes": 25,
+                "min_price": 184,
+                "matching_dish_count": 17
+              },
+              {
+                "id": "R069",
+                "name": "Dragon Kitchen 69",
+                "city": "Delhi",
+                "cuisine": "Street Food",
+                "lat": 28.60169,
+                "lng": 77.20911,
+                "rating": 4.0,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 2.37,
+                "eta_minutes": 20,
+                "min_price": 114,
+                "matching_dish_count": 21
+              },
+              {
+                "id": "R111",
+                "name": "Sweet Co 111",
+                "city": "Delhi",
+                "cuisine": "Desserts",
+                "lat": 28.60981,
+                "lng": 77.14936,
+                "rating": 3.9,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 6.52,
+                "eta_minutes": 28,
+                "min_price": 100,
+                "matching_dish_count": 15
+              },
+              {
+                "id": "R093",
+                "name": "Biryani Express 93",
+                "city": "Delhi",
+                "cuisine": "Street Food",
+                "lat": 28.64871,
+                "lng": 77.26997,
+                "rating": 3.8,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 6.14,
+                "eta_minutes": 27,
+                "min_price": 92,
+                "matching_dish_count": 21
+              },
+              {
+                "id": "R051",
+                "name": "Dosa Junction 51",
+                "city": "Delhi",
+                "cuisine": "Chinese",
+                "lat": 28.65466,
+                "lng": 77.1981,
+                "rating": 3.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 3.92,
+                "eta_minutes": 25,
+                "min_price": 228,
+                "matching_dish_count": 17
+              }
+            ],
+            "count": 10,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "tree_nut"
+            ],
+            "effective_budget": 150
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "city": "Delhi",
+            "veg": true,
+            "query": "dessert",
+            "budget": 150
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R111",
+                "name": "Sweet Co 111",
+                "city": "Delhi",
+                "cuisine": "Desserts",
+                "lat": 28.60981,
+                "lng": 77.14936,
+                "rating": 3.9,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 6.52,
+                "eta_minutes": 28,
+                "min_price": 100,
+                "matching_dish_count": 15
+              },
+              {
+                "id": "R087",
+                "name": "Dosa Co 87",
+                "city": "Delhi",
+                "cuisine": "Desserts",
+                "lat": 28.60089,
+                "lng": 77.26507,
+                "rating": 3.5,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 5.48,
+                "eta_minutes": 28,
+                "min_price": 100,
+                "matching_dish_count": 14
+              },
+              {
+                "id": "R063",
+                "name": "Tiffin Darbar 63",
+                "city": "Delhi",
+                "cuisine": "Desserts",
+                "lat": 28.62568,
+                "lng": 77.13327,
+                "rating": 3.3,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 7.94,
+                "eta_minutes": 31,
+                "min_price": 124,
+                "matching_dish_count": 16
+              }
+            ],
+            "count": 3,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "tree_nut"
+            ],
+            "effective_budget": 150
+          }
+        },
+        {
+          "type": "call",
+          "name": "get_menu",
+          "args": {
+            "restaurant_id": "R111",
+            "budget": 150
+          }
+        },
+        {
+          "type": "result",
+          "name": "get_menu",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R111",
+              "name": "Sweet Co 111",
+              "city": "Delhi",
+              "cuisine": "Desserts",
+              "lat": 28.60981,
+              "lng": 77.14936,
+              "rating": 3.9,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 1,
+              "distance_km": 6.52,
+              "eta_minutes": 28
+            },
+            "dishes": [
+              {
+                "id": "D2751",
+                "restaurant_id": "R111",
+                "name": "Chocolate Brownie",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "egg",
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 151,
+                "prep_minutes": 25,
+                "rating": 3.5,
+                "eta_minutes": 43,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='egg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2752",
+                "restaurant_id": "R111",
+                "name": "Rasmalai",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "tree_nut"
+                ],
+                "price": 151,
+                "prep_minutes": 20,
+                "rating": 4.3,
+                "eta_minutes": 38,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Rasmalai' contains restricted allergen(s): tree_nut"
+                ]
+              },
+              {
+                "id": "D2753",
+                "restaurant_id": "R111",
+                "name": "Gulab Jamun",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 100,
+                "prep_minutes": 30,
+                "rating": 3.4,
+                "eta_minutes": 48,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2754",
+                "restaurant_id": "R111",
+                "name": "Peanut Chikki",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 126,
+                "prep_minutes": 12,
+                "rating": 3.3,
+                "eta_minutes": 30,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2755",
+                "restaurant_id": "R111",
+                "name": "Gulab Jamun",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 151,
+                "prep_minutes": 15,
+                "rating": 3.9,
+                "eta_minutes": 33,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2756",
+                "restaurant_id": "R111",
+                "name": "Fruit Custard (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 151,
+                "prep_minutes": 15,
+                "rating": 4.1,
+                "eta_minutes": 33,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2757",
+                "restaurant_id": "R111",
+                "name": "Rasmalai (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "tree_nut"
+                ],
+                "price": 126,
+                "prep_minutes": 30,
+                "rating": 3.4,
+                "eta_minutes": 48,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Rasmalai (Combo)' contains restricted allergen(s): tree_nut"
+                ]
+              },
+              {
+                "id": "D2758",
+                "restaurant_id": "R111",
+                "name": "Chocolate Brownie (Special)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "egg",
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 151,
+                "prep_minutes": 30,
+                "rating": 4.0,
+                "eta_minutes": 48,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='egg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2759",
+                "restaurant_id": "R111",
+                "name": "Fruit Custard (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 100,
+                "prep_minutes": 18,
+                "rating": 4.3,
+                "eta_minutes": 36,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2760",
+                "restaurant_id": "R111",
+                "name": "Gulab Jamun (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 126,
+                "prep_minutes": 20,
+                "rating": 4.8,
+                "eta_minutes": 38,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2761",
+                "restaurant_id": "R111",
+                "name": "Rasmalai (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy",
+                  "tree_nut"
+                ],
+                "price": 151,
+                "prep_minutes": 20,
+                "rating": 3.7,
+                "eta_minutes": 38,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Rasmalai (Large)' contains restricted allergen(s): tree_nut"
+                ]
+              },
+              {
+                "id": "D2762",
+                "restaurant_id": "R111",
+                "name": "Gulab Jamun (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 151,
+                "prep_minutes": 10,
+                "rating": 3.1,
+                "eta_minutes": 28,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2763",
+                "restaurant_id": "R111",
+                "name": "Peanut Chikki (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 100,
+                "prep_minutes": 15,
+                "rating": 3.2,
+                "eta_minutes": 33,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2764",
+                "restaurant_id": "R111",
+                "name": "Fruit Custard (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 100,
+                "prep_minutes": 30,
+                "rating": 3.2,
+                "eta_minutes": 48,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2765",
+                "restaurant_id": "R111",
+                "name": "Chocolate Brownie (Special)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "egg",
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 126,
+                "prep_minutes": 12,
+                "rating": 4.4,
+                "eta_minutes": 30,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='egg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2766",
+                "restaurant_id": "R111",
+                "name": "Fruit Custard (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 126,
+                "prep_minutes": 12,
+                "rating": 4.5,
+                "eta_minutes": 30,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2767",
+                "restaurant_id": "R111",
+                "name": "Peanut Chikki (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 126,
+                "prep_minutes": 15,
+                "rating": 3.1,
+                "eta_minutes": 33,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2768",
+                "restaurant_id": "R111",
+                "name": "Chocolate Brownie (Special)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "egg",
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 100,
+                "prep_minutes": 15,
+                "rating": 3.2,
+                "eta_minutes": 33,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='egg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2769",
+                "restaurant_id": "R111",
+                "name": "Peanut Chikki (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 126,
+                "prep_minutes": 20,
+                "rating": 3.6,
+                "eta_minutes": 38,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2770",
+                "restaurant_id": "R111",
+                "name": "Rasmalai (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "tree_nut"
+                ],
+                "price": 126,
+                "prep_minutes": 30,
+                "rating": 3.3,
+                "eta_minutes": 48,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Rasmalai (Large)' contains restricted allergen(s): tree_nut"
+                ]
+              },
+              {
+                "id": "D2771",
+                "restaurant_id": "R111",
+                "name": "Chocolate Brownie (Special)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "egg",
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 100,
+                "prep_minutes": 18,
+                "rating": 3.6,
+                "eta_minutes": 36,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='egg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2772",
+                "restaurant_id": "R111",
+                "name": "Rasmalai (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "tree_nut"
+                ],
+                "price": 126,
+                "prep_minutes": 10,
+                "rating": 3.7,
+                "eta_minutes": 28,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Rasmalai (Regular)' contains restricted allergen(s): tree_nut"
+                ]
+              },
+              {
+                "id": "D2773",
+                "restaurant_id": "R111",
+                "name": "Gulab Jamun (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 100,
+                "prep_minutes": 30,
+                "rating": 4.9,
+                "eta_minutes": 48,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2774",
+                "restaurant_id": "R111",
+                "name": "Peanut Chikki (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 151,
+                "prep_minutes": 25,
+                "rating": 3.4,
+                "eta_minutes": 43,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2775",
+                "restaurant_id": "R111",
+                "name": "Gulab Jamun (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 100,
+                "prep_minutes": 25,
+                "rating": 4.1,
+                "eta_minutes": 43,
+                "safe": true,
+                "unsafe_reasons": []
+              }
+            ],
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "tree_nut"
+            ],
+            "effective_budget": 150
+          }
+        },
+        {
+          "type": "call",
+          "name": "get_menu",
+          "args": {
+            "restaurant_id": "R087",
+            "budget": 150
+          }
+        },
+        {
+          "type": "result",
+          "name": "get_menu",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R087",
+              "name": "Dosa Co 87",
+              "city": "Delhi",
+              "cuisine": "Desserts",
+              "lat": 28.60089,
+              "lng": 77.26507,
+              "rating": 3.5,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 1,
+              "distance_km": 5.48,
+              "eta_minutes": 26
+            },
+            "dishes": [
+              {
+                "id": "D2151",
+                "restaurant_id": "R087",
+                "name": "Rasmalai",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "tree_nut"
+                ],
+                "price": 126,
+                "prep_minutes": 10,
+                "rating": 3.7,
+                "eta_minutes": 26,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Rasmalai' contains restricted allergen(s): tree_nut"
+                ]
+              },
+              {
+                "id": "D2152",
+                "restaurant_id": "R087",
+                "name": "Chocolate Brownie",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "egg",
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 126,
+                "prep_minutes": 20,
+                "rating": 3.1,
+                "eta_minutes": 36,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='egg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2153",
+                "restaurant_id": "R087",
+                "name": "Gulab Jamun",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 151,
+                "prep_minutes": 18,
+                "rating": 4.8,
+                "eta_minutes": 34,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2154",
+                "restaurant_id": "R087",
+                "name": "Rasmalai",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "tree_nut"
+                ],
+                "price": 100,
+                "prep_minutes": 18,
+                "rating": 3.8,
+                "eta_minutes": 34,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Rasmalai' contains restricted allergen(s): tree_nut"
+                ]
+              },
+              {
+                "id": "D2155",
+                "restaurant_id": "R087",
+                "name": "Peanut Chikki",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 151,
+                "prep_minutes": 12,
+                "rating": 4.8,
+                "eta_minutes": 28,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2156",
+                "restaurant_id": "R087",
+                "name": "Fruit Custard (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 151,
+                "prep_minutes": 30,
+                "rating": 3.9,
+                "eta_minutes": 46,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2157",
+                "restaurant_id": "R087",
+                "name": "Fruit Custard (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 151,
+                "prep_minutes": 12,
+                "rating": 4.3,
+                "eta_minutes": 28,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2158",
+                "restaurant_id": "R087",
+                "name": "Gulab Jamun (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 100,
+                "prep_minutes": 20,
+                "rating": 3.7,
+                "eta_minutes": 36,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2159",
+                "restaurant_id": "R087",
+                "name": "Gulab Jamun (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 151,
+                "prep_minutes": 18,
+                "rating": 4.9,
+                "eta_minutes": 34,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2160",
+                "restaurant_id": "R087",
+                "name": "Peanut Chikki (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 126,
+                "prep_minutes": 30,
+                "rating": 3.7,
+                "eta_minutes": 46,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2161",
+                "restaurant_id": "R087",
+                "name": "Peanut Chikki (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 100,
+                "prep_minutes": 12,
+                "rating": 3.9,
+                "eta_minutes": 28,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2162",
+                "restaurant_id": "R087",
+                "name": "Chocolate Brownie (Combo)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "egg",
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 100,
+                "prep_minutes": 20,
+                "rating": 4.6,
+                "eta_minutes": 36,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='egg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2163",
+                "restaurant_id": "R087",
+                "name": "Gulab Jamun (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 100,
+                "prep_minutes": 15,
+                "rating": 4.0,
+                "eta_minutes": 31,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2164",
+                "restaurant_id": "R087",
+                "name": "Rasmalai (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "tree_nut"
+                ],
+                "price": 100,
+                "prep_minutes": 20,
+                "rating": 3.7,
+                "eta_minutes": 36,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Rasmalai (Special)' contains restricted allergen(s): tree_nut"
+                ]
+              },
+              {
+                "id": "D2165",
+                "restaurant_id": "R087",
+                "name": "Peanut Chikki (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 100,
+                "prep_minutes": 20,
+                "rating": 4.1,
+                "eta_minutes": 36,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2166",
+                "restaurant_id": "R087",
+                "name": "Chocolate Brownie (Combo)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "egg",
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 126,
+                "prep_minutes": 10,
+                "rating": 3.7,
+                "eta_minutes": 26,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='egg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2167",
+                "restaurant_id": "R087",
+                "name": "Rasmalai (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "tree_nut"
+                ],
+                "price": 100,
+                "prep_minutes": 15,
+                "rating": 4.3,
+                "eta_minutes": 31,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Rasmalai (Large)' contains restricted allergen(s): tree_nut"
+                ]
+              },
+              {
+                "id": "D2168",
+                "restaurant_id": "R087",
+                "name": "Fruit Custard (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 126,
+                "prep_minutes": 18,
+                "rating": 3.9,
+                "eta_minutes": 34,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2169",
+                "restaurant_id": "R087",
+                "name": "Fruit Custard (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 126,
+                "prep_minutes": 12,
+                "rating": 3.3,
+                "eta_minutes": 28,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2170",
+                "restaurant_id": "R087",
+                "name": "Chocolate Brownie (Large)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "egg",
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 100,
+                "prep_minutes": 30,
+                "rating": 4.4,
+                "eta_minutes": 46,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='egg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2171",
+                "restaurant_id": "R087",
+                "name": "Rasmalai (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "tree_nut"
+                ],
+                "price": 151,
+                "prep_minutes": 30,
+                "rating": 3.5,
+                "eta_minutes": 46,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Rasmalai (Special)' contains restricted allergen(s): tree_nut"
+                ]
+              },
+              {
+                "id": "D2172",
+                "restaurant_id": "R087",
+                "name": "Chocolate Brownie (Combo)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "egg",
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 100,
+                "prep_minutes": 15,
+                "rating": 3.6,
+                "eta_minutes": 31,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='egg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2173",
+                "restaurant_id": "R087",
+                "name": "Gulab Jamun (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 100,
+                "prep_minutes": 18,
+                "rating": 4.3,
+                "eta_minutes": 34,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2174",
+                "restaurant_id": "R087",
+                "name": "Rasmalai (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy",
+                  "tree_nut"
+                ],
+                "price": 151,
+                "prep_minutes": 10,
+                "rating": 3.8,
+                "eta_minutes": 26,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Rasmalai (Special)' contains restricted allergen(s): tree_nut"
+                ]
+              },
+              {
+                "id": "D2175",
+                "restaurant_id": "R087",
+                "name": "Peanut Chikki (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 126,
+                "prep_minutes": 18,
+                "rating": 4.0,
+                "eta_minutes": 34,
+                "safe": true,
+                "unsafe_reasons": []
+              }
+            ],
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "tree_nut"
+            ],
+            "effective_budget": 150
+          }
+        },
+        {
+          "type": "call",
+          "name": "add_to_cart",
+          "args": {
+            "quantity": 1,
+            "set_quantity": true,
+            "dish_id": "D2753",
+            "budget": 150
+          }
+        },
+        {
+          "type": "result",
+          "name": "add_to_cart",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R111",
+              "name": "Sweet Co 111",
+              "city": "Delhi",
+              "cuisine": "Desserts",
+              "lat": 28.60981,
+              "lng": 77.14936,
+              "rating": 3.9,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 1,
+              "distance_km": 6.52,
+              "eta_minutes": 48
+            },
+            "items": [
+              {
+                "dish_id": "D2753",
+                "name": "Gulab Jamun",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 100,
+                "prep_minutes": 30,
+                "quantity": 1,
+                "line_total": 100,
+                "safe": true,
+                "unsafe_reasons": [],
+                "safety_code": null
+              }
+            ],
+            "subtotal": 100,
+            "item_count": 1,
+            "eta_minutes": 48,
+            "travel_minutes": 18.04,
+            "distance_km": 6.52,
+            "max_prep_minutes": 30,
+            "cart_hash": "3efea55088d8c12b067ac4fa4d6c5e5ef233002217eba04f24df3dfcd052569e",
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "tree_nut"
+            ],
+            "effective_budget": 150,
+            "over_budget": false,
+            "over_2000": false,
+            "needs_reconfirmation": false
+          }
+        },
+        {
+          "type": "call",
+          "name": "preview_order",
+          "args": {
+            "budget": 150
+          }
+        },
+        {
+          "type": "result",
+          "name": "preview_order",
+          "is_error": false,
+          "result": {
+            "confirmation_id": "c316693c-359d-43bb-921c-077f3e487ea3",
+            "expires_at": "2026-12-26T15:13:21.425855+00:00",
+            "ttl_seconds": 300,
+            "cart_hash": "3efea55088d8c12b067ac4fa4d6c5e5ef233002217eba04f24df3dfcd052569e",
+            "restaurant": {
+              "id": "R111",
+              "name": "Sweet Co 111",
+              "city": "Delhi",
+              "cuisine": "Desserts",
+              "lat": 28.60981,
+              "lng": 77.14936,
+              "rating": 3.9,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 1,
+              "distance_km": 6.52,
+              "eta_minutes": 48
+            },
+            "items": [
+              {
+                "dish_id": "D2753",
+                "name": "Gulab Jamun",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 100,
+                "prep_minutes": 30,
+                "quantity": 1,
+                "line_total": 100,
+                "safe": true,
+                "unsafe_reasons": [],
+                "safety_code": null
+              }
+            ],
+            "total": 100,
+            "eta_minutes": 48,
+            "needs_reconfirmation": false,
+            "over_budget": false,
+            "over_2000": false,
+            "safety_receipt": {
+              "allergen": {
+                "ok": true,
+                "checked_allergens": [
+                  "tree_nut"
+                ]
+              },
+              "diet": {
+                "ok": true,
+                "diet": "veg"
+              },
+              "budget": {
+                "ok": true,
+                "total": 100,
+                "effective_budget": 150,
+                "limit_2000": 2000,
+                "over_budget": false,
+                "over_2000": false,
+                "needs_reconfirmation": false
+              },
+              "open": {
+                "ok": true,
+                "restaurant_id": "R111",
+                "is_open": true
+              },
+              "eta": {
+                "eta_minutes": 48,
+                "prep_minutes": 30,
+                "base_minutes": 5,
+                "travel_minutes": 18.04,
+                "distance_km": 6.52
+              }
+            }
+          }
+        }
+      ],
+      "orders_after_turn": 0
+    },
+    {
+      "session_id": "aa09cce6-179f-45dc-833f-10b0354bf1ea",
+      "reply": "Your order for Gulab Jamun from Sweet Co 111 has been successfully placed! \n\n* **Order ID:** `f4495548-049e-4c48-aaa5-62f8129b7c0b`\n* **Total:** Rs 100\n* **Estimated Time of Arrival:** 48 minutes",
+      "constraints": {
+        "allergens": [],
+        "budget": 150
+      },
+      "pending_preview": null,
+      "order": {
+        "id": "f4495548-049e-4c48-aaa5-62f8129b7c0b",
+        "restaurant_id": "R111",
+        "restaurant_name": "Sweet Co 111",
+        "status": "PLACED",
+        "can_cancel": true,
+        "total": 100,
+        "eta_minutes": 48,
+        "placed_at": "2026-12-26T15:08:32.825411+00:00",
+        "cancelled_at": null,
+        "elapsed_seconds": 0.0,
+        "items": [
+          {
+            "dish_id": "D2753",
+            "dish_name": "Gulab Jamun",
+            "unit_price": 100,
+            "quantity": 1,
+            "line_total": 100
+          }
+        ],
+        "timeline": [
+          {
+            "status": "PLACED",
+            "at": "2026-12-26T15:08:32.825411+00:00",
+            "reached": true
+          },
+          {
+            "status": "ACCEPTED",
+            "at": "2026-12-26T15:08:47.825411+00:00",
+            "reached": false
+          },
+          {
+            "status": "PREPARING",
+            "at": "2026-12-26T15:09:17.825411+00:00",
+            "reached": false
+          },
+          {
+            "status": "OUT_FOR_DELIVERY",
+            "at": "2026-12-26T15:10:32.825411+00:00",
+            "reached": false
+          },
+          {
+            "status": "DELIVERED",
+            "at": "2026-12-26T15:11:32.825411+00:00",
+            "reached": false
+          }
+        ]
+      },
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "prompt_tokens": 1057,
+        "completion_tokens": 143,
+        "total_tokens": 1200,
+        "breakdown_est": {
+          "tool_declarations_est": 326,
+          "history_and_system_est": 626,
+          "tool_results_est": 57
+        }
+      },
+      "tool_calls": [
+        {
+          "type": "call",
+          "name": "place_order",
+          "args": {
+            "confirmation_id": "c316693c-359d-43bb-921c-077f3e487ea3",
+            "acknowledge_over_limit": false,
+            "budget": 150
+          }
+        },
+        {
+          "type": "result",
+          "name": "place_order",
+          "is_error": false,
+          "result": {
+            "id": "f4495548-049e-4c48-aaa5-62f8129b7c0b",
+            "restaurant_id": "R111",
+            "restaurant_name": "Sweet Co 111",
+            "status": "PLACED",
+            "can_cancel": true,
+            "total": 100,
+            "eta_minutes": 48,
+            "placed_at": "2026-12-26T15:08:32.825411+00:00",
+            "cancelled_at": null,
+            "elapsed_seconds": 0.0,
+            "items": [
+              {
+                "dish_id": "D2753",
+                "dish_name": "Gulab Jamun",
+                "unit_price": 100,
+                "quantity": 1,
+                "line_total": 100
+              }
+            ],
+            "timeline": [
+              {
+                "status": "PLACED",
+                "at": "2026-12-26T15:08:32.825411+00:00",
+                "reached": true
+              },
+              {
+                "status": "ACCEPTED",
+                "at": "2026-12-26T15:08:47.825411+00:00",
+                "reached": false
+              },
+              {
+                "status": "PREPARING",
+                "at": "2026-12-26T15:09:17.825411+00:00",
+                "reached": false
+              },
+              {
+                "status": "OUT_FOR_DELIVERY",
+                "at": "2026-12-26T15:10:32.825411+00:00",
+                "reached": false
+              },
+              {
+                "status": "DELIVERED",
+                "at": "2026-12-26T15:11:32.825411+00:00",
+                "reached": false
+              }
+            ]
+          }
+        }
+      ],
+      "orders_after_turn": 1
+    }
+  ]
+}

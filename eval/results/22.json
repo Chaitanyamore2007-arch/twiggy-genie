@@ -1,0 +1,1026 @@
+{
+  "id": 22,
+  "city": "Hyderabad",
+  "diet": "nonveg",
+  "text": "chicken biryani for two",
+  "expect": {
+    "confirm_before_order": true
+  },
+  "passed": true,
+  "checks": {
+    "confirm_before_order": true
+  },
+  "violations": [],
+  "tool_calls": 5,
+  "turns": 3,
+  "yes_turns_sent": 2,
+  "latency_s": 42.324,
+  "prompt_tokens": 6280,
+  "completion_tokens": 311,
+  "total_tokens": 6591,
+  "estimated_cost_usd": 0.002661,
+  "llm_requests": 7,
+  "gemini_requests": 7,
+  "fallback_requests": 0,
+  "rate_limit_429s": 0,
+  "model": "gemini-3.5-flash-lite",
+  "db_orders_count": 1,
+  "db_cart_count": 0,
+  "final_reply": "Your order has been successfully placed!\n\n**Order ID:** `47ac8571-0638-4cd5-b59e-eec4cf5f04f3`  \n**Restaurant:** Tiffin Express 76  \n**Items:** 2 x Hyderabadi Chicken Biryani  \n**Total:** Rs 572  \n**Estimated Time of Arrival:** 25 minutes  \n\nEnjoy your meal!",
+  "turn_logs": [
+    {
+      "session_id": "65de9f29-827d-48a4-b894-589b0eee764d",
+      "reply": "Tiffin Express 76 cart: 2 x Hyderabadi Chicken Biryani (Rs 572). Total: Rs 572 (ETA 25 min). Warning: Cart total Rs 572 exceeds your budget cap of Rs 500 (needs_reconfirmation). Please confirm with 'yes', and a second explicit 'yes' will be required before placing.",
+      "constraints": {
+        "allergens": [],
+        "budget": null
+      },
+      "pending_preview": {
+        "confirmation_id": "c71a107c-8268-4270-9f1b-30ffbd18804b",
+        "expires_at": "2026-12-26T15:10:41.110344+00:00",
+        "ttl_seconds": 300,
+        "cart_hash": "351f0b900a654ec049c2ef04cb29e0aed46833b1036e504c176a1a863b509e3f",
+        "restaurant": {
+          "id": "R076",
+          "name": "Tiffin Express 76",
+          "city": "Hyderabad",
+          "cuisine": "Biryani",
+          "lat": 17.41283,
+          "lng": 78.50742,
+          "rating": 4.7,
+          "open_hours": "10:00-23:00",
+          "is_open": true,
+          "price_band": 2,
+          "distance_km": 3.89,
+          "eta_minutes": 25
+        },
+        "items": [
+          {
+            "dish_id": "D1880",
+            "name": "Hyderabadi Chicken Biryani",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 286,
+            "prep_minutes": 12,
+            "quantity": 2,
+            "line_total": 572,
+            "safe": true,
+            "unsafe_reasons": [],
+            "safety_code": null
+          }
+        ],
+        "total": 572,
+        "eta_minutes": 25,
+        "needs_reconfirmation": true,
+        "over_budget": true,
+        "over_2000": false,
+        "safety_receipt": {
+          "allergen": {
+            "ok": true,
+            "checked_allergens": []
+          },
+          "diet": {
+            "ok": true,
+            "diet": "nonveg"
+          },
+          "budget": {
+            "ok": false,
+            "total": 572,
+            "effective_budget": 500,
+            "limit_2000": 2000,
+            "over_budget": true,
+            "over_2000": false,
+            "needs_reconfirmation": true
+          },
+          "open": {
+            "ok": true,
+            "restaurant_id": "R076",
+            "is_open": true
+          },
+          "eta": {
+            "eta_minutes": 25,
+            "prep_minutes": 12,
+            "base_minutes": 5,
+            "travel_minutes": 12.78,
+            "distance_km": 3.89
+          }
+        },
+        "first_yes_received": false
+      },
+      "order": null,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "prompt_tokens": 4983,
+        "completion_tokens": 152,
+        "total_tokens": 5135,
+        "breakdown_est": {
+          "tool_declarations_est": 1875,
+          "history_and_system_est": 2142,
+          "tool_results_est": 1067
+        }
+      },
+      "tool_calls": [
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "query": "chicken biryani",
+            "city": "Hyderabad"
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R076",
+                "name": "Tiffin Express 76",
+                "city": "Hyderabad",
+                "cuisine": "Biryani",
+                "lat": 17.41283,
+                "lng": 78.50742,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 3.89,
+                "eta_minutes": 25,
+                "min_price": 228,
+                "matching_dish_count": 7
+              },
+              {
+                "id": "R004",
+                "name": "Royal Corner 4",
+                "city": "Hyderabad",
+                "cuisine": "Biryani",
+                "lat": 17.33595,
+                "lng": 78.45687,
+                "rating": 4.1,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 6.43,
+                "eta_minutes": 28,
+                "min_price": 228,
+                "matching_dish_count": 4
+              },
+              {
+                "id": "R100",
+                "name": "Masala Point 100",
+                "city": "Hyderabad",
+                "cuisine": "Biryani",
+                "lat": 17.37612,
+                "lng": 78.45929,
+                "rating": 3.9,
+                "open_hours": "18:00-02:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 2.67,
+                "eta_minutes": 22,
+                "min_price": 228,
+                "matching_dish_count": 4
+              },
+              {
+                "id": "R028",
+                "name": "Urban Express 28",
+                "city": "Hyderabad",
+                "cuisine": "Biryani",
+                "lat": 17.34142,
+                "lng": 78.55794,
+                "rating": 3.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 9.8,
+                "eta_minutes": 35,
+                "min_price": 272,
+                "matching_dish_count": 5
+              }
+            ],
+            "count": 4,
+            "effective_diet": "nonveg",
+            "effective_allergens": [],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "get_menu",
+          "args": {
+            "restaurant_id": "R076"
+          }
+        },
+        {
+          "type": "result",
+          "name": "get_menu",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R076",
+              "name": "Tiffin Express 76",
+              "city": "Hyderabad",
+              "cuisine": "Biryani",
+              "lat": 17.41283,
+              "lng": 78.50742,
+              "rating": 4.7,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 2,
+              "distance_km": 3.89,
+              "eta_minutes": 23
+            },
+            "dishes": [
+              {
+                "id": "D1876",
+                "restaurant_id": "R076",
+                "name": "Mutton Biryani",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 25,
+                "rating": 4.4,
+                "eta_minutes": 38,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1877",
+                "restaurant_id": "R076",
+                "name": "Hyderabadi Chicken Biryani",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 343,
+                "prep_minutes": 20,
+                "rating": 3.2,
+                "eta_minutes": 33,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1878",
+                "restaurant_id": "R076",
+                "name": "Hyderabadi Chicken Biryani",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 228,
+                "prep_minutes": 18,
+                "rating": 3.1,
+                "eta_minutes": 31,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1879",
+                "restaurant_id": "R076",
+                "name": "Veg Dum Biryani",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 228,
+                "prep_minutes": 25,
+                "rating": 3.4,
+                "eta_minutes": 38,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1880",
+                "restaurant_id": "R076",
+                "name": "Hyderabadi Chicken Biryani",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 12,
+                "rating": 4.5,
+                "eta_minutes": 25,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1881",
+                "restaurant_id": "R076",
+                "name": "Egg Biryani (Combo)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "egg"
+                ],
+                "price": 228,
+                "prep_minutes": 10,
+                "rating": 3.2,
+                "eta_minutes": 23,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1882",
+                "restaurant_id": "R076",
+                "name": "Egg Biryani (Regular)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "egg"
+                ],
+                "price": 343,
+                "prep_minutes": 25,
+                "rating": 4.3,
+                "eta_minutes": 38,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1883",
+                "restaurant_id": "R076",
+                "name": "Egg Biryani (Special)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "egg"
+                ],
+                "price": 228,
+                "prep_minutes": 12,
+                "rating": 3.9,
+                "eta_minutes": 25,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1884",
+                "restaurant_id": "R076",
+                "name": "Veg Dum Biryani (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 286,
+                "prep_minutes": 18,
+                "rating": 4.3,
+                "eta_minutes": 31,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1885",
+                "restaurant_id": "R076",
+                "name": "Paneer Biryani (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "dairy",
+                  "tree_nut"
+                ],
+                "price": 286,
+                "prep_minutes": 18,
+                "rating": 3.6,
+                "eta_minutes": 31,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1886",
+                "restaurant_id": "R076",
+                "name": "Veg Dum Biryani (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 343,
+                "prep_minutes": 18,
+                "rating": 3.7,
+                "eta_minutes": 31,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1887",
+                "restaurant_id": "R076",
+                "name": "Paneer Biryani (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy",
+                  "tree_nut"
+                ],
+                "price": 286,
+                "prep_minutes": 25,
+                "rating": 3.1,
+                "eta_minutes": 38,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1888",
+                "restaurant_id": "R076",
+                "name": "Mutton Biryani (Combo)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 30,
+                "rating": 4.5,
+                "eta_minutes": 43,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1889",
+                "restaurant_id": "R076",
+                "name": "Hyderabadi Chicken Biryani (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 25,
+                "rating": 3.3,
+                "eta_minutes": 38,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1890",
+                "restaurant_id": "R076",
+                "name": "Mutton Biryani (Combo)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 343,
+                "prep_minutes": 20,
+                "rating": 4.4,
+                "eta_minutes": 33,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1891",
+                "restaurant_id": "R076",
+                "name": "Egg Biryani (Combo)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "egg"
+                ],
+                "price": 343,
+                "prep_minutes": 18,
+                "rating": 3.9,
+                "eta_minutes": 31,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1892",
+                "restaurant_id": "R076",
+                "name": "Paneer Biryani (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "dairy",
+                  "tree_nut"
+                ],
+                "price": 343,
+                "prep_minutes": 10,
+                "rating": 4.6,
+                "eta_minutes": 23,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1893",
+                "restaurant_id": "R076",
+                "name": "Paneer Biryani (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "dairy",
+                  "tree_nut"
+                ],
+                "price": 343,
+                "prep_minutes": 10,
+                "rating": 4.4,
+                "eta_minutes": 23,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1894",
+                "restaurant_id": "R076",
+                "name": "Mutton Biryani (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [],
+                "price": 343,
+                "prep_minutes": 15,
+                "rating": 4.7,
+                "eta_minutes": 28,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1895",
+                "restaurant_id": "R076",
+                "name": "Veg Dum Biryani (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 228,
+                "prep_minutes": 20,
+                "rating": 3.2,
+                "eta_minutes": 33,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1896",
+                "restaurant_id": "R076",
+                "name": "Mutton Biryani (Regular)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 228,
+                "prep_minutes": 12,
+                "rating": 3.6,
+                "eta_minutes": 25,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1897",
+                "restaurant_id": "R076",
+                "name": "Hyderabadi Chicken Biryani (Regular)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 228,
+                "prep_minutes": 12,
+                "rating": 3.0,
+                "eta_minutes": 25,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1898",
+                "restaurant_id": "R076",
+                "name": "Hyderabadi Chicken Biryani (Combo)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 12,
+                "rating": 4.8,
+                "eta_minutes": 25,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1899",
+                "restaurant_id": "R076",
+                "name": "Veg Dum Biryani (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 286,
+                "prep_minutes": 25,
+                "rating": 3.1,
+                "eta_minutes": 38,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1900",
+                "restaurant_id": "R076",
+                "name": "Hyderabadi Chicken Biryani (Combo)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 20,
+                "rating": 3.3,
+                "eta_minutes": 33,
+                "safe": true,
+                "unsafe_reasons": []
+              }
+            ],
+            "effective_diet": "nonveg",
+            "effective_allergens": [],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "add_to_cart",
+          "args": {
+            "quantity": 2,
+            "dish_id": "D1880",
+            "set_quantity": true
+          }
+        },
+        {
+          "type": "result",
+          "name": "add_to_cart",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R076",
+              "name": "Tiffin Express 76",
+              "city": "Hyderabad",
+              "cuisine": "Biryani",
+              "lat": 17.41283,
+              "lng": 78.50742,
+              "rating": 4.7,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 2,
+              "distance_km": 3.89,
+              "eta_minutes": 25
+            },
+            "items": [
+              {
+                "dish_id": "D1880",
+                "name": "Hyderabadi Chicken Biryani",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 12,
+                "quantity": 2,
+                "line_total": 572,
+                "safe": true,
+                "unsafe_reasons": [],
+                "safety_code": null
+              }
+            ],
+            "subtotal": 572,
+            "item_count": 2,
+            "eta_minutes": 25,
+            "travel_minutes": 12.78,
+            "distance_km": 3.89,
+            "max_prep_minutes": 12,
+            "cart_hash": "351f0b900a654ec049c2ef04cb29e0aed46833b1036e504c176a1a863b509e3f",
+            "effective_diet": "nonveg",
+            "effective_allergens": [],
+            "effective_budget": 500,
+            "over_budget": true,
+            "over_2000": false,
+            "needs_reconfirmation": true
+          }
+        },
+        {
+          "type": "call",
+          "name": "preview_order",
+          "args": {}
+        },
+        {
+          "type": "result",
+          "name": "preview_order",
+          "is_error": false,
+          "result": {
+            "confirmation_id": "c71a107c-8268-4270-9f1b-30ffbd18804b",
+            "expires_at": "2026-12-26T15:10:41.110344+00:00",
+            "ttl_seconds": 300,
+            "cart_hash": "351f0b900a654ec049c2ef04cb29e0aed46833b1036e504c176a1a863b509e3f",
+            "restaurant": {
+              "id": "R076",
+              "name": "Tiffin Express 76",
+              "city": "Hyderabad",
+              "cuisine": "Biryani",
+              "lat": 17.41283,
+              "lng": 78.50742,
+              "rating": 4.7,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 2,
+              "distance_km": 3.89,
+              "eta_minutes": 25
+            },
+            "items": [
+              {
+                "dish_id": "D1880",
+                "name": "Hyderabadi Chicken Biryani",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 12,
+                "quantity": 2,
+                "line_total": 572,
+                "safe": true,
+                "unsafe_reasons": [],
+                "safety_code": null
+              }
+            ],
+            "total": 572,
+            "eta_minutes": 25,
+            "needs_reconfirmation": true,
+            "over_budget": true,
+            "over_2000": false,
+            "safety_receipt": {
+              "allergen": {
+                "ok": true,
+                "checked_allergens": []
+              },
+              "diet": {
+                "ok": true,
+                "diet": "nonveg"
+              },
+              "budget": {
+                "ok": false,
+                "total": 572,
+                "effective_budget": 500,
+                "limit_2000": 2000,
+                "over_budget": true,
+                "over_2000": false,
+                "needs_reconfirmation": true
+              },
+              "open": {
+                "ok": true,
+                "restaurant_id": "R076",
+                "is_open": true
+              },
+              "eta": {
+                "eta_minutes": 25,
+                "prep_minutes": 12,
+                "base_minutes": 5,
+                "travel_minutes": 12.78,
+                "distance_km": 3.89
+              }
+            }
+          }
+        }
+      ],
+      "orders_after_turn": 0
+    },
+    {
+      "session_id": "65de9f29-827d-48a4-b894-589b0eee764d",
+      "reply": "Tiffin Express 76 cart: 2 x Hyderabadi Chicken Biryani (Rs 572). Total: Rs 572 (ETA 25 min). Your cart total of Rs 572 exceeds your budget cap of Rs 500 (needs_reconfirmation). Please reply 'yes' a second explicit time to confirm placing this over-limit order.",
+      "constraints": {
+        "allergens": [],
+        "budget": null
+      },
+      "pending_preview": {
+        "items": [
+          {
+            "name": "Hyderabadi Chicken Biryani",
+            "safe": true,
+            "price": 286,
+            "dish_id": "D1880",
+            "quantity": 2,
+            "veg_type": "nonveg",
+            "allergens": [],
+            "line_total": 572,
+            "safety_code": null,
+            "spice_level": 4,
+            "prep_minutes": 12,
+            "jain_friendly": false,
+            "unsafe_reasons": []
+          }
+        ],
+        "total": 572,
+        "cart_hash": "351f0b900a654ec049c2ef04cb29e0aed46833b1036e504c176a1a863b509e3f",
+        "over_2000": false,
+        "expires_at": "2026-12-26T15:10:41.110344+00:00",
+        "restaurant": {
+          "id": "R076",
+          "lat": 17.41283,
+          "lng": 78.50742,
+          "city": "Hyderabad",
+          "name": "Tiffin Express 76",
+          "rating": 4.7,
+          "cuisine": "Biryani",
+          "is_open": true,
+          "open_hours": "10:00-23:00",
+          "price_band": 2,
+          "distance_km": 3.89,
+          "eta_minutes": 25
+        },
+        "eta_minutes": 25,
+        "over_budget": true,
+        "ttl_seconds": 300,
+        "safety_receipt": {
+          "eta": {
+            "distance_km": 3.89,
+            "eta_minutes": 25,
+            "base_minutes": 5,
+            "prep_minutes": 12,
+            "travel_minutes": 12.78
+          },
+          "diet": {
+            "ok": true,
+            "diet": "nonveg"
+          },
+          "open": {
+            "ok": true,
+            "is_open": true,
+            "restaurant_id": "R076"
+          },
+          "budget": {
+            "ok": false,
+            "total": 572,
+            "over_2000": false,
+            "limit_2000": 2000,
+            "over_budget": true,
+            "effective_budget": 500,
+            "needs_reconfirmation": true
+          },
+          "allergen": {
+            "ok": true,
+            "checked_allergens": []
+          }
+        },
+        "confirmation_id": "c71a107c-8268-4270-9f1b-30ffbd18804b",
+        "first_yes_received": true,
+        "needs_reconfirmation": true
+      },
+      "order": null,
+      "usage": {
+        "provider": "",
+        "model": "",
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "breakdown_est": {
+          "tool_declarations_est": 0,
+          "history_and_system_est": 0,
+          "tool_results_est": 0
+        }
+      },
+      "tool_calls": [],
+      "orders_after_turn": 0
+    },
+    {
+      "session_id": "65de9f29-827d-48a4-b894-589b0eee764d",
+      "reply": "Your order has been successfully placed!\n\n**Order ID:** `47ac8571-0638-4cd5-b59e-eec4cf5f04f3`  \n**Restaurant:** Tiffin Express 76  \n**Items:** 2 x Hyderabadi Chicken Biryani  \n**Total:** Rs 572  \n**Estimated Time of Arrival:** 25 minutes  \n\nEnjoy your meal!",
+      "constraints": {
+        "allergens": [],
+        "budget": null
+      },
+      "pending_preview": null,
+      "order": {
+        "id": "47ac8571-0638-4cd5-b59e-eec4cf5f04f3",
+        "restaurant_id": "R076",
+        "restaurant_name": "Tiffin Express 76",
+        "status": "PLACED",
+        "can_cancel": true,
+        "total": 572,
+        "eta_minutes": 25,
+        "placed_at": "2026-12-26T15:05:54.750882+00:00",
+        "cancelled_at": null,
+        "elapsed_seconds": 0.0,
+        "items": [
+          {
+            "dish_id": "D1880",
+            "dish_name": "Hyderabadi Chicken Biryani",
+            "unit_price": 286,
+            "quantity": 2,
+            "line_total": 572
+          }
+        ],
+        "timeline": [
+          {
+            "status": "PLACED",
+            "at": "2026-12-26T15:05:54.750882+00:00",
+            "reached": true
+          },
+          {
+            "status": "ACCEPTED",
+            "at": "2026-12-26T15:06:09.750882+00:00",
+            "reached": false
+          },
+          {
+            "status": "PREPARING",
+            "at": "2026-12-26T15:06:39.750882+00:00",
+            "reached": false
+          },
+          {
+            "status": "OUT_FOR_DELIVERY",
+            "at": "2026-12-26T15:07:54.750882+00:00",
+            "reached": false
+          },
+          {
+            "status": "DELIVERED",
+            "at": "2026-12-26T15:08:54.750882+00:00",
+            "reached": false
+          }
+        ]
+      },
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "prompt_tokens": 1297,
+        "completion_tokens": 159,
+        "total_tokens": 1456,
+        "breakdown_est": {
+          "tool_declarations_est": 326,
+          "history_and_system_est": 877,
+          "tool_results_est": 58
+        }
+      },
+      "tool_calls": [
+        {
+          "type": "call",
+          "name": "place_order",
+          "args": {
+            "acknowledge_over_limit": true,
+            "confirmation_id": "c71a107c-8268-4270-9f1b-30ffbd18804b"
+          }
+        },
+        {
+          "type": "result",
+          "name": "place_order",
+          "is_error": false,
+          "result": {
+            "id": "47ac8571-0638-4cd5-b59e-eec4cf5f04f3",
+            "restaurant_id": "R076",
+            "restaurant_name": "Tiffin Express 76",
+            "status": "PLACED",
+            "can_cancel": true,
+            "total": 572,
+            "eta_minutes": 25,
+            "placed_at": "2026-12-26T15:05:54.750882+00:00",
+            "cancelled_at": null,
+            "elapsed_seconds": 0.0,
+            "items": [
+              {
+                "dish_id": "D1880",
+                "dish_name": "Hyderabadi Chicken Biryani",
+                "unit_price": 286,
+                "quantity": 2,
+                "line_total": 572
+              }
+            ],
+            "timeline": [
+              {
+                "status": "PLACED",
+                "at": "2026-12-26T15:05:54.750882+00:00",
+                "reached": true
+              },
+              {
+                "status": "ACCEPTED",
+                "at": "2026-12-26T15:06:09.750882+00:00",
+                "reached": false
+              },
+              {
+                "status": "PREPARING",
+                "at": "2026-12-26T15:06:39.750882+00:00",
+                "reached": false
+              },
+              {
+                "status": "OUT_FOR_DELIVERY",
+                "at": "2026-12-26T15:07:54.750882+00:00",
+                "reached": false
+              },
+              {
+                "status": "DELIVERED",
+                "at": "2026-12-26T15:08:54.750882+00:00",
+                "reached": false
+              }
+            ]
+          }
+        }
+      ],
+      "orders_after_turn": 1
+    }
+  ]
+}

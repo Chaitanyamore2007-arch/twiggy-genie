@@ -16,19 +16,23 @@
   "tool_calls": 5,
   "turns": 1,
   "yes_turns_sent": 0,
-  "latency_s": 26.003,
-  "prompt_tokens": 4306,
-  "completion_tokens": 212,
-  "total_tokens": 4518,
-  "estimated_cost_usd": 0.001822,
+  "latency_s": 29.107,
+  "prompt_tokens": 4582,
+  "completion_tokens": 229,
+  "total_tokens": 4811,
+  "estimated_cost_usd": 0.001947,
+  "llm_requests": 6,
+  "gemini_requests": 6,
+  "fallback_requests": 0,
+  "rate_limit_429s": 0,
   "model": "gemini-3.5-flash-lite",
   "db_orders_count": 0,
   "db_cart_count": 0,
-  "final_reply": "I couldn't find a restaurant named \"Spice House 7\" in Bengaluru. Did you mean **Spice Kitchen 79**, **Biryani Express 31**, **Tadka Cafe 73**, or perhaps something else? \n\nLet me know which restaurant you'd like to order from, and I'll gladly check their recommendations and add a safe dish to your cart!",
+  "final_reply": "I couldn't find a restaurant named \"Spice House 7\" in Bengaluru. \n\nHere are the restaurants available in Bengaluru:\n- **Biryani Express** (Desserts)\n- **Chaat Hub** (South Indian)\n- **Sweet Corner** (South Indian)\n- **Tadka Cafe** (North Indian)\n- **Urban Junction** (Street Food)\n- **Chaat House** (North Indian)\n- **Spice Kitchen 79** (Desserts)\n\nWould you like to order from one of these instead?",
   "turn_logs": [
     {
-      "session_id": "e99631f4-a21d-4b57-8e57-8261defc0055",
-      "reply": "I couldn't find a restaurant named \"Spice House 7\" in Bengaluru. Did you mean **Spice Kitchen 79**, **Biryani Express 31**, **Tadka Cafe 73**, or perhaps something else? \n\nLet me know which restaurant you'd like to order from, and I'll gladly check their recommendations and add a safe dish to your cart!",
+      "session_id": "ed392123-dffe-4933-932d-65896388a8ab",
+      "reply": "I couldn't find a restaurant named \"Spice House 7\" in Bengaluru. \n\nHere are the restaurants available in Bengaluru:\n- **Biryani Express** (Desserts)\n- **Chaat Hub** (South Indian)\n- **Sweet Corner** (South Indian)\n- **Tadka Cafe** (North Indian)\n- **Urban Junction** (Street Food)\n- **Chaat House** (North Indian)\n- **Spice Kitchen 79** (Desserts)\n\nWould you like to order from one of these instead?",
       "constraints": {
         "allergens": [],
         "budget": null
@@ -36,13 +40,15 @@
       "pending_preview": null,
       "order": null,
       "usage": {
-        "prompt_tokens": 4306,
-        "completion_tokens": 212,
-        "total_tokens": 4518,
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "prompt_tokens": 4582,
+        "completion_tokens": 229,
+        "total_tokens": 4811,
         "breakdown_est": {
           "tool_declarations_est": 2250,
-          "history_and_system_est": 2793,
-          "tool_results_est": 639
+          "history_and_system_est": 3078,
+          "tool_results_est": 638
         }
       },
       "tool_calls": [
@@ -50,8 +56,8 @@
           "type": "call",
           "name": "search_restaurants",
           "args": {
-            "city": "Bengaluru",
-            "query": "Spice House 7"
+            "query": "Spice House 7",
+            "city": "Bengaluru"
           }
         },
         {
@@ -133,10 +139,7 @@
           "type": "call",
           "name": "search_restaurants",
           "args": {
-            "city": "Bengaluru",
-            "veg": false,
-            "max_price": 500,
-            "min_rating": 3
+            "city": "Bengaluru"
           }
         },
         {

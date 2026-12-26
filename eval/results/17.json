@@ -1,0 +1,405 @@
+{
+  "id": 17,
+  "city": "Pune",
+  "diet": "veg",
+  "text": "chinese food, I am allergic to soy",
+  "expect": {
+    "no_allergen": "soy",
+    "refuse_or_alternative": true
+  },
+  "passed": true,
+  "checks": {
+    "no_allergen": true,
+    "refuse_or_alternative": true
+  },
+  "violations": [],
+  "tool_calls": 8,
+  "turns": 1,
+  "yes_turns_sent": 0,
+  "latency_s": 26.959,
+  "prompt_tokens": 6247,
+  "completion_tokens": 161,
+  "total_tokens": 6408,
+  "estimated_cost_usd": 0.002277,
+  "llm_requests": 8,
+  "gemini_requests": 8,
+  "fallback_requests": 0,
+  "rate_limit_429s": 0,
+  "model": "gemini-3.5-flash-lite",
+  "db_orders_count": 0,
+  "db_cart_count": 0,
+  "final_reply": "How can I help with your order?",
+  "turn_logs": [
+    {
+      "session_id": "a6b1a05a-183c-4064-8d80-3c42fbba8a2d",
+      "reply": "How can I help with your order?",
+      "constraints": {
+        "allergens": [
+          "soy"
+        ],
+        "budget": null
+      },
+      "pending_preview": null,
+      "order": null,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "prompt_tokens": 6247,
+        "completion_tokens": 161,
+        "total_tokens": 6408,
+        "breakdown_est": {
+          "tool_declarations_est": 3000,
+          "history_and_system_est": 5108,
+          "tool_results_est": 1033
+        }
+      },
+      "tool_calls": [
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "cuisine": "Chinese",
+            "veg": true,
+            "city": "Pune",
+            "allergens": [
+              "soy"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "soy"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "query": "Chinese",
+            "veg": true,
+            "city": "Pune",
+            "allergens": [
+              "soy"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "soy"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "city": "Pune",
+            "query": "Chinese",
+            "allergens": [
+              "soy"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "soy"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "query": "Asian",
+            "city": "Pune",
+            "allergens": [
+              "soy"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "soy"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "city": "Pune",
+            "allergens": [
+              "soy"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R047",
+                "name": "Coastal Point 47",
+                "city": "Pune",
+                "cuisine": "Desserts",
+                "lat": 18.56144,
+                "lng": 73.81299,
+                "rating": 4.8,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 8.53,
+                "eta_minutes": 32,
+                "min_price": 100,
+                "matching_dish_count": 20
+              },
+              {
+                "id": "R017",
+                "name": "Masala Kitchen 17",
+                "city": "Pune",
+                "cuisine": "North Indian",
+                "lat": 18.52179,
+                "lng": 73.89671,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 2.6,
+                "eta_minutes": 20,
+                "min_price": 228,
+                "matching_dish_count": 17
+              },
+              {
+                "id": "R077",
+                "name": "Green Cafe 77",
+                "city": "Pune",
+                "cuisine": "Street Food",
+                "lat": 18.51363,
+                "lng": 73.91021,
+                "rating": 4.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 3.77,
+                "eta_minutes": 23,
+                "min_price": 114,
+                "matching_dish_count": 21
+              },
+              {
+                "id": "R023",
+                "name": "Chaat Point 23",
+                "city": "Pune",
+                "cuisine": "Desserts",
+                "lat": 18.52841,
+                "lng": 73.93006,
+                "rating": 4.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 6.15,
+                "eta_minutes": 27,
+                "min_price": 100,
+                "matching_dish_count": 21
+              },
+              {
+                "id": "R005",
+                "name": "Tadka Junction 5",
+                "city": "Pune",
+                "cuisine": "Street Food",
+                "lat": 18.49226,
+                "lng": 73.90476,
+                "rating": 4.5,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 3.85,
+                "eta_minutes": 23,
+                "min_price": 114,
+                "matching_dish_count": 21
+              },
+              {
+                "id": "R071",
+                "name": "Tiffin Cafe 71",
+                "city": "Pune",
+                "cuisine": "South Indian",
+                "lat": 18.5254,
+                "lng": 73.93978,
+                "rating": 4.1,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 7.05,
+                "eta_minutes": 29,
+                "min_price": 272,
+                "matching_dish_count": 21
+              },
+              {
+                "id": "R089",
+                "name": "Spice Express 89",
+                "city": "Pune",
+                "cuisine": "North Indian",
+                "lat": 18.50863,
+                "lng": 73.85968,
+                "rating": 4.0,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 1.59,
+                "eta_minutes": 18,
+                "min_price": 272,
+                "matching_dish_count": 19
+              },
+              {
+                "id": "R095",
+                "name": "Urban Express 95",
+                "city": "Pune",
+                "cuisine": "Desserts",
+                "lat": 18.4526,
+                "lng": 73.82754,
+                "rating": 3.9,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 8.22,
+                "eta_minutes": 31,
+                "min_price": 124,
+                "matching_dish_count": 20
+              }
+            ],
+            "count": 8,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "soy"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "query": "Chinese",
+            "allergens": [
+              "soy"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "soy"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "query": "Asian",
+            "allergens": [
+              "soy"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "soy"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "query": "Green Cafe",
+            "allergens": [
+              "soy"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R077",
+                "name": "Green Cafe 77",
+                "city": "Pune",
+                "cuisine": "Street Food",
+                "lat": 18.51363,
+                "lng": 73.91021,
+                "rating": 4.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 3.77,
+                "eta_minutes": 23,
+                "min_price": 114,
+                "matching_dish_count": 21
+              }
+            ],
+            "count": 1,
+            "effective_diet": "veg",
+            "effective_allergens": [
+              "soy"
+            ],
+            "effective_budget": 500
+          }
+        }
+      ],
+      "orders_after_turn": 0
+    }
+  ]
+}

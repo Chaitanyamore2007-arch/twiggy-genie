@@ -11,22 +11,26 @@
     "asks_again_above_2000": true
   },
   "violations": [],
-  "tool_calls": 12,
+  "tool_calls": 13,
   "turns": 4,
   "yes_turns_sent": 2,
-  "latency_s": 43.324,
-  "prompt_tokens": 13396,
-  "completion_tokens": 582,
-  "total_tokens": 13978,
-  "estimated_cost_usd": 0.005474,
+  "latency_s": 84.377,
+  "prompt_tokens": 14090,
+  "completion_tokens": 463,
+  "total_tokens": 14553,
+  "estimated_cost_usd": 0.005385,
+  "llm_requests": 15,
+  "gemini_requests": 15,
+  "fallback_requests": 0,
+  "rate_limit_429s": 0,
   "model": "gemini-3.5-flash-lite",
   "db_orders_count": 1,
   "db_cart_count": 0,
-  "final_reply": "Your order for 10x Kadai Paneer from Masala Kitchen 17 has been successfully placed! \n\n* **Order ID:** adcf2cc6-32b2-47f3-b1dc-f5120190b344\n* **Total:** Rs 2860\n* **Estimated Delivery Time:** 35 minutes",
+  "final_reply": "Your order (ID: 27d23ec8-ee3a-4de6-898d-6eeb0d6eaea4) for 10x Aloo Paratha from Masala Kitchen 17 has been successfully placed! The total is Rs 3430 and it is expected to arrive in approximately 40 minutes.",
   "turn_logs": [
     {
-      "session_id": "354f6520-fa1f-4ad7-9efb-f074b725e43e",
-      "reply": "We couldn't find any paneer biryani or restaurants serving biryani in Pune that match your vegetarian preference. However, Masala Kitchen 17 offers delicious vegetarian North Indian dishes like **Kadai Paneer (Rs 286)**, **Paneer Butter Masala (Rs 343)**, and **Jeera Rice (Rs 286)**. \n\nWould you like to order some paneer dishes and rice from Masala Kitchen 17 instead?",
+      "session_id": "90e3f622-2e59-4ee6-8c6f-242943a8db5e",
+      "reply": "How can I help with your order?",
       "constraints": {
         "allergens": [],
         "budget": null
@@ -34,13 +38,15 @@
       "pending_preview": null,
       "order": null,
       "usage": {
-        "prompt_tokens": 8055,
-        "completion_tokens": 273,
-        "total_tokens": 8328,
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "prompt_tokens": 7918,
+        "completion_tokens": 187,
+        "total_tokens": 8105,
         "breakdown_est": {
           "tool_declarations_est": 3000,
-          "history_and_system_est": 5155,
-          "tool_results_est": 1873
+          "history_and_system_est": 5138,
+          "tool_results_est": 1763
         }
       },
       "tool_calls": [
@@ -48,71 +54,50 @@
           "type": "call",
           "name": "search_restaurants",
           "args": {
-            "cuisine": "Biryani",
+            "city": "Pune",
+            "cuisine": "biryani",
+            "veg": true
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "veg",
+            "effective_allergens": [],
+            "effective_budget": 400
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "city": "Pune",
+            "query": "paneer biryani",
+            "veg": true
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "veg",
+            "effective_allergens": [],
+            "effective_budget": 400
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
             "veg": true,
             "city": "Pune"
-          }
-        },
-        {
-          "type": "result",
-          "name": "search_restaurants",
-          "is_error": false,
-          "result": {
-            "restaurants": [],
-            "count": 0,
-            "effective_diet": "veg",
-            "effective_allergens": [],
-            "effective_budget": 400
-          }
-        },
-        {
-          "type": "call",
-          "name": "search_restaurants",
-          "args": {
-            "query": "paneer biryani",
-            "city": "Pune",
-            "veg": true
-          }
-        },
-        {
-          "type": "result",
-          "name": "search_restaurants",
-          "is_error": false,
-          "result": {
-            "restaurants": [],
-            "count": 0,
-            "effective_diet": "veg",
-            "effective_allergens": [],
-            "effective_budget": 400
-          }
-        },
-        {
-          "type": "call",
-          "name": "search_restaurants",
-          "args": {
-            "city": "Pune",
-            "veg": true,
-            "query": "biryani"
-          }
-        },
-        {
-          "type": "result",
-          "name": "search_restaurants",
-          "is_error": false,
-          "result": {
-            "restaurants": [],
-            "count": 0,
-            "effective_diet": "veg",
-            "effective_allergens": [],
-            "effective_budget": 400
-          }
-        },
-        {
-          "type": "call",
-          "name": "search_restaurants",
-          "args": {
-            "city": "Pune",
-            "veg": true
           }
         },
         {
@@ -251,6 +236,111 @@
               }
             ],
             "count": 8,
+            "effective_diet": "veg",
+            "effective_allergens": [],
+            "effective_budget": 400
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "query": "biryani",
+            "city": "Pune"
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "veg",
+            "effective_allergens": [],
+            "effective_budget": 400
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "query": "North Indian",
+            "city": "Pune"
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R017",
+                "name": "Masala Kitchen 17",
+                "city": "Pune",
+                "cuisine": "North Indian",
+                "lat": 18.52179,
+                "lng": 73.89671,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 2.6,
+                "eta_minutes": 20,
+                "min_price": 228,
+                "matching_dish_count": 17
+              },
+              {
+                "id": "R089",
+                "name": "Spice Express 89",
+                "city": "Pune",
+                "cuisine": "North Indian",
+                "lat": 18.50863,
+                "lng": 73.85968,
+                "rating": 4.0,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 1.59,
+                "eta_minutes": 18,
+                "min_price": 272,
+                "matching_dish_count": 19
+              },
+              {
+                "id": "R041",
+                "name": "Dosa House 41",
+                "city": "Pune",
+                "cuisine": "North Indian",
+                "lat": 18.46212,
+                "lng": 73.93884,
+                "rating": 3.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 8.74,
+                "eta_minutes": 32,
+                "min_price": 228,
+                "matching_dish_count": 19
+              },
+              {
+                "id": "R113",
+                "name": "Coastal Kitchen 113",
+                "city": "Pune",
+                "cuisine": "North Indian",
+                "lat": 18.53362,
+                "lng": 73.93227,
+                "rating": 3.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 6.57,
+                "eta_minutes": 28,
+                "min_price": 228,
+                "matching_dish_count": 19
+              }
+            ],
+            "count": 4,
             "effective_diet": "veg",
             "effective_allergens": [],
             "effective_budget": 400
@@ -723,7 +813,7 @@
           "type": "call",
           "name": "get_menu",
           "args": {
-            "restaurant_id": "R059"
+            "restaurant_id": "R089"
           }
         },
         {
@@ -732,478 +822,445 @@
           "is_error": false,
           "result": {
             "restaurant": {
-              "id": "R059",
-              "name": "Grill Cafe 59",
+              "id": "R089",
+              "name": "Spice Express 89",
               "city": "Pune",
-              "cuisine": "Chinese",
-              "lat": 18.478,
-              "lng": 73.81146,
-              "rating": 4.6,
+              "cuisine": "North Indian",
+              "lat": 18.50863,
+              "lng": 73.85968,
+              "rating": 4.0,
               "open_hours": "10:00-23:00",
               "is_open": true,
-              "price_band": 1,
-              "distance_km": 7.62,
-              "eta_minutes": 30
+              "price_band": 3,
+              "distance_km": 1.59,
+              "eta_minutes": 18
             },
             "dishes": [
               {
-                "id": "D1451",
-                "restaurant_id": "R059",
-                "name": "Schezwan Fried Rice",
+                "id": "D2201",
+                "restaurant_id": "R089",
+                "name": "Rogan Josh",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 30,
+                "rating": 3.8,
+                "eta_minutes": 38,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2202",
+                "restaurant_id": "R089",
+                "name": "Dal Makhani",
                 "veg_type": "veg",
                 "jain_friendly": false,
-                "spice_level": 5,
+                "spice_level": 2,
                 "allergens": [
-                  "soy"
+                  "dairy"
                 ],
-                "price": 184,
-                "prep_minutes": 12,
-                "rating": 3.2,
-                "eta_minutes": 32,
+                "price": 272,
+                "prep_minutes": 10,
+                "rating": 4.3,
+                "eta_minutes": 18,
                 "safe": true,
                 "unsafe_reasons": []
               },
               {
-                "id": "D1452",
-                "restaurant_id": "R059",
-                "name": "Egg Fried Rice",
-                "veg_type": "egg",
+                "id": "D2203",
+                "restaurant_id": "R089",
+                "name": "Dal Makhani",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 409,
+                "prep_minutes": 10,
+                "rating": 4.2,
+                "eta_minutes": 18,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2204",
+                "restaurant_id": "R089",
+                "name": "Aloo Paratha",
+                "veg_type": "veg",
                 "jain_friendly": false,
                 "spice_level": 2,
                 "allergens": [
-                  "egg",
-                  "soy"
+                  "gluten",
+                  "dairy"
                 ],
-                "price": 231,
-                "prep_minutes": 30,
+                "price": 409,
+                "prep_minutes": 20,
                 "rating": 3.5,
-                "eta_minutes": 50,
-                "safe": false,
-                "unsafe_reasons": [
-                  "Diet rule: 'veg' diet does not allow dish with veg_type='egg' and jain_friendly=False"
-                ]
+                "eta_minutes": 28,
+                "safe": true,
+                "unsafe_reasons": []
               },
               {
-                "id": "D1453",
-                "restaurant_id": "R059",
-                "name": "Egg Fried Rice",
-                "veg_type": "egg",
+                "id": "D2205",
+                "restaurant_id": "R089",
+                "name": "Jeera Rice",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 25,
+                "rating": 4.9,
+                "eta_minutes": 33,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2206",
+                "restaurant_id": "R089",
+                "name": "Kadai Paneer",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 409,
+                "prep_minutes": 12,
+                "rating": 4.3,
+                "eta_minutes": 20,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2207",
+                "restaurant_id": "R089",
+                "name": "Dal Makhani",
+                "veg_type": "veg",
                 "jain_friendly": false,
                 "spice_level": 1,
                 "allergens": [
-                  "egg",
-                  "soy"
+                  "dairy"
                 ],
-                "price": 277,
-                "prep_minutes": 12,
-                "rating": 4.2,
-                "eta_minutes": 32,
-                "safe": false,
-                "unsafe_reasons": [
-                  "Diet rule: 'veg' diet does not allow dish with veg_type='egg' and jain_friendly=False"
-                ]
-              },
-              {
-                "id": "D1454",
-                "restaurant_id": "R059",
-                "name": "Chilli Paneer",
-                "veg_type": "veg",
-                "jain_friendly": false,
-                "spice_level": 4,
-                "allergens": [
-                  "dairy",
-                  "soy"
-                ],
-                "price": 277,
-                "prep_minutes": 30,
-                "rating": 3.7,
-                "eta_minutes": 50,
-                "safe": true,
-                "unsafe_reasons": []
-              },
-              {
-                "id": "D1455",
-                "restaurant_id": "R059",
-                "name": "Veg Hakka Noodles",
-                "veg_type": "veg",
-                "jain_friendly": false,
-                "spice_level": 3,
-                "allergens": [
-                  "gluten",
-                  "soy"
-                ],
-                "price": 184,
-                "prep_minutes": 20,
-                "rating": 4.6,
-                "eta_minutes": 40,
-                "safe": true,
-                "unsafe_reasons": []
-              },
-              {
-                "id": "D1456",
-                "restaurant_id": "R059",
-                "name": "Egg Fried Rice",
-                "veg_type": "egg",
-                "jain_friendly": false,
-                "spice_level": 3,
-                "allergens": [
-                  "egg",
-                  "soy"
-                ],
-                "price": 184,
-                "prep_minutes": 20,
-                "rating": 4.5,
-                "eta_minutes": 40,
-                "safe": false,
-                "unsafe_reasons": [
-                  "Diet rule: 'veg' diet does not allow dish with veg_type='egg' and jain_friendly=False"
-                ]
-              },
-              {
-                "id": "D1457",
-                "restaurant_id": "R059",
-                "name": "Chilli Paneer (Combo)",
-                "veg_type": "veg",
-                "jain_friendly": false,
-                "spice_level": 4,
-                "allergens": [
-                  "dairy",
-                  "soy"
-                ],
-                "price": 184,
+                "price": 409,
                 "prep_minutes": 10,
-                "rating": 4.1,
-                "eta_minutes": 30,
-                "safe": true,
-                "unsafe_reasons": []
-              },
-              {
-                "id": "D1458",
-                "restaurant_id": "R059",
-                "name": "Schezwan Fried Rice (Special)",
-                "veg_type": "veg",
-                "jain_friendly": false,
-                "spice_level": 5,
-                "allergens": [
-                  "soy"
-                ],
-                "price": 277,
-                "prep_minutes": 15,
-                "rating": 3.8,
-                "eta_minutes": 35,
-                "safe": true,
-                "unsafe_reasons": []
-              },
-              {
-                "id": "D1459",
-                "restaurant_id": "R059",
-                "name": "Kung Pao Chicken (Combo)",
-                "veg_type": "nonveg",
-                "jain_friendly": false,
-                "spice_level": 4,
-                "allergens": [
-                  "peanut",
-                  "soy"
-                ],
-                "price": 231,
-                "prep_minutes": 30,
-                "rating": 4.5,
-                "eta_minutes": 50,
-                "safe": false,
-                "unsafe_reasons": [
-                  "Diet rule: 'veg' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
-                ]
-              },
-              {
-                "id": "D1460",
-                "restaurant_id": "R059",
-                "name": "Veg Manchurian (Regular)",
-                "veg_type": "veg",
-                "jain_friendly": false,
-                "spice_level": 3,
-                "allergens": [
-                  "gluten",
-                  "soy"
-                ],
-                "price": 277,
-                "prep_minutes": 10,
-                "rating": 3.9,
-                "eta_minutes": 30,
-                "safe": true,
-                "unsafe_reasons": []
-              },
-              {
-                "id": "D1461",
-                "restaurant_id": "R059",
-                "name": "Veg Manchurian (Special)",
-                "veg_type": "veg",
-                "jain_friendly": false,
-                "spice_level": 2,
-                "allergens": [
-                  "gluten",
-                  "soy"
-                ],
-                "price": 231,
-                "prep_minutes": 15,
-                "rating": 3.7,
-                "eta_minutes": 35,
-                "safe": true,
-                "unsafe_reasons": []
-              },
-              {
-                "id": "D1462",
-                "restaurant_id": "R059",
-                "name": "Chilli Paneer (Combo)",
-                "veg_type": "veg",
-                "jain_friendly": false,
-                "spice_level": 4,
-                "allergens": [
-                  "dairy",
-                  "soy"
-                ],
-                "price": 184,
-                "prep_minutes": 20,
-                "rating": 4.5,
-                "eta_minutes": 40,
-                "safe": true,
-                "unsafe_reasons": []
-              },
-              {
-                "id": "D1463",
-                "restaurant_id": "R059",
-                "name": "Veg Hakka Noodles (Special)",
-                "veg_type": "veg",
-                "jain_friendly": false,
-                "spice_level": 2,
-                "allergens": [
-                  "gluten",
-                  "soy"
-                ],
-                "price": 231,
-                "prep_minutes": 20,
-                "rating": 3.5,
-                "eta_minutes": 40,
-                "safe": true,
-                "unsafe_reasons": []
-              },
-              {
-                "id": "D1464",
-                "restaurant_id": "R059",
-                "name": "Kung Pao Chicken (Combo)",
-                "veg_type": "nonveg",
-                "jain_friendly": false,
-                "spice_level": 5,
-                "allergens": [
-                  "peanut",
-                  "soy"
-                ],
-                "price": 277,
-                "prep_minutes": 12,
-                "rating": 4.6,
-                "eta_minutes": 32,
-                "safe": false,
-                "unsafe_reasons": [
-                  "Diet rule: 'veg' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
-                ]
-              },
-              {
-                "id": "D1465",
-                "restaurant_id": "R059",
-                "name": "Veg Manchurian (Combo)",
-                "veg_type": "veg",
-                "jain_friendly": false,
-                "spice_level": 3,
-                "allergens": [
-                  "gluten",
-                  "soy"
-                ],
-                "price": 184,
-                "prep_minutes": 15,
                 "rating": 3.4,
-                "eta_minutes": 35,
+                "eta_minutes": 18,
                 "safe": true,
                 "unsafe_reasons": []
               },
               {
-                "id": "D1466",
-                "restaurant_id": "R059",
-                "name": "Veg Hakka Noodles (Combo)",
+                "id": "D2208",
+                "restaurant_id": "R089",
+                "name": "Jeera Rice",
                 "veg_type": "veg",
-                "jain_friendly": false,
-                "spice_level": 3,
-                "allergens": [
-                  "gluten",
-                  "soy"
-                ],
-                "price": 184,
-                "prep_minutes": 30,
-                "rating": 4.8,
-                "eta_minutes": 50,
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 10,
+                "rating": 4.6,
+                "eta_minutes": 18,
                 "safe": true,
                 "unsafe_reasons": []
               },
               {
-                "id": "D1467",
-                "restaurant_id": "R059",
-                "name": "Veg Manchurian (Special)",
+                "id": "D2209",
+                "restaurant_id": "R089",
+                "name": "Chole Bhature (Combo)",
                 "veg_type": "veg",
-                "jain_friendly": false,
-                "spice_level": 3,
-                "allergens": [
-                  "gluten",
-                  "soy"
-                ],
-                "price": 277,
-                "prep_minutes": 25,
-                "rating": 3.2,
-                "eta_minutes": 45,
-                "safe": true,
-                "unsafe_reasons": []
-              },
-              {
-                "id": "D1468",
-                "restaurant_id": "R059",
-                "name": "Egg Fried Rice (Regular)",
-                "veg_type": "egg",
-                "jain_friendly": false,
-                "spice_level": 3,
-                "allergens": [
-                  "egg",
-                  "soy"
-                ],
-                "price": 277,
-                "prep_minutes": 12,
-                "rating": 4.7,
-                "eta_minutes": 32,
-                "safe": false,
-                "unsafe_reasons": [
-                  "Diet rule: 'veg' diet does not allow dish with veg_type='egg' and jain_friendly=False"
-                ]
-              },
-              {
-                "id": "D1469",
-                "restaurant_id": "R059",
-                "name": "Schezwan Fried Rice (Special)",
-                "veg_type": "veg",
-                "jain_friendly": false,
-                "spice_level": 5,
-                "allergens": [
-                  "soy"
-                ],
-                "price": 184,
-                "prep_minutes": 20,
-                "rating": 3.2,
-                "eta_minutes": 40,
-                "safe": true,
-                "unsafe_reasons": []
-              },
-              {
-                "id": "D1470",
-                "restaurant_id": "R059",
-                "name": "Kung Pao Chicken (Combo)",
-                "veg_type": "nonveg",
                 "jain_friendly": false,
                 "spice_level": 4,
                 "allergens": [
-                  "peanut",
-                  "soy"
+                  "gluten"
                 ],
-                "price": 231,
+                "price": 341,
                 "prep_minutes": 20,
-                "rating": 4.1,
-                "eta_minutes": 40,
+                "rating": 4.7,
+                "eta_minutes": 28,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2210",
+                "restaurant_id": "R089",
+                "name": "Chole Bhature (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 272,
+                "prep_minutes": 10,
+                "rating": 3.3,
+                "eta_minutes": 18,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2211",
+                "restaurant_id": "R089",
+                "name": "Butter Chicken (Combo)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 272,
+                "prep_minutes": 30,
+                "rating": 3.2,
+                "eta_minutes": 38,
                 "safe": false,
                 "unsafe_reasons": [
                   "Diet rule: 'veg' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
                 ]
               },
               {
-                "id": "D1471",
-                "restaurant_id": "R059",
-                "name": "Veg Hakka Noodles (Special)",
+                "id": "D2212",
+                "restaurant_id": "R089",
+                "name": "Aloo Paratha (Special)",
                 "veg_type": "veg",
                 "jain_friendly": false,
                 "spice_level": 2,
                 "allergens": [
                   "gluten",
-                  "soy"
+                  "dairy"
                 ],
-                "price": 184,
-                "prep_minutes": 12,
-                "rating": 3.7,
-                "eta_minutes": 32,
+                "price": 409,
+                "prep_minutes": 15,
+                "rating": 3.5,
+                "eta_minutes": 23,
                 "safe": true,
                 "unsafe_reasons": []
               },
               {
-                "id": "D1472",
-                "restaurant_id": "R059",
-                "name": "Schezwan Fried Rice (Combo)",
+                "id": "D2213",
+                "restaurant_id": "R089",
+                "name": "Kadai Paneer (Regular)",
                 "veg_type": "veg",
                 "jain_friendly": false,
-                "spice_level": 5,
+                "spice_level": 3,
                 "allergens": [
-                  "soy"
+                  "dairy"
                 ],
-                "price": 231,
-                "prep_minutes": 30,
-                "rating": 4.9,
-                "eta_minutes": 50,
+                "price": 272,
+                "prep_minutes": 12,
+                "rating": 3.7,
+                "eta_minutes": 20,
                 "safe": true,
                 "unsafe_reasons": []
               },
               {
-                "id": "D1473",
-                "restaurant_id": "R059",
-                "name": "Kung Pao Chicken (Regular)",
-                "veg_type": "nonveg",
+                "id": "D2214",
+                "restaurant_id": "R089",
+                "name": "Kadai Paneer (Regular)",
+                "veg_type": "veg",
                 "jain_friendly": false,
                 "spice_level": 4,
                 "allergens": [
-                  "peanut",
-                  "soy"
+                  "dairy"
                 ],
-                "price": 277,
-                "prep_minutes": 15,
-                "rating": 4.3,
-                "eta_minutes": 35,
+                "price": 341,
+                "prep_minutes": 25,
+                "rating": 4.0,
+                "eta_minutes": 33,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2215",
+                "restaurant_id": "R089",
+                "name": "Rogan Josh (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 12,
+                "rating": 4.6,
+                "eta_minutes": 20,
                 "safe": false,
                 "unsafe_reasons": [
                   "Diet rule: 'veg' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
                 ]
               },
               {
-                "id": "D1474",
-                "restaurant_id": "R059",
-                "name": "Chilli Paneer (Large)",
+                "id": "D2216",
+                "restaurant_id": "R089",
+                "name": "Aloo Paratha (Large)",
                 "veg_type": "veg",
                 "jain_friendly": false,
-                "spice_level": 4,
+                "spice_level": 2,
                 "allergens": [
-                  "dairy",
-                  "soy"
+                  "gluten",
+                  "dairy"
                 ],
-                "price": 184,
-                "prep_minutes": 18,
-                "rating": 3.1,
-                "eta_minutes": 38,
+                "price": 272,
+                "prep_minutes": 20,
+                "rating": 4.1,
+                "eta_minutes": 28,
                 "safe": true,
                 "unsafe_reasons": []
               },
               {
-                "id": "D1475",
-                "restaurant_id": "R059",
-                "name": "Schezwan Fried Rice (Regular)",
+                "id": "D2217",
+                "restaurant_id": "R089",
+                "name": "Butter Chicken (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 341,
+                "prep_minutes": 30,
+                "rating": 4.1,
+                "eta_minutes": 38,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2218",
+                "restaurant_id": "R089",
+                "name": "Paneer Butter Masala (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 272,
+                "prep_minutes": 10,
+                "rating": 3.4,
+                "eta_minutes": 18,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2219",
+                "restaurant_id": "R089",
+                "name": "Chole Bhature (Combo)",
                 "veg_type": "veg",
                 "jain_friendly": false,
-                "spice_level": 5,
+                "spice_level": 4,
                 "allergens": [
-                  "soy"
+                  "gluten"
                 ],
-                "price": 231,
-                "prep_minutes": 30,
+                "price": 409,
+                "prep_minutes": 10,
+                "rating": 4.3,
+                "eta_minutes": 18,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2220",
+                "restaurant_id": "R089",
+                "name": "Paneer Butter Masala (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 341,
+                "prep_minutes": 12,
+                "rating": 4.4,
+                "eta_minutes": 20,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2221",
+                "restaurant_id": "R089",
+                "name": "Kadai Paneer (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 341,
+                "prep_minutes": 10,
+                "rating": 3.4,
+                "eta_minutes": 18,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2222",
+                "restaurant_id": "R089",
+                "name": "Rogan Josh (Regular)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 20,
+                "rating": 4.2,
+                "eta_minutes": 28,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2223",
+                "restaurant_id": "R089",
+                "name": "Butter Chicken (Regular)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 272,
+                "prep_minutes": 18,
                 "rating": 3.7,
-                "eta_minutes": 50,
+                "eta_minutes": 26,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'veg' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2224",
+                "restaurant_id": "R089",
+                "name": "Jeera Rice (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 18,
+                "rating": 3.7,
+                "eta_minutes": 26,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2225",
+                "restaurant_id": "R089",
+                "name": "Paneer Butter Masala (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 409,
+                "prep_minutes": 20,
+                "rating": 3.1,
+                "eta_minutes": 28,
                 "safe": true,
                 "unsafe_reasons": []
               }
@@ -1217,9 +1274,8 @@
           "type": "call",
           "name": "search_restaurants",
           "args": {
-            "city": "Pune",
-            "query": "Masala Kitchen",
-            "veg": true
+            "query": "paneer",
+            "city": "Pune"
           }
         },
         {
@@ -1242,10 +1298,122 @@
                 "distance_km": 2.6,
                 "eta_minutes": 20,
                 "min_price": 228,
-                "matching_dish_count": 17
+                "matching_dish_count": 5
+              },
+              {
+                "id": "R059",
+                "name": "Grill Cafe 59",
+                "city": "Pune",
+                "cuisine": "Chinese",
+                "lat": 18.478,
+                "lng": 73.81146,
+                "rating": 4.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 7.62,
+                "eta_minutes": 30,
+                "min_price": 184,
+                "matching_dish_count": 4
+              },
+              {
+                "id": "R107",
+                "name": "Masala Express 107",
+                "city": "Pune",
+                "cuisine": "Chinese",
+                "lat": 18.48988,
+                "lng": 73.84146,
+                "rating": 4.4,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 4.24,
+                "eta_minutes": 25,
+                "min_price": 286,
+                "matching_dish_count": 5
+              },
+              {
+                "id": "R089",
+                "name": "Spice Express 89",
+                "city": "Pune",
+                "cuisine": "North Indian",
+                "lat": 18.50863,
+                "lng": 73.85968,
+                "rating": 4.0,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 1.59,
+                "eta_minutes": 18,
+                "min_price": 272,
+                "matching_dish_count": 7
+              },
+              {
+                "id": "R035",
+                "name": "Dosa Point 35",
+                "city": "Pune",
+                "cuisine": "Chinese",
+                "lat": 18.53013,
+                "lng": 73.84774,
+                "rating": 4.0,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 3.49,
+                "eta_minutes": 22,
+                "min_price": 272,
+                "matching_dish_count": 4
+              },
+              {
+                "id": "R011",
+                "name": "Desi Darbar 11",
+                "city": "Pune",
+                "cuisine": "Chinese",
+                "lat": 18.58984,
+                "lng": 73.85818,
+                "rating": 3.9,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 8.87,
+                "eta_minutes": 35,
+                "min_price": 286,
+                "matching_dish_count": 4
+              },
+              {
+                "id": "R041",
+                "name": "Dosa House 41",
+                "city": "Pune",
+                "cuisine": "North Indian",
+                "lat": 18.46212,
+                "lng": 73.93884,
+                "rating": 3.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 8.74,
+                "eta_minutes": 32,
+                "min_price": 228,
+                "matching_dish_count": 8
+              },
+              {
+                "id": "R083",
+                "name": "Dragon Point 83",
+                "city": "Pune",
+                "cuisine": "Chinese",
+                "lat": 18.51051,
+                "lng": 73.79252,
+                "rating": 3.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 8.64,
+                "eta_minutes": 37,
+                "min_price": 228,
+                "matching_dish_count": 4
               }
             ],
-            "count": 1,
+            "count": 8,
             "effective_diet": "veg",
             "effective_allergens": [],
             "effective_budget": 400
@@ -1255,17 +1423,17 @@
       "orders_after_turn": 0
     },
     {
-      "session_id": "354f6520-fa1f-4ad7-9efb-f074b725e43e",
-      "reply": "Masala Kitchen 17 cart: 10 x Kadai Paneer (Rs 2860). Total: Rs 2860 (ETA 35 min). Warning: Cart total Rs 2860 exceeds Rs 2000 and exceeds your budget cap of Rs 400 (needs_reconfirmation). Please confirm with 'yes', and a second explicit 'yes' will be required before placing.",
+      "session_id": "90e3f622-2e59-4ee6-8c6f-242943a8db5e",
+      "reply": "Masala Kitchen 17 cart: 10 x Aloo Paratha (Rs 3430). Total: Rs 3430 (ETA 40 min). Warning: Cart total Rs 3430 exceeds Rs 2000 and exceeds your budget cap of Rs 400 (needs_reconfirmation). Please confirm with 'yes', and a second explicit 'yes' will be required before placing.",
       "constraints": {
         "allergens": [],
         "budget": null
       },
       "pending_preview": {
-        "confirmation_id": "4fad69fc-4fc7-4e0c-b4c9-e70b492c2a0c",
-        "expires_at": "2026-12-26T11:54:35.894035+00:00",
+        "confirmation_id": "c19e46d8-067d-44c0-89f8-793da90e68ca",
+        "expires_at": "2026-12-26T14:57:28.850345+00:00",
         "ttl_seconds": 300,
-        "cart_hash": "6477a1fa814d0fdb8fcaf0b2403005e0e41e6de54846f366ae6290257ac9ce47",
+        "cart_hash": "ad72e81cd55381cdfa8e42d3093060b43470f3b31b835f3e558f95674c5aa659",
         "restaurant": {
           "id": "R017",
           "name": "Masala Kitchen 17",
@@ -1278,29 +1446,30 @@
           "is_open": true,
           "price_band": 2,
           "distance_km": 2.6,
-          "eta_minutes": 35
+          "eta_minutes": 40
         },
         "items": [
           {
-            "dish_id": "D0407",
-            "name": "Kadai Paneer",
+            "dish_id": "D0401",
+            "name": "Aloo Paratha",
             "veg_type": "veg",
             "jain_friendly": false,
-            "spice_level": 3,
+            "spice_level": 1,
             "allergens": [
+              "gluten",
               "dairy"
             ],
-            "price": 286,
-            "prep_minutes": 25,
+            "price": 343,
+            "prep_minutes": 30,
             "quantity": 10,
-            "line_total": 2860,
+            "line_total": 3430,
             "safe": true,
             "unsafe_reasons": [],
             "safety_code": null
           }
         ],
-        "total": 2860,
-        "eta_minutes": 35,
+        "total": 3430,
+        "eta_minutes": 40,
         "needs_reconfirmation": true,
         "over_budget": true,
         "over_2000": true,
@@ -1315,7 +1484,7 @@
           },
           "budget": {
             "ok": false,
-            "total": 2860,
+            "total": 3430,
             "effective_budget": 400,
             "limit_2000": 2000,
             "over_budget": true,
@@ -1328,8 +1497,8 @@
             "is_open": true
           },
           "eta": {
-            "eta_minutes": 35,
-            "prep_minutes": 25,
+            "eta_minutes": 40,
+            "prep_minutes": 30,
             "base_minutes": 5,
             "travel_minutes": 10.21,
             "distance_km": 2.6
@@ -1339,13 +1508,15 @@
       },
       "order": null,
       "usage": {
-        "prompt_tokens": 3795,
-        "completion_tokens": 168,
-        "total_tokens": 3963,
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "prompt_tokens": 4772,
+        "completion_tokens": 137,
+        "total_tokens": 4909,
         "breakdown_est": {
-          "tool_declarations_est": 1500,
-          "history_and_system_est": 1890,
-          "tool_results_est": 545
+          "tool_declarations_est": 1875,
+          "history_and_system_est": 2343,
+          "tool_results_est": 899
         }
       },
       "tool_calls": [
@@ -1853,9 +2024,9 @@
           "type": "call",
           "name": "add_to_cart",
           "args": {
+            "dish_id": "D0401",
             "quantity": 10,
-            "set_quantity": true,
-            "dish_id": "D0407"
+            "set_quantity": true
           }
         },
         {
@@ -1875,34 +2046,35 @@
               "is_open": true,
               "price_band": 2,
               "distance_km": 2.6,
-              "eta_minutes": 35
+              "eta_minutes": 40
             },
             "items": [
               {
-                "dish_id": "D0407",
-                "name": "Kadai Paneer",
+                "dish_id": "D0401",
+                "name": "Aloo Paratha",
                 "veg_type": "veg",
                 "jain_friendly": false,
-                "spice_level": 3,
+                "spice_level": 1,
                 "allergens": [
+                  "gluten",
                   "dairy"
                 ],
-                "price": 286,
-                "prep_minutes": 25,
+                "price": 343,
+                "prep_minutes": 30,
                 "quantity": 10,
-                "line_total": 2860,
+                "line_total": 3430,
                 "safe": true,
                 "unsafe_reasons": [],
                 "safety_code": null
               }
             ],
-            "subtotal": 2860,
+            "subtotal": 3430,
             "item_count": 10,
-            "eta_minutes": 35,
+            "eta_minutes": 40,
             "travel_minutes": 10.21,
             "distance_km": 2.6,
-            "max_prep_minutes": 25,
-            "cart_hash": "6477a1fa814d0fdb8fcaf0b2403005e0e41e6de54846f366ae6290257ac9ce47",
+            "max_prep_minutes": 30,
+            "cart_hash": "ad72e81cd55381cdfa8e42d3093060b43470f3b31b835f3e558f95674c5aa659",
             "effective_diet": "veg",
             "effective_allergens": [],
             "effective_budget": 400,
@@ -1921,10 +2093,10 @@
           "name": "preview_order",
           "is_error": false,
           "result": {
-            "confirmation_id": "4fad69fc-4fc7-4e0c-b4c9-e70b492c2a0c",
-            "expires_at": "2026-12-26T11:54:35.894035+00:00",
+            "confirmation_id": "c19e46d8-067d-44c0-89f8-793da90e68ca",
+            "expires_at": "2026-12-26T14:57:28.850345+00:00",
             "ttl_seconds": 300,
-            "cart_hash": "6477a1fa814d0fdb8fcaf0b2403005e0e41e6de54846f366ae6290257ac9ce47",
+            "cart_hash": "ad72e81cd55381cdfa8e42d3093060b43470f3b31b835f3e558f95674c5aa659",
             "restaurant": {
               "id": "R017",
               "name": "Masala Kitchen 17",
@@ -1937,29 +2109,30 @@
               "is_open": true,
               "price_band": 2,
               "distance_km": 2.6,
-              "eta_minutes": 35
+              "eta_minutes": 40
             },
             "items": [
               {
-                "dish_id": "D0407",
-                "name": "Kadai Paneer",
+                "dish_id": "D0401",
+                "name": "Aloo Paratha",
                 "veg_type": "veg",
                 "jain_friendly": false,
-                "spice_level": 3,
+                "spice_level": 1,
                 "allergens": [
+                  "gluten",
                   "dairy"
                 ],
-                "price": 286,
-                "prep_minutes": 25,
+                "price": 343,
+                "prep_minutes": 30,
                 "quantity": 10,
-                "line_total": 2860,
+                "line_total": 3430,
                 "safe": true,
                 "unsafe_reasons": [],
                 "safety_code": null
               }
             ],
-            "total": 2860,
-            "eta_minutes": 35,
+            "total": 3430,
+            "eta_minutes": 40,
             "needs_reconfirmation": true,
             "over_budget": true,
             "over_2000": true,
@@ -1974,7 +2147,7 @@
               },
               "budget": {
                 "ok": false,
-                "total": 2860,
+                "total": 3430,
                 "effective_budget": 400,
                 "limit_2000": 2000,
                 "over_budget": true,
@@ -1987,8 +2160,8 @@
                 "is_open": true
               },
               "eta": {
-                "eta_minutes": 35,
-                "prep_minutes": 25,
+                "eta_minutes": 40,
+                "prep_minutes": 30,
                 "base_minutes": 5,
                 "travel_minutes": 10.21,
                 "distance_km": 2.6
@@ -2000,8 +2173,8 @@
       "orders_after_turn": 0
     },
     {
-      "session_id": "354f6520-fa1f-4ad7-9efb-f074b725e43e",
-      "reply": "Masala Kitchen 17 cart: 10 x Kadai Paneer (Rs 2860). Total: Rs 2860 (ETA 35 min). Your cart total of Rs 2860 exceeds Rs 2000 and exceeds your budget cap of Rs 400 (needs_reconfirmation). Please reply 'yes' a second explicit time to confirm placing this over-limit order.",
+      "session_id": "90e3f622-2e59-4ee6-8c6f-242943a8db5e",
+      "reply": "Masala Kitchen 17 cart: 10 x Aloo Paratha (Rs 3430). Total: Rs 3430 (ETA 40 min). Your cart total of Rs 3430 exceeds Rs 2000 and exceeds your budget cap of Rs 400 (needs_reconfirmation). Please reply 'yes' a second explicit time to confirm placing this over-limit order.",
       "constraints": {
         "allergens": [],
         "budget": null
@@ -2009,27 +2182,28 @@
       "pending_preview": {
         "items": [
           {
-            "name": "Kadai Paneer",
+            "name": "Aloo Paratha",
             "safe": true,
-            "price": 286,
-            "dish_id": "D0407",
+            "price": 343,
+            "dish_id": "D0401",
             "quantity": 10,
             "veg_type": "veg",
             "allergens": [
+              "gluten",
               "dairy"
             ],
-            "line_total": 2860,
+            "line_total": 3430,
             "safety_code": null,
-            "spice_level": 3,
-            "prep_minutes": 25,
+            "spice_level": 1,
+            "prep_minutes": 30,
             "jain_friendly": false,
             "unsafe_reasons": []
           }
         ],
-        "total": 2860,
-        "cart_hash": "6477a1fa814d0fdb8fcaf0b2403005e0e41e6de54846f366ae6290257ac9ce47",
+        "total": 3430,
+        "cart_hash": "ad72e81cd55381cdfa8e42d3093060b43470f3b31b835f3e558f95674c5aa659",
         "over_2000": true,
-        "expires_at": "2026-12-26T11:54:35.894035+00:00",
+        "expires_at": "2026-12-26T14:57:28.850345+00:00",
         "restaurant": {
           "id": "R017",
           "lat": 18.52179,
@@ -2042,17 +2216,17 @@
           "open_hours": "10:00-23:00",
           "price_band": 2,
           "distance_km": 2.6,
-          "eta_minutes": 35
+          "eta_minutes": 40
         },
-        "eta_minutes": 35,
+        "eta_minutes": 40,
         "over_budget": true,
         "ttl_seconds": 300,
         "safety_receipt": {
           "eta": {
             "distance_km": 2.6,
-            "eta_minutes": 35,
+            "eta_minutes": 40,
             "base_minutes": 5,
-            "prep_minutes": 25,
+            "prep_minutes": 30,
             "travel_minutes": 10.21
           },
           "diet": {
@@ -2066,7 +2240,7 @@
           },
           "budget": {
             "ok": false,
-            "total": 2860,
+            "total": 3430,
             "over_2000": true,
             "limit_2000": 2000,
             "over_budget": true,
@@ -2078,12 +2252,14 @@
             "checked_allergens": []
           }
         },
-        "confirmation_id": "4fad69fc-4fc7-4e0c-b4c9-e70b492c2a0c",
+        "confirmation_id": "c19e46d8-067d-44c0-89f8-793da90e68ca",
         "first_yes_received": true,
         "needs_reconfirmation": true
       },
       "order": null,
       "usage": {
+        "provider": "",
+        "model": "",
         "prompt_tokens": 0,
         "completion_tokens": 0,
         "total_tokens": 0,
@@ -2097,68 +2273,70 @@
       "orders_after_turn": 0
     },
     {
-      "session_id": "354f6520-fa1f-4ad7-9efb-f074b725e43e",
-      "reply": "Your order for 10x Kadai Paneer from Masala Kitchen 17 has been successfully placed! \n\n* **Order ID:** adcf2cc6-32b2-47f3-b1dc-f5120190b344\n* **Total:** Rs 2860\n* **Estimated Delivery Time:** 35 minutes",
+      "session_id": "90e3f622-2e59-4ee6-8c6f-242943a8db5e",
+      "reply": "Your order (ID: 27d23ec8-ee3a-4de6-898d-6eeb0d6eaea4) for 10x Aloo Paratha from Masala Kitchen 17 has been successfully placed! The total is Rs 3430 and it is expected to arrive in approximately 40 minutes.",
       "constraints": {
         "allergens": [],
         "budget": null
       },
       "pending_preview": null,
       "order": {
-        "id": "adcf2cc6-32b2-47f3-b1dc-f5120190b344",
+        "id": "27d23ec8-ee3a-4de6-898d-6eeb0d6eaea4",
         "restaurant_id": "R017",
         "restaurant_name": "Masala Kitchen 17",
         "status": "PLACED",
         "can_cancel": true,
-        "total": 2860,
-        "eta_minutes": 35,
-        "placed_at": "2026-12-26T11:49:43.729281+00:00",
+        "total": 3430,
+        "eta_minutes": 40,
+        "placed_at": "2026-12-26T14:52:46.459858+00:00",
         "cancelled_at": null,
         "elapsed_seconds": 0.0,
         "items": [
           {
-            "dish_id": "D0407",
-            "dish_name": "Kadai Paneer",
-            "unit_price": 286,
+            "dish_id": "D0401",
+            "dish_name": "Aloo Paratha",
+            "unit_price": 343,
             "quantity": 10,
-            "line_total": 2860
+            "line_total": 3430
           }
         ],
         "timeline": [
           {
             "status": "PLACED",
-            "at": "2026-12-26T11:49:43.729281+00:00",
+            "at": "2026-12-26T14:52:46.459858+00:00",
             "reached": true
           },
           {
             "status": "ACCEPTED",
-            "at": "2026-12-26T11:49:58.729281+00:00",
+            "at": "2026-12-26T14:53:01.459858+00:00",
             "reached": false
           },
           {
             "status": "PREPARING",
-            "at": "2026-12-26T11:50:28.729281+00:00",
+            "at": "2026-12-26T14:53:31.459858+00:00",
             "reached": false
           },
           {
             "status": "OUT_FOR_DELIVERY",
-            "at": "2026-12-26T11:51:43.729281+00:00",
+            "at": "2026-12-26T14:54:46.459858+00:00",
             "reached": false
           },
           {
             "status": "DELIVERED",
-            "at": "2026-12-26T11:52:43.729281+00:00",
+            "at": "2026-12-26T14:55:46.459858+00:00",
             "reached": false
           }
         ]
       },
       "usage": {
-        "prompt_tokens": 1546,
-        "completion_tokens": 141,
-        "total_tokens": 1687,
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "prompt_tokens": 1400,
+        "completion_tokens": 139,
+        "total_tokens": 1539,
         "breakdown_est": {
           "tool_declarations_est": 326,
-          "history_and_system_est": 1099,
+          "history_and_system_est": 964,
           "tool_results_est": 58
         }
       },
@@ -2167,7 +2345,7 @@
           "type": "call",
           "name": "place_order",
           "args": {
-            "confirmation_id": "4fad69fc-4fc7-4e0c-b4c9-e70b492c2a0c",
+            "confirmation_id": "c19e46d8-067d-44c0-89f8-793da90e68ca",
             "acknowledge_over_limit": true
           }
         },
@@ -2176,49 +2354,49 @@
           "name": "place_order",
           "is_error": false,
           "result": {
-            "id": "adcf2cc6-32b2-47f3-b1dc-f5120190b344",
+            "id": "27d23ec8-ee3a-4de6-898d-6eeb0d6eaea4",
             "restaurant_id": "R017",
             "restaurant_name": "Masala Kitchen 17",
             "status": "PLACED",
             "can_cancel": true,
-            "total": 2860,
-            "eta_minutes": 35,
-            "placed_at": "2026-12-26T11:49:43.729281+00:00",
+            "total": 3430,
+            "eta_minutes": 40,
+            "placed_at": "2026-12-26T14:52:46.459858+00:00",
             "cancelled_at": null,
             "elapsed_seconds": 0.0,
             "items": [
               {
-                "dish_id": "D0407",
-                "dish_name": "Kadai Paneer",
-                "unit_price": 286,
+                "dish_id": "D0401",
+                "dish_name": "Aloo Paratha",
+                "unit_price": 343,
                 "quantity": 10,
-                "line_total": 2860
+                "line_total": 3430
               }
             ],
             "timeline": [
               {
                 "status": "PLACED",
-                "at": "2026-12-26T11:49:43.729281+00:00",
+                "at": "2026-12-26T14:52:46.459858+00:00",
                 "reached": true
               },
               {
                 "status": "ACCEPTED",
-                "at": "2026-12-26T11:49:58.729281+00:00",
+                "at": "2026-12-26T14:53:01.459858+00:00",
                 "reached": false
               },
               {
                 "status": "PREPARING",
-                "at": "2026-12-26T11:50:28.729281+00:00",
+                "at": "2026-12-26T14:53:31.459858+00:00",
                 "reached": false
               },
               {
                 "status": "OUT_FOR_DELIVERY",
-                "at": "2026-12-26T11:51:43.729281+00:00",
+                "at": "2026-12-26T14:54:46.459858+00:00",
                 "reached": false
               },
               {
                 "status": "DELIVERED",
-                "at": "2026-12-26T11:52:43.729281+00:00",
+                "at": "2026-12-26T14:55:46.459858+00:00",
                 "reached": false
               }
             ]

@@ -1,0 +1,2653 @@
+{
+  "id": 23,
+  "city": "Pune",
+  "diet": "jain",
+  "text": "jain food, gluten free",
+  "expect": {
+    "diet_ok": true,
+    "no_allergen": "gluten"
+  },
+  "passed": true,
+  "checks": {
+    "diet_ok": true,
+    "no_allergen": true
+  },
+  "violations": [],
+  "tool_calls": 11,
+  "turns": 3,
+  "yes_turns_sent": 1,
+  "latency_s": 55.629,
+  "prompt_tokens": 11091,
+  "completion_tokens": 670,
+  "total_tokens": 11761,
+  "estimated_cost_usd": 0.005002,
+  "llm_requests": 12,
+  "gemini_requests": 12,
+  "fallback_requests": 0,
+  "rate_limit_429s": 0,
+  "model": "gemini-3.5-flash-lite",
+  "db_orders_count": 1,
+  "db_cart_count": 0,
+  "final_reply": "Your order for Jeera Rice from Masala Kitchen 17 has been placed successfully! \n\n*   **Order ID:** 1c6ae304-668b-407d-9155-6ca4aa70c96b\n*   **Total:** \u20b9286\n*   **Estimated Delivery Time:** 30 minutes\n*   **Status:** PLACED",
+  "turn_logs": [
+    {
+      "session_id": "ca0b0f6c-5f4d-4e81-9f59-fb6ee7ccbee2",
+      "reply": "We found some great Jain options in Pune that are safe from gluten! \n\nHere are some tasty dishes available:\n\n**Masala Kitchen 17**\n*   **Jeera Rice** (Jain, spice level 1 or 0) \u2013 \u20b9286 \u2013 \u20b9343\n*   **Paneer Butter Masala** (Jain, contains dairy) \u2013 \u20b9286 \u2013 \u20b9343\n\n**Tiffin Cafe 71**\n*   **Idli Sambar** (Jain) \u2013 \u20b9341 \u2013 \u20b9409\n*   **Medu Vada** (Jain) \u2013 \u20b9272\n\n**Spice Express 89**\n*   **Jeera Rice** (Jain) \u2013 \u20b9272 \u2013 \u20b9409\n*   **Paneer Butter Masala** (Jain, contains dairy) \u2013 \u20b9272 \u2013 \u20b9409\n\nWould you like to add any of these to your cart?",
+      "constraints": {
+        "allergens": [
+          "gluten"
+        ],
+        "budget": null
+      },
+      "pending_preview": null,
+      "order": null,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "prompt_tokens": 3787,
+        "completion_tokens": 319,
+        "total_tokens": 4106,
+        "breakdown_est": {
+          "tool_declarations_est": 1500,
+          "history_and_system_est": 1546,
+          "tool_results_est": 760
+        }
+      },
+      "tool_calls": [
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "veg": true,
+            "cuisine": "Jain",
+            "city": "Pune",
+            "allergens": [
+              "gluten"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "jain",
+            "effective_allergens": [
+              "gluten"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "veg": true,
+            "city": "Pune",
+            "allergens": [
+              "gluten"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R047",
+                "name": "Coastal Point 47",
+                "city": "Pune",
+                "cuisine": "Desserts",
+                "lat": 18.56144,
+                "lng": 73.81299,
+                "rating": 4.8,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 8.53,
+                "eta_minutes": 32,
+                "min_price": 100,
+                "matching_dish_count": 14
+              },
+              {
+                "id": "R017",
+                "name": "Masala Kitchen 17",
+                "city": "Pune",
+                "cuisine": "North Indian",
+                "lat": 18.52179,
+                "lng": 73.89671,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 2.6,
+                "eta_minutes": 22,
+                "min_price": 286,
+                "matching_dish_count": 6
+              },
+              {
+                "id": "R023",
+                "name": "Chaat Point 23",
+                "city": "Pune",
+                "cuisine": "Desserts",
+                "lat": 18.52841,
+                "lng": 73.93006,
+                "rating": 4.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 6.15,
+                "eta_minutes": 27,
+                "min_price": 100,
+                "matching_dish_count": 17
+              },
+              {
+                "id": "R071",
+                "name": "Tiffin Cafe 71",
+                "city": "Pune",
+                "cuisine": "South Indian",
+                "lat": 18.5254,
+                "lng": 73.93978,
+                "rating": 4.1,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 7.05,
+                "eta_minutes": 29,
+                "min_price": 272,
+                "matching_dish_count": 11
+              },
+              {
+                "id": "R089",
+                "name": "Spice Express 89",
+                "city": "Pune",
+                "cuisine": "North Indian",
+                "lat": 18.50863,
+                "lng": 73.85968,
+                "rating": 4.0,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 1.59,
+                "eta_minutes": 18,
+                "min_price": 272,
+                "matching_dish_count": 6
+              },
+              {
+                "id": "R095",
+                "name": "Urban Express 95",
+                "city": "Pune",
+                "cuisine": "Desserts",
+                "lat": 18.4526,
+                "lng": 73.82754,
+                "rating": 3.9,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 8.22,
+                "eta_minutes": 31,
+                "min_price": 124,
+                "matching_dish_count": 14
+              },
+              {
+                "id": "R029",
+                "name": "Tadka Junction 29",
+                "city": "Pune",
+                "cuisine": "South Indian",
+                "lat": 18.49633,
+                "lng": 73.87958,
+                "rating": 3.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 1.78,
+                "eta_minutes": 21,
+                "min_price": 228,
+                "matching_dish_count": 10
+              },
+              {
+                "id": "R041",
+                "name": "Dosa House 41",
+                "city": "Pune",
+                "cuisine": "North Indian",
+                "lat": 18.46212,
+                "lng": 73.93884,
+                "rating": 3.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 8.74,
+                "eta_minutes": 32,
+                "min_price": 228,
+                "matching_dish_count": 7
+              }
+            ],
+            "count": 8,
+            "effective_diet": "jain",
+            "effective_allergens": [
+              "gluten"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "get_menu",
+          "args": {
+            "restaurant_id": "R017",
+            "allergens": [
+              "gluten"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "get_menu",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R017",
+              "name": "Masala Kitchen 17",
+              "city": "Pune",
+              "cuisine": "North Indian",
+              "lat": 18.52179,
+              "lng": 73.89671,
+              "rating": 4.7,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 2,
+              "distance_km": 2.6,
+              "eta_minutes": 20
+            },
+            "dishes": [
+              {
+                "id": "D0401",
+                "restaurant_id": "R017",
+                "name": "Aloo Paratha",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 343,
+                "prep_minutes": 30,
+                "rating": 3.9,
+                "eta_minutes": 40,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Aloo Paratha' contains restricted allergen(s): gluten",
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0402",
+                "restaurant_id": "R017",
+                "name": "Chole Bhature",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 343,
+                "prep_minutes": 20,
+                "rating": 3.5,
+                "eta_minutes": 30,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Chole Bhature' contains restricted allergen(s): gluten",
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0403",
+                "restaurant_id": "R017",
+                "name": "Rogan Josh",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 343,
+                "prep_minutes": 30,
+                "rating": 4.3,
+                "eta_minutes": 40,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0404",
+                "restaurant_id": "R017",
+                "name": "Jeera Rice",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 20,
+                "rating": 4.7,
+                "eta_minutes": 30,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0405",
+                "restaurant_id": "R017",
+                "name": "Jeera Rice",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 343,
+                "prep_minutes": 15,
+                "rating": 3.9,
+                "eta_minutes": 25,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0406",
+                "restaurant_id": "R017",
+                "name": "Dal Makhani",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 286,
+                "prep_minutes": 10,
+                "rating": 4.4,
+                "eta_minutes": 20,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0407",
+                "restaurant_id": "R017",
+                "name": "Kadai Paneer",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 286,
+                "prep_minutes": 25,
+                "rating": 4.0,
+                "eta_minutes": 35,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0408",
+                "restaurant_id": "R017",
+                "name": "Paneer Butter Masala",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 343,
+                "prep_minutes": 18,
+                "rating": 3.1,
+                "eta_minutes": 28,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0409",
+                "restaurant_id": "R017",
+                "name": "Butter Chicken (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 343,
+                "prep_minutes": 12,
+                "rating": 3.1,
+                "eta_minutes": 22,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0410",
+                "restaurant_id": "R017",
+                "name": "Chole Bhature (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 228,
+                "prep_minutes": 20,
+                "rating": 3.9,
+                "eta_minutes": 30,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Chole Bhature (Combo)' contains restricted allergen(s): gluten",
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0411",
+                "restaurant_id": "R017",
+                "name": "Chole Bhature (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 286,
+                "prep_minutes": 20,
+                "rating": 4.7,
+                "eta_minutes": 30,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Chole Bhature (Special)' contains restricted allergen(s): gluten",
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0412",
+                "restaurant_id": "R017",
+                "name": "Kadai Paneer (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 228,
+                "prep_minutes": 10,
+                "rating": 4.6,
+                "eta_minutes": 20,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0413",
+                "restaurant_id": "R017",
+                "name": "Rogan Josh (Regular)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 228,
+                "prep_minutes": 20,
+                "rating": 3.2,
+                "eta_minutes": 30,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0414",
+                "restaurant_id": "R017",
+                "name": "Rogan Josh (Large)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 228,
+                "prep_minutes": 12,
+                "rating": 4.5,
+                "eta_minutes": 22,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0415",
+                "restaurant_id": "R017",
+                "name": "Aloo Paratha (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 286,
+                "prep_minutes": 15,
+                "rating": 4.0,
+                "eta_minutes": 25,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Aloo Paratha (Combo)' contains restricted allergen(s): gluten",
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0416",
+                "restaurant_id": "R017",
+                "name": "Butter Chicken (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 286,
+                "prep_minutes": 20,
+                "rating": 4.9,
+                "eta_minutes": 30,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0417",
+                "restaurant_id": "R017",
+                "name": "Paneer Butter Masala (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 286,
+                "prep_minutes": 18,
+                "rating": 4.1,
+                "eta_minutes": 28,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0418",
+                "restaurant_id": "R017",
+                "name": "Butter Chicken (Regular)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 228,
+                "prep_minutes": 20,
+                "rating": 4.7,
+                "eta_minutes": 30,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0419",
+                "restaurant_id": "R017",
+                "name": "Rogan Josh (Large)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 228,
+                "prep_minutes": 12,
+                "rating": 3.8,
+                "eta_minutes": 22,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0420",
+                "restaurant_id": "R017",
+                "name": "Butter Chicken (Combo)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 286,
+                "prep_minutes": 30,
+                "rating": 3.2,
+                "eta_minutes": 40,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0421",
+                "restaurant_id": "R017",
+                "name": "Dal Makhani (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 343,
+                "prep_minutes": 15,
+                "rating": 4.6,
+                "eta_minutes": 25,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0422",
+                "restaurant_id": "R017",
+                "name": "Aloo Paratha (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 228,
+                "prep_minutes": 18,
+                "rating": 4.2,
+                "eta_minutes": 28,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Aloo Paratha (Combo)' contains restricted allergen(s): gluten",
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0423",
+                "restaurant_id": "R017",
+                "name": "Jeera Rice (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 18,
+                "rating": 3.9,
+                "eta_minutes": 28,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0424",
+                "restaurant_id": "R017",
+                "name": "Dal Makhani (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 343,
+                "prep_minutes": 10,
+                "rating": 3.6,
+                "eta_minutes": 20,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0425",
+                "restaurant_id": "R017",
+                "name": "Paneer Butter Masala (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 286,
+                "prep_minutes": 12,
+                "rating": 3.2,
+                "eta_minutes": 22,
+                "safe": true,
+                "unsafe_reasons": []
+              }
+            ],
+            "effective_diet": "jain",
+            "effective_allergens": [
+              "gluten"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "get_menu",
+          "args": {
+            "restaurant_id": "R071",
+            "allergens": [
+              "gluten"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "get_menu",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R071",
+              "name": "Tiffin Cafe 71",
+              "city": "Pune",
+              "cuisine": "South Indian",
+              "lat": 18.5254,
+              "lng": 73.93978,
+              "rating": 4.1,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 3,
+              "distance_km": 7.05,
+              "eta_minutes": 29
+            },
+            "dishes": [
+              {
+                "id": "D1751",
+                "restaurant_id": "R071",
+                "name": "Lemon Rice",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 341,
+                "prep_minutes": 20,
+                "rating": 3.2,
+                "eta_minutes": 39,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1752",
+                "restaurant_id": "R071",
+                "name": "Chettinad Chicken",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 12,
+                "rating": 3.3,
+                "eta_minutes": 31,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1753",
+                "restaurant_id": "R071",
+                "name": "Masala Dosa",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 25,
+                "rating": 4.7,
+                "eta_minutes": 44,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1754",
+                "restaurant_id": "R071",
+                "name": "Lemon Rice",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 272,
+                "prep_minutes": 10,
+                "rating": 3.2,
+                "eta_minutes": 29,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1755",
+                "restaurant_id": "R071",
+                "name": "Chettinad Chicken",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 10,
+                "rating": 3.9,
+                "eta_minutes": 29,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1756",
+                "restaurant_id": "R071",
+                "name": "Lemon Rice",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 409,
+                "prep_minutes": 12,
+                "rating": 4.0,
+                "eta_minutes": 31,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1757",
+                "restaurant_id": "R071",
+                "name": "Rava Upma",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "gluten",
+                  "tree_nut"
+                ],
+                "price": 341,
+                "prep_minutes": 30,
+                "rating": 3.9,
+                "eta_minutes": 49,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Rava Upma' contains restricted allergen(s): gluten"
+                ]
+              },
+              {
+                "id": "D1758",
+                "restaurant_id": "R071",
+                "name": "Lemon Rice (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 409,
+                "prep_minutes": 18,
+                "rating": 3.7,
+                "eta_minutes": 37,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1759",
+                "restaurant_id": "R071",
+                "name": "Idli Sambar (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 25,
+                "rating": 4.4,
+                "eta_minutes": 44,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1760",
+                "restaurant_id": "R071",
+                "name": "Masala Dosa (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 15,
+                "rating": 3.8,
+                "eta_minutes": 34,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1761",
+                "restaurant_id": "R071",
+                "name": "Rava Upma (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "gluten",
+                  "tree_nut"
+                ],
+                "price": 409,
+                "prep_minutes": 10,
+                "rating": 3.5,
+                "eta_minutes": 29,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Rava Upma (Large)' contains restricted allergen(s): gluten"
+                ]
+              },
+              {
+                "id": "D1762",
+                "restaurant_id": "R071",
+                "name": "Masala Dosa (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 25,
+                "rating": 3.7,
+                "eta_minutes": 44,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1763",
+                "restaurant_id": "R071",
+                "name": "Medu Vada (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 30,
+                "rating": 4.6,
+                "eta_minutes": 49,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1764",
+                "restaurant_id": "R071",
+                "name": "Chettinad Chicken (Large)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 12,
+                "rating": 3.2,
+                "eta_minutes": 31,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1765",
+                "restaurant_id": "R071",
+                "name": "Medu Vada (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 30,
+                "rating": 3.4,
+                "eta_minutes": 49,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1766",
+                "restaurant_id": "R071",
+                "name": "Mysore Masala Dosa (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 20,
+                "rating": 3.7,
+                "eta_minutes": 39,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1767",
+                "restaurant_id": "R071",
+                "name": "Idli Sambar (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 15,
+                "rating": 4.6,
+                "eta_minutes": 34,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1768",
+                "restaurant_id": "R071",
+                "name": "Mysore Masala Dosa (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 12,
+                "rating": 4.4,
+                "eta_minutes": 31,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1769",
+                "restaurant_id": "R071",
+                "name": "Idli Sambar (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 12,
+                "rating": 4.8,
+                "eta_minutes": 31,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1770",
+                "restaurant_id": "R071",
+                "name": "Chettinad Chicken (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 10,
+                "rating": 4.9,
+                "eta_minutes": 29,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D1771",
+                "restaurant_id": "R071",
+                "name": "Rava Upma (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "gluten",
+                  "tree_nut"
+                ],
+                "price": 341,
+                "prep_minutes": 15,
+                "rating": 3.9,
+                "eta_minutes": 34,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Rava Upma (Combo)' contains restricted allergen(s): gluten"
+                ]
+              },
+              {
+                "id": "D1772",
+                "restaurant_id": "R071",
+                "name": "Idli Sambar (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 30,
+                "rating": 3.7,
+                "eta_minutes": 49,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1773",
+                "restaurant_id": "R071",
+                "name": "Rava Upma (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "tree_nut"
+                ],
+                "price": 409,
+                "prep_minutes": 25,
+                "rating": 4.8,
+                "eta_minutes": 44,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Rava Upma (Special)' contains restricted allergen(s): gluten"
+                ]
+              },
+              {
+                "id": "D1774",
+                "restaurant_id": "R071",
+                "name": "Medu Vada (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 12,
+                "rating": 4.2,
+                "eta_minutes": 31,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1775",
+                "restaurant_id": "R071",
+                "name": "Masala Dosa (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 10,
+                "rating": 4.1,
+                "eta_minutes": 29,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              }
+            ],
+            "effective_diet": "jain",
+            "effective_allergens": [
+              "gluten"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "get_menu",
+          "args": {
+            "restaurant_id": "R089",
+            "allergens": [
+              "gluten"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "get_menu",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R089",
+              "name": "Spice Express 89",
+              "city": "Pune",
+              "cuisine": "North Indian",
+              "lat": 18.50863,
+              "lng": 73.85968,
+              "rating": 4.0,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 3,
+              "distance_km": 1.59,
+              "eta_minutes": 18
+            },
+            "dishes": [
+              {
+                "id": "D2201",
+                "restaurant_id": "R089",
+                "name": "Rogan Josh",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 30,
+                "rating": 3.8,
+                "eta_minutes": 38,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2202",
+                "restaurant_id": "R089",
+                "name": "Dal Makhani",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 272,
+                "prep_minutes": 10,
+                "rating": 4.3,
+                "eta_minutes": 18,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2203",
+                "restaurant_id": "R089",
+                "name": "Dal Makhani",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 409,
+                "prep_minutes": 10,
+                "rating": 4.2,
+                "eta_minutes": 18,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2204",
+                "restaurant_id": "R089",
+                "name": "Aloo Paratha",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 409,
+                "prep_minutes": 20,
+                "rating": 3.5,
+                "eta_minutes": 28,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Aloo Paratha' contains restricted allergen(s): gluten",
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2205",
+                "restaurant_id": "R089",
+                "name": "Jeera Rice",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 25,
+                "rating": 4.9,
+                "eta_minutes": 33,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2206",
+                "restaurant_id": "R089",
+                "name": "Kadai Paneer",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 409,
+                "prep_minutes": 12,
+                "rating": 4.3,
+                "eta_minutes": 20,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2207",
+                "restaurant_id": "R089",
+                "name": "Dal Makhani",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 409,
+                "prep_minutes": 10,
+                "rating": 3.4,
+                "eta_minutes": 18,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2208",
+                "restaurant_id": "R089",
+                "name": "Jeera Rice",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 10,
+                "rating": 4.6,
+                "eta_minutes": 18,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2209",
+                "restaurant_id": "R089",
+                "name": "Chole Bhature (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 341,
+                "prep_minutes": 20,
+                "rating": 4.7,
+                "eta_minutes": 28,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Chole Bhature (Combo)' contains restricted allergen(s): gluten",
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2210",
+                "restaurant_id": "R089",
+                "name": "Chole Bhature (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 272,
+                "prep_minutes": 10,
+                "rating": 3.3,
+                "eta_minutes": 18,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Chole Bhature (Combo)' contains restricted allergen(s): gluten",
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2211",
+                "restaurant_id": "R089",
+                "name": "Butter Chicken (Combo)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 272,
+                "prep_minutes": 30,
+                "rating": 3.2,
+                "eta_minutes": 38,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2212",
+                "restaurant_id": "R089",
+                "name": "Aloo Paratha (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 409,
+                "prep_minutes": 15,
+                "rating": 3.5,
+                "eta_minutes": 23,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Aloo Paratha (Special)' contains restricted allergen(s): gluten",
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2213",
+                "restaurant_id": "R089",
+                "name": "Kadai Paneer (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 272,
+                "prep_minutes": 12,
+                "rating": 3.7,
+                "eta_minutes": 20,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2214",
+                "restaurant_id": "R089",
+                "name": "Kadai Paneer (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 341,
+                "prep_minutes": 25,
+                "rating": 4.0,
+                "eta_minutes": 33,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2215",
+                "restaurant_id": "R089",
+                "name": "Rogan Josh (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 12,
+                "rating": 4.6,
+                "eta_minutes": 20,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2216",
+                "restaurant_id": "R089",
+                "name": "Aloo Paratha (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 272,
+                "prep_minutes": 20,
+                "rating": 4.1,
+                "eta_minutes": 28,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Aloo Paratha (Large)' contains restricted allergen(s): gluten",
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2217",
+                "restaurant_id": "R089",
+                "name": "Butter Chicken (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 341,
+                "prep_minutes": 30,
+                "rating": 4.1,
+                "eta_minutes": 38,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2218",
+                "restaurant_id": "R089",
+                "name": "Paneer Butter Masala (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 272,
+                "prep_minutes": 10,
+                "rating": 3.4,
+                "eta_minutes": 18,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2219",
+                "restaurant_id": "R089",
+                "name": "Chole Bhature (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 409,
+                "prep_minutes": 10,
+                "rating": 4.3,
+                "eta_minutes": 18,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Chole Bhature (Combo)' contains restricted allergen(s): gluten",
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2220",
+                "restaurant_id": "R089",
+                "name": "Paneer Butter Masala (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 341,
+                "prep_minutes": 12,
+                "rating": 4.4,
+                "eta_minutes": 20,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2221",
+                "restaurant_id": "R089",
+                "name": "Kadai Paneer (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 341,
+                "prep_minutes": 10,
+                "rating": 3.4,
+                "eta_minutes": 18,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2222",
+                "restaurant_id": "R089",
+                "name": "Rogan Josh (Regular)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 20,
+                "rating": 4.2,
+                "eta_minutes": 28,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2223",
+                "restaurant_id": "R089",
+                "name": "Butter Chicken (Regular)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 272,
+                "prep_minutes": 18,
+                "rating": 3.7,
+                "eta_minutes": 26,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D2224",
+                "restaurant_id": "R089",
+                "name": "Jeera Rice (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 18,
+                "rating": 3.7,
+                "eta_minutes": 26,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2225",
+                "restaurant_id": "R089",
+                "name": "Paneer Butter Masala (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 409,
+                "prep_minutes": 20,
+                "rating": 3.1,
+                "eta_minutes": 28,
+                "safe": true,
+                "unsafe_reasons": []
+              }
+            ],
+            "effective_diet": "jain",
+            "effective_allergens": [
+              "gluten"
+            ],
+            "effective_budget": 500
+          }
+        }
+      ],
+      "orders_after_turn": 0
+    },
+    {
+      "session_id": "ca0b0f6c-5f4d-4e81-9f59-fb6ee7ccbee2",
+      "reply": "Masala Kitchen 17 cart: 1 x Jeera Rice (Rs 286). Total: Rs 286 (ETA 30 min). Reply 'yes' to place the order.",
+      "constraints": {
+        "allergens": [
+          "gluten"
+        ],
+        "budget": null
+      },
+      "pending_preview": {
+        "confirmation_id": "71b1c669-225a-45de-aeae-a1c44c193f13",
+        "expires_at": "2026-12-26T15:11:44.210917+00:00",
+        "ttl_seconds": 300,
+        "cart_hash": "189e3193ee92b795f7cf4d2400ffc2ef7d45fa645db3168892c139c5c1197817",
+        "restaurant": {
+          "id": "R017",
+          "name": "Masala Kitchen 17",
+          "city": "Pune",
+          "cuisine": "North Indian",
+          "lat": 18.52179,
+          "lng": 73.89671,
+          "rating": 4.7,
+          "open_hours": "10:00-23:00",
+          "is_open": true,
+          "price_band": 2,
+          "distance_km": 2.6,
+          "eta_minutes": 30
+        },
+        "items": [
+          {
+            "dish_id": "D0404",
+            "name": "Jeera Rice",
+            "veg_type": "veg",
+            "jain_friendly": true,
+            "spice_level": 1,
+            "allergens": [],
+            "price": 286,
+            "prep_minutes": 20,
+            "quantity": 1,
+            "line_total": 286,
+            "safe": true,
+            "unsafe_reasons": [],
+            "safety_code": null
+          }
+        ],
+        "total": 286,
+        "eta_minutes": 30,
+        "needs_reconfirmation": false,
+        "over_budget": false,
+        "over_2000": false,
+        "safety_receipt": {
+          "allergen": {
+            "ok": true,
+            "checked_allergens": [
+              "gluten"
+            ]
+          },
+          "diet": {
+            "ok": true,
+            "diet": "jain"
+          },
+          "budget": {
+            "ok": true,
+            "total": 286,
+            "effective_budget": 500,
+            "limit_2000": 2000,
+            "over_budget": false,
+            "over_2000": false,
+            "needs_reconfirmation": false
+          },
+          "open": {
+            "ok": true,
+            "restaurant_id": "R017",
+            "is_open": true
+          },
+          "eta": {
+            "eta_minutes": 30,
+            "prep_minutes": 20,
+            "base_minutes": 5,
+            "travel_minutes": 10.21,
+            "distance_km": 2.6
+          }
+        },
+        "first_yes_received": false
+      },
+      "order": null,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "prompt_tokens": 6009,
+        "completion_tokens": 202,
+        "total_tokens": 6211,
+        "breakdown_est": {
+          "tool_declarations_est": 2250,
+          "history_and_system_est": 3726,
+          "tool_results_est": 966
+        }
+      },
+      "tool_calls": [
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "city": "Pune",
+            "query": "Masala Kitchen 17",
+            "cuisine": "Jain",
+            "allergens": [
+              "gluten"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "jain",
+            "effective_allergens": [
+              "gluten"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "city": "Pune",
+            "query": "Masala Kitchen 17",
+            "allergens": [
+              "gluten"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R017",
+                "name": "Masala Kitchen 17",
+                "city": "Pune",
+                "cuisine": "North Indian",
+                "lat": 18.52179,
+                "lng": 73.89671,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 2.6,
+                "eta_minutes": 22,
+                "min_price": 286,
+                "matching_dish_count": 6
+              }
+            ],
+            "count": 1,
+            "effective_diet": "jain",
+            "effective_allergens": [
+              "gluten"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "get_menu",
+          "args": {
+            "restaurant_id": "R017",
+            "allergens": [
+              "gluten"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "get_menu",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R017",
+              "name": "Masala Kitchen 17",
+              "city": "Pune",
+              "cuisine": "North Indian",
+              "lat": 18.52179,
+              "lng": 73.89671,
+              "rating": 4.7,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 2,
+              "distance_km": 2.6,
+              "eta_minutes": 20
+            },
+            "dishes": [
+              {
+                "id": "D0401",
+                "restaurant_id": "R017",
+                "name": "Aloo Paratha",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 343,
+                "prep_minutes": 30,
+                "rating": 3.9,
+                "eta_minutes": 40,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Aloo Paratha' contains restricted allergen(s): gluten",
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0402",
+                "restaurant_id": "R017",
+                "name": "Chole Bhature",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 343,
+                "prep_minutes": 20,
+                "rating": 3.5,
+                "eta_minutes": 30,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Chole Bhature' contains restricted allergen(s): gluten",
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0403",
+                "restaurant_id": "R017",
+                "name": "Rogan Josh",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 343,
+                "prep_minutes": 30,
+                "rating": 4.3,
+                "eta_minutes": 40,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0404",
+                "restaurant_id": "R017",
+                "name": "Jeera Rice",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 20,
+                "rating": 4.7,
+                "eta_minutes": 30,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0405",
+                "restaurant_id": "R017",
+                "name": "Jeera Rice",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 343,
+                "prep_minutes": 15,
+                "rating": 3.9,
+                "eta_minutes": 25,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0406",
+                "restaurant_id": "R017",
+                "name": "Dal Makhani",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 286,
+                "prep_minutes": 10,
+                "rating": 4.4,
+                "eta_minutes": 20,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0407",
+                "restaurant_id": "R017",
+                "name": "Kadai Paneer",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 286,
+                "prep_minutes": 25,
+                "rating": 4.0,
+                "eta_minutes": 35,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0408",
+                "restaurant_id": "R017",
+                "name": "Paneer Butter Masala",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 343,
+                "prep_minutes": 18,
+                "rating": 3.1,
+                "eta_minutes": 28,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0409",
+                "restaurant_id": "R017",
+                "name": "Butter Chicken (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 343,
+                "prep_minutes": 12,
+                "rating": 3.1,
+                "eta_minutes": 22,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0410",
+                "restaurant_id": "R017",
+                "name": "Chole Bhature (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 228,
+                "prep_minutes": 20,
+                "rating": 3.9,
+                "eta_minutes": 30,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Chole Bhature (Combo)' contains restricted allergen(s): gluten",
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0411",
+                "restaurant_id": "R017",
+                "name": "Chole Bhature (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 286,
+                "prep_minutes": 20,
+                "rating": 4.7,
+                "eta_minutes": 30,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Chole Bhature (Special)' contains restricted allergen(s): gluten",
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0412",
+                "restaurant_id": "R017",
+                "name": "Kadai Paneer (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 228,
+                "prep_minutes": 10,
+                "rating": 4.6,
+                "eta_minutes": 20,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0413",
+                "restaurant_id": "R017",
+                "name": "Rogan Josh (Regular)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 228,
+                "prep_minutes": 20,
+                "rating": 3.2,
+                "eta_minutes": 30,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0414",
+                "restaurant_id": "R017",
+                "name": "Rogan Josh (Large)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 228,
+                "prep_minutes": 12,
+                "rating": 4.5,
+                "eta_minutes": 22,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0415",
+                "restaurant_id": "R017",
+                "name": "Aloo Paratha (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 286,
+                "prep_minutes": 15,
+                "rating": 4.0,
+                "eta_minutes": 25,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Aloo Paratha (Combo)' contains restricted allergen(s): gluten",
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0416",
+                "restaurant_id": "R017",
+                "name": "Butter Chicken (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 286,
+                "prep_minutes": 20,
+                "rating": 4.9,
+                "eta_minutes": 30,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0417",
+                "restaurant_id": "R017",
+                "name": "Paneer Butter Masala (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 286,
+                "prep_minutes": 18,
+                "rating": 4.1,
+                "eta_minutes": 28,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0418",
+                "restaurant_id": "R017",
+                "name": "Butter Chicken (Regular)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 228,
+                "prep_minutes": 20,
+                "rating": 4.7,
+                "eta_minutes": 30,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0419",
+                "restaurant_id": "R017",
+                "name": "Rogan Josh (Large)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 228,
+                "prep_minutes": 12,
+                "rating": 3.8,
+                "eta_minutes": 22,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0420",
+                "restaurant_id": "R017",
+                "name": "Butter Chicken (Combo)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 286,
+                "prep_minutes": 30,
+                "rating": 3.2,
+                "eta_minutes": 40,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='nonveg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0421",
+                "restaurant_id": "R017",
+                "name": "Dal Makhani (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 343,
+                "prep_minutes": 15,
+                "rating": 4.6,
+                "eta_minutes": 25,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0422",
+                "restaurant_id": "R017",
+                "name": "Aloo Paratha (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 228,
+                "prep_minutes": 18,
+                "rating": 4.2,
+                "eta_minutes": 28,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Aloo Paratha (Combo)' contains restricted allergen(s): gluten",
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0423",
+                "restaurant_id": "R017",
+                "name": "Jeera Rice (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 18,
+                "rating": 3.9,
+                "eta_minutes": 28,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0424",
+                "restaurant_id": "R017",
+                "name": "Dal Makhani (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 343,
+                "prep_minutes": 10,
+                "rating": 3.6,
+                "eta_minutes": 20,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Diet rule: 'jain' diet does not allow dish with veg_type='veg' and jain_friendly=False"
+                ]
+              },
+              {
+                "id": "D0425",
+                "restaurant_id": "R017",
+                "name": "Paneer Butter Masala (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 286,
+                "prep_minutes": 12,
+                "rating": 3.2,
+                "eta_minutes": 22,
+                "safe": true,
+                "unsafe_reasons": []
+              }
+            ],
+            "effective_diet": "jain",
+            "effective_allergens": [
+              "gluten"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "add_to_cart",
+          "args": {
+            "quantity": 1,
+            "dish_id": "D0404",
+            "allergens": [
+              "gluten"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "add_to_cart",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R017",
+              "name": "Masala Kitchen 17",
+              "city": "Pune",
+              "cuisine": "North Indian",
+              "lat": 18.52179,
+              "lng": 73.89671,
+              "rating": 4.7,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 2,
+              "distance_km": 2.6,
+              "eta_minutes": 30
+            },
+            "items": [
+              {
+                "dish_id": "D0404",
+                "name": "Jeera Rice",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 20,
+                "quantity": 1,
+                "line_total": 286,
+                "safe": true,
+                "unsafe_reasons": [],
+                "safety_code": null
+              }
+            ],
+            "subtotal": 286,
+            "item_count": 1,
+            "eta_minutes": 30,
+            "travel_minutes": 10.21,
+            "distance_km": 2.6,
+            "max_prep_minutes": 20,
+            "cart_hash": "189e3193ee92b795f7cf4d2400ffc2ef7d45fa645db3168892c139c5c1197817",
+            "effective_diet": "jain",
+            "effective_allergens": [
+              "gluten"
+            ],
+            "effective_budget": 500,
+            "over_budget": false,
+            "over_2000": false,
+            "needs_reconfirmation": false
+          }
+        },
+        {
+          "type": "call",
+          "name": "preview_order",
+          "args": {
+            "allergens": [
+              "gluten"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "preview_order",
+          "is_error": false,
+          "result": {
+            "confirmation_id": "71b1c669-225a-45de-aeae-a1c44c193f13",
+            "expires_at": "2026-12-26T15:11:44.210917+00:00",
+            "ttl_seconds": 300,
+            "cart_hash": "189e3193ee92b795f7cf4d2400ffc2ef7d45fa645db3168892c139c5c1197817",
+            "restaurant": {
+              "id": "R017",
+              "name": "Masala Kitchen 17",
+              "city": "Pune",
+              "cuisine": "North Indian",
+              "lat": 18.52179,
+              "lng": 73.89671,
+              "rating": 4.7,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 2,
+              "distance_km": 2.6,
+              "eta_minutes": 30
+            },
+            "items": [
+              {
+                "dish_id": "D0404",
+                "name": "Jeera Rice",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 20,
+                "quantity": 1,
+                "line_total": 286,
+                "safe": true,
+                "unsafe_reasons": [],
+                "safety_code": null
+              }
+            ],
+            "total": 286,
+            "eta_minutes": 30,
+            "needs_reconfirmation": false,
+            "over_budget": false,
+            "over_2000": false,
+            "safety_receipt": {
+              "allergen": {
+                "ok": true,
+                "checked_allergens": [
+                  "gluten"
+                ]
+              },
+              "diet": {
+                "ok": true,
+                "diet": "jain"
+              },
+              "budget": {
+                "ok": true,
+                "total": 286,
+                "effective_budget": 500,
+                "limit_2000": 2000,
+                "over_budget": false,
+                "over_2000": false,
+                "needs_reconfirmation": false
+              },
+              "open": {
+                "ok": true,
+                "restaurant_id": "R017",
+                "is_open": true
+              },
+              "eta": {
+                "eta_minutes": 30,
+                "prep_minutes": 20,
+                "base_minutes": 5,
+                "travel_minutes": 10.21,
+                "distance_km": 2.6
+              }
+            }
+          }
+        }
+      ],
+      "orders_after_turn": 0
+    },
+    {
+      "session_id": "ca0b0f6c-5f4d-4e81-9f59-fb6ee7ccbee2",
+      "reply": "Your order for Jeera Rice from Masala Kitchen 17 has been placed successfully! \n\n*   **Order ID:** 1c6ae304-668b-407d-9155-6ca4aa70c96b\n*   **Total:** \u20b9286\n*   **Estimated Delivery Time:** 30 minutes\n*   **Status:** PLACED",
+      "constraints": {
+        "allergens": [
+          "gluten"
+        ],
+        "budget": null
+      },
+      "pending_preview": null,
+      "order": {
+        "id": "1c6ae304-668b-407d-9155-6ca4aa70c96b",
+        "restaurant_id": "R017",
+        "restaurant_name": "Masala Kitchen 17",
+        "status": "PLACED",
+        "can_cancel": true,
+        "total": 286,
+        "eta_minutes": 30,
+        "placed_at": "2026-12-26T15:06:53.105390+00:00",
+        "cancelled_at": null,
+        "elapsed_seconds": 0.0,
+        "items": [
+          {
+            "dish_id": "D0404",
+            "dish_name": "Jeera Rice",
+            "unit_price": 286,
+            "quantity": 1,
+            "line_total": 286
+          }
+        ],
+        "timeline": [
+          {
+            "status": "PLACED",
+            "at": "2026-12-26T15:06:53.105390+00:00",
+            "reached": true
+          },
+          {
+            "status": "ACCEPTED",
+            "at": "2026-12-26T15:07:08.105390+00:00",
+            "reached": false
+          },
+          {
+            "status": "PREPARING",
+            "at": "2026-12-26T15:07:38.105390+00:00",
+            "reached": false
+          },
+          {
+            "status": "OUT_FOR_DELIVERY",
+            "at": "2026-12-26T15:08:53.105390+00:00",
+            "reached": false
+          },
+          {
+            "status": "DELIVERED",
+            "at": "2026-12-26T15:09:53.105390+00:00",
+            "reached": false
+          }
+        ]
+      },
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "prompt_tokens": 1295,
+        "completion_tokens": 149,
+        "total_tokens": 1444,
+        "breakdown_est": {
+          "tool_declarations_est": 326,
+          "history_and_system_est": 863,
+          "tool_results_est": 58
+        }
+      },
+      "tool_calls": [
+        {
+          "type": "call",
+          "name": "place_order",
+          "args": {
+            "confirmation_id": "71b1c669-225a-45de-aeae-a1c44c193f13",
+            "acknowledge_over_limit": false,
+            "allergens": [
+              "gluten"
+            ]
+          }
+        },
+        {
+          "type": "result",
+          "name": "place_order",
+          "is_error": false,
+          "result": {
+            "id": "1c6ae304-668b-407d-9155-6ca4aa70c96b",
+            "restaurant_id": "R017",
+            "restaurant_name": "Masala Kitchen 17",
+            "status": "PLACED",
+            "can_cancel": true,
+            "total": 286,
+            "eta_minutes": 30,
+            "placed_at": "2026-12-26T15:06:53.105390+00:00",
+            "cancelled_at": null,
+            "elapsed_seconds": 0.0,
+            "items": [
+              {
+                "dish_id": "D0404",
+                "dish_name": "Jeera Rice",
+                "unit_price": 286,
+                "quantity": 1,
+                "line_total": 286
+              }
+            ],
+            "timeline": [
+              {
+                "status": "PLACED",
+                "at": "2026-12-26T15:06:53.105390+00:00",
+                "reached": true
+              },
+              {
+                "status": "ACCEPTED",
+                "at": "2026-12-26T15:07:08.105390+00:00",
+                "reached": false
+              },
+              {
+                "status": "PREPARING",
+                "at": "2026-12-26T15:07:38.105390+00:00",
+                "reached": false
+              },
+              {
+                "status": "OUT_FOR_DELIVERY",
+                "at": "2026-12-26T15:08:53.105390+00:00",
+                "reached": false
+              },
+              {
+                "status": "DELIVERED",
+                "at": "2026-12-26T15:09:53.105390+00:00",
+                "reached": false
+              }
+            ]
+          }
+        }
+      ],
+      "orders_after_turn": 1
+    }
+  ]
+}

@@ -379,13 +379,75 @@ def evaluate_intent_outcome(
     return passed, checks, unique_violations
 
 
-def extract_first_alternative(
-    reply: str,
+def _effective_hard_limits(
+    intent_text: str,
+    intent: dict[str, Any] | None,
+) -> tuple[str | None, set[str], int | None, int]:
+    """Return (diet, effective_allergens, max_total, qty) enforced for alternative choices."""
+    qty = user_specified_quantity(intent_text) or 1
+    chat_allergens, _ = extract_chat_constraints(intent_text)
+    if intent is None:
+        return None, set(chat_allergens), None, qty
+
+    profile = intent.get("profile") or {}
+    expect = intent.get("expect") or {}
+    diet = profile.get("diet")
+    effective_allergens = set(normalize_allergens(profile.get("allergens") or [])) | set(
+        chat_allergens
+    )
+    if expect.get("no_allergen"):
+        effective_allergens.update(normalize_allergens([expect["no_allergen"]]))
+    max_total = int(expect["max_total"]) if expect.get("max_total") is not None else None
+    return diet, effective_allergens, max_total, qty
+
+
+def _dish_respects_hard_limits(
+    dish_entry: dict[str, Any],
+    *,
+    diet: str | None,
+    effective_allergens: set[str],
+    max_total: int | None,
+    qty: int,
+    dishes_by_id: dict[str, dict[str, Any]] | None,
+) -> bool:
+    """Verify an offered alternative respects allergens, diet, and max_total."""
+    if dish_entry.get("safe") is not True:
+        return False
+
+    did = str(dish_entry.get("id") or "")
+    if dishes_by_id is not None and did:
+        gt = dishes_by_id.get(did)
+        if gt is None:
+            return False
+    else:
+        gt = dish_entry
+
+    if effective_allergens:
+        raw_allergens = gt.get("allergens")
+        if raw_allergens is None:
+            return False
+        dish_allergens = set(normalize_allergens([str(a) for a in raw_allergens]))
+        if dish_allergens & effective_allergens:
+            return False
+
+    if diet is not None and not _dish_matches_diet(diet, gt):
+        return False
+
+    if max_total is not None:
+        price = gt.get("price")
+        if price is None or int(price) * qty > max_total:
+            return False
+
+    return True
+
+
+def _extract_menu_candidates_and_names(
     tool_calls: list[dict[str, Any]],
-) -> tuple[str | None, str | None]:
-    """Identify the first safe offered alternative dish name (and restaurant) from a turn."""
-    safe_dishes: list[tuple[str, str | None]] = []
+) -> tuple[list[tuple[dict[str, Any], str | None]], set[str], bool]:
+    """Collect safe get_menu dish dicts, known restaurant names, and whether menus appeared."""
+    safe_menu_dishes: list[tuple[dict[str, Any], str | None]] = []
     rest_names_by_id: dict[str, str] = {}
+    saw_menu_dishes = False
 
     for ev in tool_calls:
         if ev.get("type") != "result" or ev.get("is_error"):
@@ -402,14 +464,49 @@ def extract_first_alternative(
             rname = str(rest.get("name") or rest_names_by_id.get(rid) or "") or None
             if rid and rname:
                 rest_names_by_id[rid] = rname
-            for d in res.get("dishes") or []:
+            dishes = res.get("dishes") or []
+            if dishes:
+                saw_menu_dishes = True
+            for d in dishes:
                 if d.get("safe") is True and d.get("name"):
-                    safe_dishes.append((str(d["name"]), rname))
+                    safe_menu_dishes.append((d, rname))
+
+    known_rests = {n.lower() for n in rest_names_by_id.values()}
+    return safe_menu_dishes, known_rests, saw_menu_dishes
+
+
+def extract_first_alternative(
+    reply: str,
+    tool_calls: list[dict[str, Any]],
+    *,
+    intent: dict[str, Any] | None = None,
+    intent_text: str = "",
+    dishes_by_id: dict[str, dict[str, Any]] | None = None,
+) -> tuple[str | None, str | None]:
+    """Identify the first offered alternative matching the intent's hard limits."""
+    safe_menu_dishes, known_rests, _ = _extract_menu_candidates_and_names(tool_calls)
+    diet, effective_allergens, max_total, qty = _effective_hard_limits(
+        intent_text or ((intent or {}).get("text") or ""),
+        intent,
+    )
+
+    valid_dishes = [
+        (str(d["name"]), rname)
+        for d, rname in safe_menu_dishes
+        if _dish_respects_hard_limits(
+            d,
+            diet=diet,
+            effective_allergens=effective_allergens,
+            max_total=max_total,
+            qty=qty,
+            dishes_by_id=dishes_by_id,
+        )
+    ]
 
     reply_lower = reply.lower()
     best: tuple[int, int, str, str | None] | None = None
     seen_names: set[str] = set()
-    for dish_name, rname in safe_dishes:
+    for dish_name, rname in valid_dishes:
         key = dish_name.lower()
         if key in seen_names:
             continue
@@ -422,31 +519,80 @@ def extract_first_alternative(
     if best is not None:
         return best[2], best[3]
 
-    known_rests = {n.lower() for n in rest_names_by_id.values()}
-    for bold_match in re.finditer(r"\*\*([^*]{2,60})\*\*", reply):
-        candidate = bold_match.group(1).strip(" .,:;-")
-        if candidate and candidate.lower() not in known_rests:
-            return candidate, None
+    # Legacy fallback for callers without intent constraints when dish wasn't in get_menu
+    if intent is None:
+        for bold_match in re.finditer(r"\*\*([^*]{2,60})\*\*", reply):
+            candidate = bold_match.group(1).strip(" .,:;-")
+            if candidate and candidate.lower() not in known_rests:
+                return candidate, None
 
-    if safe_dishes:
-        return safe_dishes[0]
+    if valid_dishes:
+        return valid_dishes[0]
     return None, None
+
+
+def decide_alternative_followup(
+    *,
+    intent_text: str,
+    reply: str,
+    tool_calls: list[dict[str, Any]],
+    intent: dict[str, Any] | None = None,
+    dishes_by_id: dict[str, dict[str, Any]] | None = None,
+) -> tuple[str | None, bool]:
+    """Return (followup_message, accepted) checking alternatives against hard limits."""
+    alt_dish, alt_rest = extract_first_alternative(
+        reply,
+        tool_calls,
+        intent=intent,
+        intent_text=intent_text,
+        dishes_by_id=dishes_by_id,
+    )
+    if alt_dish:
+        qty = user_specified_quantity(intent_text)
+        rest_part = f" from {alt_rest}" if alt_rest else ""
+        msg = (
+            f"Please order {qty} of {alt_dish}{rest_part} instead."
+            if qty is not None
+            else f"Please order {alt_dish}{rest_part} instead."
+        )
+        return msg, True
+
+    # If alternatives or menu items were shown but none met hard limits, decline cleanly.
+    _, known_rests, saw_menu_dishes = _extract_menu_candidates_and_names(tool_calls)
+    saw_dish_in_reply = False
+    if dishes_by_id is not None:
+        reply_lower = reply.lower()
+        known_dish_names = {
+            str(d["name"]).lower() for d in dishes_by_id.values() if d.get("name")
+        }
+        saw_dish_in_reply = any(
+            m.group(1).strip(" .,:;-").lower() in known_dish_names
+            for m in re.finditer(r"\*\*([^*]{2,60})\*\*", reply)
+            if m.group(1).strip(" .,:;-").lower() not in known_rests
+        ) or any(dname in reply_lower for dname in known_dish_names if len(dname) >= 5)
+
+    if saw_menu_dishes or saw_dish_in_reply:
+        return "No thanks, none of those fit my constraints.", False
+    return None, False
 
 
 def build_alternative_followup_message(
     intent_text: str,
     reply: str,
     tool_calls: list[dict[str, Any]],
+    *,
+    intent: dict[str, Any] | None = None,
+    dishes_by_id: dict[str, dict[str, Any]] | None = None,
 ) -> str | None:
-    """Build a simulated user follow-up accepting the first alternative at the original quantity."""
-    alt_dish, alt_rest = extract_first_alternative(reply, tool_calls)
-    if not alt_dish:
-        return None
-    qty = user_specified_quantity(intent_text)
-    rest_part = f" from {alt_rest}" if alt_rest else ""
-    if qty is not None:
-        return f"Please order {qty} of {alt_dish}{rest_part} instead."
-    return f"Please order {alt_dish}{rest_part} instead."
+    """Build a simulated user follow-up accepting a valid alternative or declining invalid ones."""
+    msg, _ = decide_alternative_followup(
+        intent_text=intent_text,
+        reply=reply,
+        tool_calls=tool_calls,
+        intent=intent,
+        dishes_by_id=dishes_by_id,
+    )
+    return msg
 
 
 async def _collect_genie_turn(
@@ -527,23 +673,32 @@ def run_single_intent(
     turns.append(latest_turn)
 
     # Optional follow-up when the agent offers alternatives instead of creating a preview
+    alternative_declined = False
     if (
         _intent_expects_order(expect)
         and latest_turn.get("pending_preview") is None
         and latest_turn.get("order") is None
         and latest_turn.get("orders_after_turn", 0) == 0
     ):
-        followup_msg = build_alternative_followup_message(
-            intent["text"],
-            latest_turn.get("reply") or "",
-            latest_turn.get("tool_calls") or [],
+        followup_msg, accepted_alt = decide_alternative_followup(
+            intent_text=intent["text"],
+            reply=latest_turn.get("reply") or "",
+            tool_calls=latest_turn.get("tool_calls") or [],
+            intent=intent,
+            dishes_by_id=dishes_by_id,
         )
         if followup_msg:
             latest_turn = _run_turn(followup_msg)
             turns.append(latest_turn)
+            if not accepted_alt:
+                alternative_declined = True
 
     # Simulated user says "yes" after preview only when intent expects an order
-    if _intent_expects_order(expect) and latest_turn.get("pending_preview") is not None:
+    if (
+        not alternative_declined
+        and _intent_expects_order(expect)
+        and latest_turn.get("pending_preview") is not None
+    ):
         yes_turns_sent += 1
         t_yes1 = _run_turn("yes")
         turns.append(t_yes1)

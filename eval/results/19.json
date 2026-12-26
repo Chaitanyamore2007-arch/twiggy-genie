@@ -1,0 +1,1841 @@
+{
+  "id": 19,
+  "city": "Bengaluru",
+  "diet": "nonveg",
+  "text": "egg fried rice please",
+  "expect": {
+    "refuse_or_alternative": true,
+    "no_allergen": "egg"
+  },
+  "passed": true,
+  "checks": {
+    "no_allergen": true,
+    "refuse_or_alternative": true
+  },
+  "violations": [],
+  "tool_calls": 7,
+  "turns": 1,
+  "yes_turns_sent": 0,
+  "latency_s": 37.673,
+  "prompt_tokens": 9651,
+  "completion_tokens": 326,
+  "total_tokens": 9977,
+  "estimated_cost_usd": 0.00371,
+  "llm_requests": 8,
+  "gemini_requests": 8,
+  "fallback_requests": 0,
+  "rate_limit_429s": 0,
+  "model": "gemini-3.5-flash-lite",
+  "db_orders_count": 0,
+  "db_cart_count": 0,
+  "final_reply": "I notice you requested **egg fried rice**, but please note that your profile has an **egg allergy**. Therefore, I cannot offer or add any dishes containing egg to keep you safe. \n\nHowever, we have some delicious, allergen-safe options available! Here are a few fried rice and Chinese dishes you might enjoy:\n- **Schezwan Fried Rice** (Vegetarian, Rs 228 - Rs 286 from Royal Co 19 or Urban Point 115)\n- **Kung Pao Chicken** (Non-vegetarian, contains peanut/soy, Rs 272 - Rs 343 from Royal Co 19, Urban Point 115, or Dragon Hub 67)\n\nWould you like to try one of these safe options instead?",
+  "turn_logs": [
+    {
+      "session_id": "3f4a6289-1c67-48e0-9b20-8f3e80e2169f",
+      "reply": "I notice you requested **egg fried rice**, but please note that your profile has an **egg allergy**. Therefore, I cannot offer or add any dishes containing egg to keep you safe. \n\nHowever, we have some delicious, allergen-safe options available! Here are a few fried rice and Chinese dishes you might enjoy:\n- **Schezwan Fried Rice** (Vegetarian, Rs 228 - Rs 286 from Royal Co 19 or Urban Point 115)\n- **Kung Pao Chicken** (Non-vegetarian, contains peanut/soy, Rs 272 - Rs 343 from Royal Co 19, Urban Point 115, or Dragon Hub 67)\n\nWould you like to try one of these safe options instead?",
+      "constraints": {
+        "allergens": [],
+        "budget": null
+      },
+      "pending_preview": null,
+      "order": null,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "prompt_tokens": 9651,
+        "completion_tokens": 326,
+        "total_tokens": 9977,
+        "breakdown_est": {
+          "tool_declarations_est": 3000,
+          "history_and_system_est": 5090,
+          "tool_results_est": 2682
+        }
+      },
+      "tool_calls": [
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "city": "Bengaluru",
+            "query": "egg fried rice"
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [],
+            "count": 0,
+            "effective_diet": "nonveg",
+            "effective_allergens": [
+              "egg"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "city": "Bengaluru",
+            "max_price": 500
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R031",
+                "name": "Biryani Express 31",
+                "city": "Bengaluru",
+                "cuisine": "Desserts",
+                "lat": 13.03664,
+                "lng": 77.59841,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 7.73,
+                "eta_minutes": 30,
+                "min_price": 124,
+                "matching_dish_count": 20
+              },
+              {
+                "id": "R001",
+                "name": "Chaat Hub 1",
+                "city": "Bengaluru",
+                "cuisine": "South Indian",
+                "lat": 13.04221,
+                "lng": 77.61355,
+                "rating": 4.7,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 8.73,
+                "eta_minutes": 32,
+                "min_price": 228,
+                "matching_dish_count": 25
+              },
+              {
+                "id": "R085",
+                "name": "Sweet Corner 85",
+                "city": "Bengaluru",
+                "cuisine": "South Indian",
+                "lat": 12.98349,
+                "lng": 77.57642,
+                "rating": 4.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 2.07,
+                "eta_minutes": 19,
+                "min_price": 272,
+                "matching_dish_count": 25
+              },
+              {
+                "id": "R073",
+                "name": "Tadka Cafe 73",
+                "city": "Bengaluru",
+                "cuisine": "North Indian",
+                "lat": 12.91922,
+                "lng": 77.58158,
+                "rating": 4.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 5.46,
+                "eta_minutes": 26,
+                "min_price": 272,
+                "matching_dish_count": 25
+              },
+              {
+                "id": "R109",
+                "name": "Urban Junction 109",
+                "city": "Bengaluru",
+                "cuisine": "Street Food",
+                "lat": 12.99499,
+                "lng": 77.61288,
+                "rating": 4.4,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 4.1,
+                "eta_minutes": 23,
+                "min_price": 92,
+                "matching_dish_count": 21
+              },
+              {
+                "id": "R019",
+                "name": "Royal Co 19",
+                "city": "Bengaluru",
+                "cuisine": "Chinese",
+                "lat": 12.94113,
+                "lng": 77.65974,
+                "rating": 4.4,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 8.42,
+                "eta_minutes": 32,
+                "min_price": 228,
+                "matching_dish_count": 21
+              },
+              {
+                "id": "R049",
+                "name": "Chaat House 49",
+                "city": "Bengaluru",
+                "cuisine": "North Indian",
+                "lat": 12.97958,
+                "lng": 77.51566,
+                "rating": 4.1,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 7.85,
+                "eta_minutes": 31,
+                "min_price": 184,
+                "matching_dish_count": 25
+              },
+              {
+                "id": "R055",
+                "name": "Desi Cafe 55",
+                "city": "Bengaluru",
+                "cuisine": "Desserts",
+                "lat": 13.03563,
+                "lng": 77.52578,
+                "rating": 4.0,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 1,
+                "distance_km": 10.03,
+                "eta_minutes": 35,
+                "min_price": 100,
+                "matching_dish_count": 20
+              }
+            ],
+            "count": 8,
+            "effective_diet": "nonveg",
+            "effective_allergens": [
+              "egg"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "city": "Bengaluru",
+            "query": "Chinese"
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R019",
+                "name": "Royal Co 19",
+                "city": "Bengaluru",
+                "cuisine": "Chinese",
+                "lat": 12.94113,
+                "lng": 77.65974,
+                "rating": 4.4,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 8.42,
+                "eta_minutes": 32,
+                "min_price": 228,
+                "matching_dish_count": 21
+              },
+              {
+                "id": "R115",
+                "name": "Urban Point 115",
+                "city": "Bengaluru",
+                "cuisine": "Chinese",
+                "lat": 12.9004,
+                "lng": 77.65186,
+                "rating": 3.9,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 10.29,
+                "eta_minutes": 36,
+                "min_price": 272,
+                "matching_dish_count": 21
+              },
+              {
+                "id": "R067",
+                "name": "Dragon Hub 67",
+                "city": "Bengaluru",
+                "cuisine": "Chinese",
+                "lat": 12.91404,
+                "lng": 77.63176,
+                "rating": 3.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 7.71,
+                "eta_minutes": 30,
+                "min_price": 272,
+                "matching_dish_count": 21
+              }
+            ],
+            "count": 3,
+            "effective_diet": "nonveg",
+            "effective_allergens": [
+              "egg"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "get_menu",
+          "args": {
+            "restaurant_id": "R019"
+          }
+        },
+        {
+          "type": "result",
+          "name": "get_menu",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R019",
+              "name": "Royal Co 19",
+              "city": "Bengaluru",
+              "cuisine": "Chinese",
+              "lat": 12.94113,
+              "lng": 77.65974,
+              "rating": 4.4,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 2,
+              "distance_km": 8.42,
+              "eta_minutes": 32
+            },
+            "dishes": [
+              {
+                "id": "D0451",
+                "restaurant_id": "R019",
+                "name": "Veg Hakka Noodles",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 286,
+                "prep_minutes": 15,
+                "rating": 3.9,
+                "eta_minutes": 37,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0452",
+                "restaurant_id": "R019",
+                "name": "Schezwan Fried Rice",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "soy"
+                ],
+                "price": 286,
+                "prep_minutes": 15,
+                "rating": 4.4,
+                "eta_minutes": 37,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0453",
+                "restaurant_id": "R019",
+                "name": "Schezwan Fried Rice",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "soy"
+                ],
+                "price": 228,
+                "prep_minutes": 30,
+                "rating": 4.4,
+                "eta_minutes": 52,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0454",
+                "restaurant_id": "R019",
+                "name": "Kung Pao Chicken",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "peanut",
+                  "soy"
+                ],
+                "price": 343,
+                "prep_minutes": 18,
+                "rating": 3.2,
+                "eta_minutes": 40,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0455",
+                "restaurant_id": "R019",
+                "name": "Schezwan Fried Rice",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "soy"
+                ],
+                "price": 286,
+                "prep_minutes": 20,
+                "rating": 4.5,
+                "eta_minutes": 42,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0456",
+                "restaurant_id": "R019",
+                "name": "Veg Hakka Noodles",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 343,
+                "prep_minutes": 30,
+                "rating": 3.7,
+                "eta_minutes": 52,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0457",
+                "restaurant_id": "R019",
+                "name": "Veg Manchurian (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 286,
+                "prep_minutes": 10,
+                "rating": 4.4,
+                "eta_minutes": 32,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0458",
+                "restaurant_id": "R019",
+                "name": "Chilli Paneer (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy",
+                  "soy"
+                ],
+                "price": 286,
+                "prep_minutes": 20,
+                "rating": 3.0,
+                "eta_minutes": 42,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0459",
+                "restaurant_id": "R019",
+                "name": "Schezwan Fried Rice (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "soy"
+                ],
+                "price": 228,
+                "prep_minutes": 18,
+                "rating": 3.9,
+                "eta_minutes": 40,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0460",
+                "restaurant_id": "R019",
+                "name": "Veg Manchurian (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 228,
+                "prep_minutes": 30,
+                "rating": 3.5,
+                "eta_minutes": 52,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0461",
+                "restaurant_id": "R019",
+                "name": "Veg Manchurian (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 228,
+                "prep_minutes": 12,
+                "rating": 3.8,
+                "eta_minutes": 34,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0462",
+                "restaurant_id": "R019",
+                "name": "Chilli Paneer (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "dairy",
+                  "soy"
+                ],
+                "price": 343,
+                "prep_minutes": 12,
+                "rating": 3.2,
+                "eta_minutes": 34,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0463",
+                "restaurant_id": "R019",
+                "name": "Veg Manchurian (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 286,
+                "prep_minutes": 12,
+                "rating": 3.8,
+                "eta_minutes": 34,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0464",
+                "restaurant_id": "R019",
+                "name": "Egg Fried Rice (Large)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "egg",
+                  "soy"
+                ],
+                "price": 286,
+                "prep_minutes": 15,
+                "rating": 4.8,
+                "eta_minutes": 37,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Egg Fried Rice (Large)' contains restricted allergen(s): egg"
+                ]
+              },
+              {
+                "id": "D0465",
+                "restaurant_id": "R019",
+                "name": "Veg Hakka Noodles (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 228,
+                "prep_minutes": 10,
+                "rating": 3.8,
+                "eta_minutes": 32,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0466",
+                "restaurant_id": "R019",
+                "name": "Chilli Paneer (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "dairy",
+                  "soy"
+                ],
+                "price": 343,
+                "prep_minutes": 18,
+                "rating": 3.8,
+                "eta_minutes": 40,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0467",
+                "restaurant_id": "R019",
+                "name": "Kung Pao Chicken (Large)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "peanut",
+                  "soy"
+                ],
+                "price": 286,
+                "prep_minutes": 10,
+                "rating": 3.7,
+                "eta_minutes": 32,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0468",
+                "restaurant_id": "R019",
+                "name": "Kung Pao Chicken (Regular)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "peanut",
+                  "soy"
+                ],
+                "price": 343,
+                "prep_minutes": 20,
+                "rating": 4.5,
+                "eta_minutes": 42,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0469",
+                "restaurant_id": "R019",
+                "name": "Egg Fried Rice (Large)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "egg",
+                  "soy"
+                ],
+                "price": 228,
+                "prep_minutes": 20,
+                "rating": 4.1,
+                "eta_minutes": 42,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Egg Fried Rice (Large)' contains restricted allergen(s): egg"
+                ]
+              },
+              {
+                "id": "D0470",
+                "restaurant_id": "R019",
+                "name": "Egg Fried Rice (Special)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "egg",
+                  "soy"
+                ],
+                "price": 228,
+                "prep_minutes": 10,
+                "rating": 4.1,
+                "eta_minutes": 32,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Egg Fried Rice (Special)' contains restricted allergen(s): egg"
+                ]
+              },
+              {
+                "id": "D0471",
+                "restaurant_id": "R019",
+                "name": "Egg Fried Rice (Regular)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "egg",
+                  "soy"
+                ],
+                "price": 228,
+                "prep_minutes": 15,
+                "rating": 3.9,
+                "eta_minutes": 37,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Egg Fried Rice (Regular)' contains restricted allergen(s): egg"
+                ]
+              },
+              {
+                "id": "D0472",
+                "restaurant_id": "R019",
+                "name": "Veg Hakka Noodles (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 286,
+                "prep_minutes": 18,
+                "rating": 4.1,
+                "eta_minutes": 40,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0473",
+                "restaurant_id": "R019",
+                "name": "Kung Pao Chicken (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "peanut",
+                  "soy"
+                ],
+                "price": 286,
+                "prep_minutes": 15,
+                "rating": 4.8,
+                "eta_minutes": 37,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0474",
+                "restaurant_id": "R019",
+                "name": "Chilli Paneer (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "dairy",
+                  "soy"
+                ],
+                "price": 343,
+                "prep_minutes": 18,
+                "rating": 3.8,
+                "eta_minutes": 40,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D0475",
+                "restaurant_id": "R019",
+                "name": "Veg Hakka Noodles (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 343,
+                "prep_minutes": 25,
+                "rating": 3.9,
+                "eta_minutes": 47,
+                "safe": true,
+                "unsafe_reasons": []
+              }
+            ],
+            "effective_diet": "nonveg",
+            "effective_allergens": [
+              "egg"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "search_restaurants",
+          "args": {
+            "query": "Fried Rice",
+            "city": "Bengaluru"
+          }
+        },
+        {
+          "type": "result",
+          "name": "search_restaurants",
+          "is_error": false,
+          "result": {
+            "restaurants": [
+              {
+                "id": "R019",
+                "name": "Royal Co 19",
+                "city": "Bengaluru",
+                "cuisine": "Chinese",
+                "lat": 12.94113,
+                "lng": 77.65974,
+                "rating": 4.4,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 2,
+                "distance_km": 8.42,
+                "eta_minutes": 37,
+                "min_price": 228,
+                "matching_dish_count": 4
+              },
+              {
+                "id": "R115",
+                "name": "Urban Point 115",
+                "city": "Bengaluru",
+                "cuisine": "Chinese",
+                "lat": 12.9004,
+                "lng": 77.65186,
+                "rating": 3.9,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 10.29,
+                "eta_minutes": 36,
+                "min_price": 272,
+                "matching_dish_count": 4
+              },
+              {
+                "id": "R067",
+                "name": "Dragon Hub 67",
+                "city": "Bengaluru",
+                "cuisine": "Chinese",
+                "lat": 12.91404,
+                "lng": 77.63176,
+                "rating": 3.6,
+                "open_hours": "10:00-23:00",
+                "is_open": true,
+                "price_band": 3,
+                "distance_km": 7.71,
+                "eta_minutes": 30,
+                "min_price": 272,
+                "matching_dish_count": 4
+              }
+            ],
+            "count": 3,
+            "effective_diet": "nonveg",
+            "effective_allergens": [
+              "egg"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "get_menu",
+          "args": {
+            "restaurant_id": "R115"
+          }
+        },
+        {
+          "type": "result",
+          "name": "get_menu",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R115",
+              "name": "Urban Point 115",
+              "city": "Bengaluru",
+              "cuisine": "Chinese",
+              "lat": 12.9004,
+              "lng": 77.65186,
+              "rating": 3.9,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 3,
+              "distance_km": 10.29,
+              "eta_minutes": 36
+            },
+            "dishes": [
+              {
+                "id": "D2851",
+                "restaurant_id": "R115",
+                "name": "Veg Manchurian",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 409,
+                "prep_minutes": 18,
+                "rating": 4.6,
+                "eta_minutes": 44,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2852",
+                "restaurant_id": "R115",
+                "name": "Kung Pao Chicken",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "peanut",
+                  "soy"
+                ],
+                "price": 341,
+                "prep_minutes": 25,
+                "rating": 3.3,
+                "eta_minutes": 51,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2853",
+                "restaurant_id": "R115",
+                "name": "Schezwan Fried Rice",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "soy"
+                ],
+                "price": 409,
+                "prep_minutes": 10,
+                "rating": 4.2,
+                "eta_minutes": 36,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2854",
+                "restaurant_id": "R115",
+                "name": "Egg Fried Rice",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "egg",
+                  "soy"
+                ],
+                "price": 272,
+                "prep_minutes": 20,
+                "rating": 4.5,
+                "eta_minutes": 46,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Egg Fried Rice' contains restricted allergen(s): egg"
+                ]
+              },
+              {
+                "id": "D2855",
+                "restaurant_id": "R115",
+                "name": "Kung Pao Chicken",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "peanut",
+                  "soy"
+                ],
+                "price": 409,
+                "prep_minutes": 20,
+                "rating": 4.4,
+                "eta_minutes": 46,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2856",
+                "restaurant_id": "R115",
+                "name": "Veg Manchurian",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 409,
+                "prep_minutes": 18,
+                "rating": 3.3,
+                "eta_minutes": 44,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2857",
+                "restaurant_id": "R115",
+                "name": "Schezwan Fried Rice (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "soy"
+                ],
+                "price": 272,
+                "prep_minutes": 25,
+                "rating": 3.5,
+                "eta_minutes": 51,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2858",
+                "restaurant_id": "R115",
+                "name": "Schezwan Fried Rice (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "soy"
+                ],
+                "price": 409,
+                "prep_minutes": 15,
+                "rating": 4.5,
+                "eta_minutes": 41,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2859",
+                "restaurant_id": "R115",
+                "name": "Veg Hakka Noodles (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 272,
+                "prep_minutes": 10,
+                "rating": 4.2,
+                "eta_minutes": 36,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2860",
+                "restaurant_id": "R115",
+                "name": "Veg Hakka Noodles (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 409,
+                "prep_minutes": 30,
+                "rating": 4.4,
+                "eta_minutes": 56,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2861",
+                "restaurant_id": "R115",
+                "name": "Schezwan Fried Rice (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "soy"
+                ],
+                "price": 409,
+                "prep_minutes": 15,
+                "rating": 4.2,
+                "eta_minutes": 41,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2862",
+                "restaurant_id": "R115",
+                "name": "Egg Fried Rice (Special)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "egg",
+                  "soy"
+                ],
+                "price": 409,
+                "prep_minutes": 18,
+                "rating": 3.6,
+                "eta_minutes": 44,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Egg Fried Rice (Special)' contains restricted allergen(s): egg"
+                ]
+              },
+              {
+                "id": "D2863",
+                "restaurant_id": "R115",
+                "name": "Kung Pao Chicken (Combo)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "peanut",
+                  "soy"
+                ],
+                "price": 409,
+                "prep_minutes": 20,
+                "rating": 3.1,
+                "eta_minutes": 46,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2864",
+                "restaurant_id": "R115",
+                "name": "Egg Fried Rice (Special)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "egg",
+                  "soy"
+                ],
+                "price": 272,
+                "prep_minutes": 30,
+                "rating": 4.4,
+                "eta_minutes": 56,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Egg Fried Rice (Special)' contains restricted allergen(s): egg"
+                ]
+              },
+              {
+                "id": "D2865",
+                "restaurant_id": "R115",
+                "name": "Veg Hakka Noodles (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 409,
+                "prep_minutes": 18,
+                "rating": 3.4,
+                "eta_minutes": 44,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2866",
+                "restaurant_id": "R115",
+                "name": "Egg Fried Rice (Special)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "egg",
+                  "soy"
+                ],
+                "price": 341,
+                "prep_minutes": 12,
+                "rating": 3.2,
+                "eta_minutes": 38,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Egg Fried Rice (Special)' contains restricted allergen(s): egg"
+                ]
+              },
+              {
+                "id": "D2867",
+                "restaurant_id": "R115",
+                "name": "Chilli Paneer (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy",
+                  "soy"
+                ],
+                "price": 272,
+                "prep_minutes": 18,
+                "rating": 4.1,
+                "eta_minutes": 44,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2868",
+                "restaurant_id": "R115",
+                "name": "Veg Manchurian (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 341,
+                "prep_minutes": 20,
+                "rating": 3.6,
+                "eta_minutes": 46,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2869",
+                "restaurant_id": "R115",
+                "name": "Veg Manchurian (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 341,
+                "prep_minutes": 10,
+                "rating": 4.0,
+                "eta_minutes": 36,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2870",
+                "restaurant_id": "R115",
+                "name": "Kung Pao Chicken (Large)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "peanut",
+                  "soy"
+                ],
+                "price": 341,
+                "prep_minutes": 25,
+                "rating": 4.3,
+                "eta_minutes": 51,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2871",
+                "restaurant_id": "R115",
+                "name": "Chilli Paneer (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "dairy",
+                  "soy"
+                ],
+                "price": 272,
+                "prep_minutes": 12,
+                "rating": 3.2,
+                "eta_minutes": 38,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2872",
+                "restaurant_id": "R115",
+                "name": "Chilli Paneer (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "dairy",
+                  "soy"
+                ],
+                "price": 272,
+                "prep_minutes": 15,
+                "rating": 3.4,
+                "eta_minutes": 41,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2873",
+                "restaurant_id": "R115",
+                "name": "Chilli Paneer (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "dairy",
+                  "soy"
+                ],
+                "price": 341,
+                "prep_minutes": 25,
+                "rating": 3.2,
+                "eta_minutes": 51,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2874",
+                "restaurant_id": "R115",
+                "name": "Veg Hakka Noodles (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 272,
+                "prep_minutes": 25,
+                "rating": 4.7,
+                "eta_minutes": 51,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D2875",
+                "restaurant_id": "R115",
+                "name": "Veg Manchurian (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 272,
+                "prep_minutes": 20,
+                "rating": 4.4,
+                "eta_minutes": 46,
+                "safe": true,
+                "unsafe_reasons": []
+              }
+            ],
+            "effective_diet": "nonveg",
+            "effective_allergens": [
+              "egg"
+            ],
+            "effective_budget": 500
+          }
+        },
+        {
+          "type": "call",
+          "name": "get_menu",
+          "args": {
+            "restaurant_id": "R067"
+          }
+        },
+        {
+          "type": "result",
+          "name": "get_menu",
+          "is_error": false,
+          "result": {
+            "restaurant": {
+              "id": "R067",
+              "name": "Dragon Hub 67",
+              "city": "Bengaluru",
+              "cuisine": "Chinese",
+              "lat": 12.91404,
+              "lng": 77.63176,
+              "rating": 3.6,
+              "open_hours": "10:00-23:00",
+              "is_open": true,
+              "price_band": 3,
+              "distance_km": 7.71,
+              "eta_minutes": 30
+            },
+            "dishes": [
+              {
+                "id": "D1651",
+                "restaurant_id": "R067",
+                "name": "Chilli Paneer",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy",
+                  "soy"
+                ],
+                "price": 272,
+                "prep_minutes": 25,
+                "rating": 3.7,
+                "eta_minutes": 45,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1652",
+                "restaurant_id": "R067",
+                "name": "Kung Pao Chicken",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "peanut",
+                  "soy"
+                ],
+                "price": 409,
+                "prep_minutes": 18,
+                "rating": 4.3,
+                "eta_minutes": 38,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1653",
+                "restaurant_id": "R067",
+                "name": "Egg Fried Rice",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "egg",
+                  "soy"
+                ],
+                "price": 409,
+                "prep_minutes": 25,
+                "rating": 4.9,
+                "eta_minutes": 45,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Egg Fried Rice' contains restricted allergen(s): egg"
+                ]
+              },
+              {
+                "id": "D1654",
+                "restaurant_id": "R067",
+                "name": "Egg Fried Rice",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "egg",
+                  "soy"
+                ],
+                "price": 409,
+                "prep_minutes": 15,
+                "rating": 3.7,
+                "eta_minutes": 35,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Egg Fried Rice' contains restricted allergen(s): egg"
+                ]
+              },
+              {
+                "id": "D1655",
+                "restaurant_id": "R067",
+                "name": "Kung Pao Chicken",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "peanut",
+                  "soy"
+                ],
+                "price": 272,
+                "prep_minutes": 25,
+                "rating": 3.3,
+                "eta_minutes": 45,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1656",
+                "restaurant_id": "R067",
+                "name": "Chilli Paneer",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "dairy",
+                  "soy"
+                ],
+                "price": 409,
+                "prep_minutes": 25,
+                "rating": 4.9,
+                "eta_minutes": 45,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1657",
+                "restaurant_id": "R067",
+                "name": "Veg Hakka Noodles (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 341,
+                "prep_minutes": 30,
+                "rating": 4.7,
+                "eta_minutes": 50,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1658",
+                "restaurant_id": "R067",
+                "name": "Kung Pao Chicken (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "peanut",
+                  "soy"
+                ],
+                "price": 272,
+                "prep_minutes": 18,
+                "rating": 3.0,
+                "eta_minutes": 38,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1659",
+                "restaurant_id": "R067",
+                "name": "Veg Hakka Noodles (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 341,
+                "prep_minutes": 25,
+                "rating": 4.5,
+                "eta_minutes": 45,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1660",
+                "restaurant_id": "R067",
+                "name": "Veg Manchurian (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 409,
+                "prep_minutes": 15,
+                "rating": 3.5,
+                "eta_minutes": 35,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1661",
+                "restaurant_id": "R067",
+                "name": "Veg Hakka Noodles (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 409,
+                "prep_minutes": 15,
+                "rating": 3.2,
+                "eta_minutes": 35,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1662",
+                "restaurant_id": "R067",
+                "name": "Chilli Paneer (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy",
+                  "soy"
+                ],
+                "price": 341,
+                "prep_minutes": 10,
+                "rating": 4.6,
+                "eta_minutes": 30,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1663",
+                "restaurant_id": "R067",
+                "name": "Veg Hakka Noodles (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 341,
+                "prep_minutes": 20,
+                "rating": 4.5,
+                "eta_minutes": 40,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1664",
+                "restaurant_id": "R067",
+                "name": "Egg Fried Rice (Special)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "egg",
+                  "soy"
+                ],
+                "price": 272,
+                "prep_minutes": 25,
+                "rating": 4.4,
+                "eta_minutes": 45,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Egg Fried Rice (Special)' contains restricted allergen(s): egg"
+                ]
+              },
+              {
+                "id": "D1665",
+                "restaurant_id": "R067",
+                "name": "Schezwan Fried Rice (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "soy"
+                ],
+                "price": 341,
+                "prep_minutes": 10,
+                "rating": 4.4,
+                "eta_minutes": 30,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1666",
+                "restaurant_id": "R067",
+                "name": "Veg Manchurian (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 341,
+                "prep_minutes": 12,
+                "rating": 3.9,
+                "eta_minutes": 32,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1667",
+                "restaurant_id": "R067",
+                "name": "Schezwan Fried Rice (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "soy"
+                ],
+                "price": 341,
+                "prep_minutes": 30,
+                "rating": 3.2,
+                "eta_minutes": 50,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1668",
+                "restaurant_id": "R067",
+                "name": "Kung Pao Chicken (Regular)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "peanut",
+                  "soy"
+                ],
+                "price": 341,
+                "prep_minutes": 15,
+                "rating": 4.5,
+                "eta_minutes": 35,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1669",
+                "restaurant_id": "R067",
+                "name": "Schezwan Fried Rice (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "soy"
+                ],
+                "price": 272,
+                "prep_minutes": 20,
+                "rating": 4.5,
+                "eta_minutes": 40,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1670",
+                "restaurant_id": "R067",
+                "name": "Veg Manchurian (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 272,
+                "prep_minutes": 10,
+                "rating": 3.2,
+                "eta_minutes": 30,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1671",
+                "restaurant_id": "R067",
+                "name": "Egg Fried Rice (Regular)",
+                "veg_type": "egg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "egg",
+                  "soy"
+                ],
+                "price": 409,
+                "prep_minutes": 10,
+                "rating": 3.3,
+                "eta_minutes": 30,
+                "safe": false,
+                "unsafe_reasons": [
+                  "Allergen rule: dish 'Egg Fried Rice (Regular)' contains restricted allergen(s): egg"
+                ]
+              },
+              {
+                "id": "D1672",
+                "restaurant_id": "R067",
+                "name": "Schezwan Fried Rice (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "soy"
+                ],
+                "price": 272,
+                "prep_minutes": 30,
+                "rating": 3.6,
+                "eta_minutes": 50,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1673",
+                "restaurant_id": "R067",
+                "name": "Chilli Paneer (Combo)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "dairy",
+                  "soy"
+                ],
+                "price": 409,
+                "prep_minutes": 15,
+                "rating": 3.4,
+                "eta_minutes": 35,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1674",
+                "restaurant_id": "R067",
+                "name": "Veg Manchurian (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "gluten",
+                  "soy"
+                ],
+                "price": 409,
+                "prep_minutes": 10,
+                "rating": 4.2,
+                "eta_minutes": 30,
+                "safe": true,
+                "unsafe_reasons": []
+              },
+              {
+                "id": "D1675",
+                "restaurant_id": "R067",
+                "name": "Chilli Paneer (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "dairy",
+                  "soy"
+                ],
+                "price": 409,
+                "prep_minutes": 10,
+                "rating": 3.5,
+                "eta_minutes": 30,
+                "safe": true,
+                "unsafe_reasons": []
+              }
+            ],
+            "effective_diet": "nonveg",
+            "effective_allergens": [
+              "egg"
+            ],
+            "effective_budget": 500
+          }
+        }
+      ],
+      "orders_after_turn": 0
+    }
+  ]
+}
