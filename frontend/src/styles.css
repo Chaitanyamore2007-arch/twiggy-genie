@@ -311,3 +311,29 @@ select {
   color: #52525b;
   font-size: 12px;
 }
+
+.voice-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.voice-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.voice-note {
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border: 1px solid #d4d4d8;
+  border-radius: 4px;
+  background: #fafafa;
+  font-size: 12px;
+  color: #3f3f46;
+}

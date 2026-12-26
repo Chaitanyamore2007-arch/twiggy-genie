@@ -1,5 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { apiRequest, getSavedToken, saveToken, streamChat } from "./api.js";
+import {
+  isSpeechRecognitionSupported,
+  isSpeechSynthesisSupported,
+  speakReply,
+  startSpeechRecognition,
+  stopSpeaking,
+} from "./speech.js";
 
 const DIETS = ["veg", "jain", "eggetarian", "nonveg"];
 const CITIES = ["Bengaluru", "Chennai", "Delhi", "Hyderabad", "Mumbai", "Pune"];
@@ -56,6 +63,35 @@ export default function App() {
   const [awaitingSecondYes, setAwaitingSecondYes] = useState(false);
   const [orders, setOrders] = useState([]);
   const [lastUsage, setLastUsage] = useState(null);
+
+  const sttSupported = isSpeechRecognitionSupported();
+  const ttsSupported = isSpeechSynthesisSupported();
+  const [speechLang, setSpeechLang] = useState("en-IN");
+  const [listening, setListening] = useState(false);
+  const [speakReplies, setSpeakReplies] = useState(() =>
+    isSpeechSynthesisSupported()
+  );
+  const [speechNotice, setSpeechNotice] = useState("");
+  const recognitionRef = useRef(null);
+  const baseInputRef = useRef("");
+  const speakRepliesRef = useRef(speakReplies);
+  const speechLangRef = useRef(speechLang);
+
+  useEffect(() => {
+    speakRepliesRef.current = speakReplies;
+  }, [speakReplies]);
+
+  useEffect(() => {
+    speechLangRef.current = speechLang;
+  }, [speechLang]);
+
+  useEffect(() => {
+    return () => {
+      recognitionRef.current?.abort();
+      recognitionRef.current = null;
+      stopSpeaking();
+    };
+  }, []);
 
   useEffect(() => {
     if (!token) {
@@ -144,7 +180,81 @@ export default function App() {
     }
   }
 
+  function stopListening() {
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+      recognitionRef.current = null;
+    }
+    setListening(false);
+  }
+
+  function handleMicToggle() {
+    if (listening) {
+      stopListening();
+      setSpeechNotice("");
+      return;
+    }
+    if (!sttSupported) {
+      setSpeechNotice(
+        "Voice input is not supported in this browser. Type your message instead."
+      );
+      return;
+    }
+    if (streaming) return;
+
+    stopSpeaking();
+    setSpeechNotice(`Listening (${speechLang})...`);
+    baseInputRef.current = inputText.trim();
+
+    const handle = startSpeechRecognition({
+      lang: speechLang,
+      onTranscript: (spoken) => {
+        const prefix = baseInputRef.current;
+        const nextText = [prefix, spoken].filter(Boolean).join(" ").trim();
+        setInputText(nextText);
+      },
+      onError: (msg) => {
+        setSpeechNotice(msg);
+      },
+      onEnd: () => {
+        recognitionRef.current = null;
+        setListening(false);
+        setSpeechNotice((prev) =>
+          prev.startsWith("Listening") ? "" : prev
+        );
+      },
+    });
+
+    if (handle) {
+      recognitionRef.current = handle;
+      setListening(true);
+    } else {
+      setListening(false);
+    }
+  }
+
+  function handleToggleSpeechLang() {
+    if (listening) {
+      stopListening();
+    }
+    setSpeechLang((prev) => (prev === "en-IN" ? "hi-IN" : "en-IN"));
+    setSpeechNotice("");
+  }
+
+  function handleToggleSpeakReplies() {
+    if (!ttsSupported) return;
+    setSpeakReplies((prev) => {
+      const next = !prev;
+      if (!next) {
+        stopSpeaking();
+      }
+      return next;
+    });
+  }
+
   function handleLogout() {
+    stopListening();
+    stopSpeaking();
     saveToken("");
     setToken("");
     setUser(null);
@@ -159,6 +269,11 @@ export default function App() {
     const trimmed = textToSend.trim();
     if (!trimmed || streaming) return;
 
+    if (listening) {
+      stopListening();
+    }
+    stopSpeaking();
+    setSpeechNotice("");
     setChatError("");
     setStreaming(true);
     setInputText("");
@@ -237,6 +352,9 @@ export default function App() {
               Boolean(data.pending_preview?.first_yes_received)
             );
             setLastUsage(data.usage || null);
+            if (speakRepliesRef.current && ttsSupported && data.reply) {
+              speakReply(data.reply, speechLangRef.current);
+            }
           } else if (event === "error") {
             setChatError(data.message || "Chat error");
           }
@@ -547,6 +665,9 @@ export default function App() {
                 type="button"
                 className="btn btn-sm"
                 onClick={() => {
+                  stopListening();
+                  stopSpeaking();
+                  setSpeechNotice("");
                   setSessionId(null);
                   setMessages([]);
                   setConstraints({ allergens: [], budget: null });
@@ -692,6 +813,49 @@ export default function App() {
             </div>
           )}
 
+          <div className="voice-bar">
+            <div className="voice-controls">
+              <button
+                type="button"
+                className="btn btn-sm"
+                disabled={!sttSupported && !ttsSupported}
+                onClick={handleToggleSpeechLang}
+                title="Switch Web Speech language between en-IN and hi-IN"
+              >
+                Lang: {speechLang === "en-IN" ? "en-IN (English)" : "hi-IN (Hindi)"}
+              </button>
+              <button
+                type="button"
+                className={`btn btn-sm ${ttsSupported && speakReplies ? "pill-ok" : ""}`}
+                disabled={!ttsSupported}
+                aria-pressed={ttsSupported ? speakReplies : false}
+                onClick={handleToggleSpeakReplies}
+                title={
+                  ttsSupported
+                    ? "Toggle speaking Genie replies aloud"
+                    : "Web Speech synthesis is not supported in this browser"
+                }
+              >
+                {!ttsSupported
+                  ? "Speak Replies: Unavailable"
+                  : speakReplies
+                  ? "Speak Replies: On"
+                  : "Speak Replies: Off"}
+              </button>
+            </div>
+            {(!sttSupported || !ttsSupported) && (
+              <span className="muted">
+                {!sttSupported && !ttsSupported
+                  ? "Web Speech voice input/output unavailable in this browser; text chat works normally."
+                  : !sttSupported
+                  ? "Voice input unavailable in this browser; type messages below."
+                  : "Voice reply playback unavailable in this browser."}
+              </span>
+            )}
+          </div>
+
+          {speechNotice && <div className="voice-note">{speechNotice}</div>}
+
           <form
             className="chat-form"
             onSubmit={(e) => {
@@ -705,6 +869,20 @@ export default function App() {
               disabled={streaming}
               onChange={(e) => setInputText(e.target.value)}
             />
+            <button
+              type="button"
+              className={`btn ${listening ? "btn-danger" : ""}`}
+              disabled={!sttSupported || streaming}
+              aria-pressed={listening}
+              onClick={handleMicToggle}
+              title={
+                sttSupported
+                  ? `Dictate message using Web Speech (${speechLang})`
+                  : "Web Speech recognition is not supported in this browser"
+              }
+            >
+              {!sttSupported ? "Mic N/A" : listening ? "Stop Mic" : "Mic"}
+            </button>
             <button type="submit" className="btn btn-primary" disabled={streaming}>
               {streaming ? "Streaming..." : "Send"}
             </button>

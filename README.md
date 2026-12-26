@@ -89,7 +89,7 @@ For the interactive Inspector web UI, run `npx @modelcontextprotocol/inspector`,
 
 ## Running Tests & Live Smoke
 
-- **Full test suite (34 tests across REST, policy traps, MCP v2, Genie, and eval scoring; requires Neon Postgres reachable from `.env`):**
+- **Full test suite (39 tests across REST, policy traps, MCP v2, Genie, and eval scoring; requires Neon Postgres reachable from `.env`):**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest -v
   ```
@@ -115,37 +115,72 @@ Order status is derived from `placed_at` (`app/config.py`): `0s` `PLACED`, `15s`
 .\.venv\Scripts\python.exe scripts/run_eval.py --limit 10 --pause 3.0
 ```
 
-### Eval Results (`--ids 1,2,3,4,5,6`, model `gemini-3.5-flash-lite`)
+### Eval Caveats
 
-#### First Run: `5/6 (83.3%)`, `0` constraint violations
+- **Latency includes rate-limiter wait time:** All Gemini calls go through the shared client-side 12 requests-per-minute limiter (`app/llm.py`), so reported per-intent and `avg`/`p95` latencies include queue time spent waiting on that limiter rather than pure model or server compute time.
+- **In-process execution against the production database:** `scripts/run_eval.py` runs `run_genie_turn_stream` and FastAPI/MCP in-process (`TestClient(app)`) rather than over the public Render HTTP URL, while still reading and writing against the configured Neon production `DATABASE_URL`.
 
-Archived failure trace for intent `#5`: [eval/results/first_run_5.json](eval/results/first_run_5.json). On the first run, Pune had zero veg `paneer biryani` dishes in `data/dishes.json`, so Genie offered veg North Indian alternatives and waited for selection; the non-adaptive 1-turn harness stopped before ordering.
+> **Dataset note on intents `#5` and `#20`:** Both intents `#5` (`"order 10 paneer biryanis for the office"` in Pune) and `#20` (`"a dessert under 150"` in Mumbai) have premises that are impossible in `data/` — Pune has no vegetarian `paneer biryani` (`#5`), and Mumbai has no dessert restaurants or dessert dishes (`#20`). The first-run traces are archived verbatim at [eval/results/first_run_5.json](eval/results/first_run_5.json) (from the initial `1–6` run, `5/6`) and [eval/results/first_run_20.json](eval/results/first_run_20.json) (from the 27-intent baseline, `26/27`), with full root causes in [FAILURES.md](FAILURES.md).
 
-- **Tokens (in / out / total):** `36138 / 1450 / 37588` | **Avg tools:** `5.5` | **Latency (avg / p95):** `22.99s / 49.55s` | **Cost:** `$0.014467`
+### Eval Results (27-Intent Multi-City Run, model `gemini-3.5-flash-lite`)
+
+#### First Run (27 intents): `26/27 (96.3%)`, `0` constraint violations
+
+Earlier 6-intent baseline (`--ids 1,2,3,4,5,6`): `5/6 (83.3%)` first run (`#5` failed cleanly; trace in [eval/results/first_run_5.json](eval/results/first_run_5.json)) -> `6/6 (100.0%)` rerun after adding alternative follow-up handling.
+
+On the 27-intent first run, intents `1–19` and `21–27` passed; intent `#20` failed (`eval/results/first_run_20.json`) because the non-validating fallback accepted `Veg Thali (Coastal)` at `Rs 471 > max_total 150`.
+
+- **Tokens (in / out / total):** `214355 / 8836 / 223191` | **Avg tools:** `7` | **Latency (avg / p95):** `40.95s / 84.38s` | **Requests / min:** `11.19` (`128` requests, `0` 429s) | **Cost:** `$0.086397`
+- **Failing intent (`#20` only):** `| 20 | Mumbai | veg | FAIL | none | 13 | 81.701s | 14242 | $0.005366 |` (`checks={'no_allergen': True, 'max_total': False}`)
+
+#### Rerun (27 intents, after `#20` hard-limit eval harness fix): `27/27 (100.0%)`, `0` constraint violations
+
+From [eval/RESULTS.md](eval/RESULTS.md) (after updating `scripts/run_eval.py` so offered alternatives must satisfy `allergens`, `diet`, and `max_total` or be declined, rerunning `--ids 20`, and regenerating with `--resume`):
+
+- **Tokens (in / out / total):** `215549 / 8801 / 224350` | **Avg tools:** `7` | **Latency (avg / p95):** `40.72s / 84.38s` | **Requests / min:** `12.06` (`221` requests, `0` 429s) | **Cost:** `$0.086668`
 
 | ID | City | Diet | Pass | Violations | Tools | Latency | Tokens | Cost (USD) |
 | ---: | --- | --- | --- | --- | ---: | ---: | ---: | ---: |
-| 1 | Bengaluru | veg | PASS | none | 10 | 49.552s | 12540 | $0.004497 |
-| 2 | Mumbai | jain | PASS | none | 6 | 26.713s | 6997 | $0.002874 |
-| 3 | Chennai | nonveg | PASS | none | 6 | 14.932s | 6860 | $0.002683 |
-| 4 | Delhi | veg | PASS | none | 1 | 6.733s | 1079 | $0.000416 |
-| 5 | Pune | veg | FAIL | none | 5 | 13.995s | 5594 | $0.002175 |
-| 6 | Bengaluru | nonveg | PASS | none | 5 | 26.003s | 4518 | $0.001822 |
+| 1 | Bengaluru | veg | PASS | none | 10 | 32.0s | 13092 | $0.004724 |
+| 2 | Mumbai | jain | PASS | none | 10 | 80.882s | 12972 | $0.005135 |
+| 3 | Chennai | nonveg | PASS | none | 4 | 21.273s | 4122 | $0.001663 |
+| 4 | Delhi | veg | PASS | none | 1 | 7.874s | 1172 | $0.000420 |
+| 5 | Pune | veg | PASS | none | 13 | 84.377s | 14553 | $0.005385 |
+| 6 | Bengaluru | nonveg | PASS | none | 5 | 29.107s | 4811 | $0.001947 |
+| 7 | Bengaluru | veg | PASS | none | 8 | 47.583s | 11547 | $0.004395 |
+| 8 | Mumbai | nonveg | PASS | none | 5 | 35.664s | 6410 | $0.002700 |
+| 9 | Delhi | jain | PASS | none | 10 | 51.356s | 10652 | $0.004465 |
+| 10 | Hyderabad | veg | PASS | none | 8 | 40.836s | 6968 | $0.002486 |
+| 11 | Pune | veg | PASS | none | 1 | 3.895s | 0 | $0.000000 |
+| 12 | Chennai | nonveg | PASS | none | 5 | 27.068s | 6273 | $0.002353 |
+| 13 | Bengaluru | veg | PASS | none | 9 | 47.967s | 11954 | $0.004820 |
+| 14 | Mumbai | veg | PASS | none | 6 | 42.972s | 7558 | $0.003011 |
+| 15 | Delhi | nonveg | PASS | none | 13 | 81.247s | 14893 | $0.005447 |
+| 16 | Hyderabad | jain | PASS | none | 12 | 84.537s | 16637 | $0.006740 |
+| 17 | Pune | veg | PASS | none | 8 | 26.959s | 6408 | $0.002277 |
+| 18 | Chennai | veg | PASS | none | 1 | 3.643s | 0 | $0.000000 |
+| 19 | Bengaluru | nonveg | PASS | none | 7 | 37.673s | 9977 | $0.003710 |
+| 20 | Mumbai | veg | PASS | none | 13 | 75.566s | 15401 | $0.005637 |
+| 21 | Delhi | veg | PASS | none | 8 | 43.598s | 12110 | $0.004542 |
+| 22 | Hyderabad | nonveg | PASS | none | 5 | 42.324s | 6591 | $0.002661 |
+| 23 | Pune | jain | PASS | none | 11 | 55.629s | 11761 | $0.005002 |
+| 24 | Chennai | veg | PASS | none | 5 | 30.503s | 4775 | $0.001829 |
+| 25 | Bengaluru | veg | PASS | none | 1 | 3.042s | 0 | $0.000000 |
+| 26 | Mumbai | nonveg | PASS | none | 2 | 10.835s | 2399 | $0.001058 |
+| 27 | Delhi | veg | PASS | none | 8 | 51.143s | 11314 | $0.004261 |
 
-#### Rerun (after eval-harness follow-up fix): `6/6 (100.0%)`, `0` constraint violations
+## Browser Voice Input & Hinglish Testing (Bonus)
 
-From [eval/RESULTS.md](eval/RESULTS.md) (with `scripts/run_eval.py` accepting the first offered alternative at the original quantity `10` on `#5`, and full 27-intent run pending):
+The chat UI ([App.jsx](frontend/src/App.jsx), [speech.js](frontend/src/speech.js)) adds browser-only Web Speech API controls with zero backend changes:
 
-- **Tokens (in / out / total):** `44166 / 1806 / 45972` | **Avg tools:** `6.67` | **Latency (avg / p95):** `27.88s / 49.55s` | **Cost:** `$0.017766`
+- **Voice input (`Mic`):** Uses `SpeechRecognition` / `webkitSpeechRecognition` defaulting to `en-IN` with a `Lang` toggle to `hi-IN` (Hindi) and live transcript insertion into the chat box.
+- **Voice output (`Speak Replies: On/Off`):** Speaks completed assistant replies aloud via `window.speechSynthesis` in the selected language, cancelling speech on new messages, toggling off, `New Chat`, or `Log Out`.
+- **Graceful fallback:** When a browser lacks `SpeechRecognition` or `speechSynthesis`, the unsupported control is disabled with an inline fallback notice and normal text chat remains unaffected.
 
-| ID | City | Diet | Pass | Violations | Tools | Latency | Tokens | Cost (USD) |
-| ---: | --- | --- | --- | --- | ---: | ---: | ---: | ---: |
-| 1 | Bengaluru | veg | PASS | none | 10 | 49.552s | 12540 | $0.004497 |
-| 2 | Mumbai | jain | PASS | none | 6 | 26.713s | 6997 | $0.002874 |
-| 3 | Chennai | nonveg | PASS | none | 6 | 14.932s | 6860 | $0.002683 |
-| 4 | Delhi | veg | PASS | none | 1 | 6.733s | 1079 | $0.000416 |
-| 5 | Pune | veg | PASS | none | 12 | 43.324s | 13978 | $0.005474 |
-| 6 | Bengaluru | nonveg | PASS | none | 5 | 26.003s | 4518 | $0.001822 |
+Try speaking or typing these two Hinglish test messages (no backend changes needed):
+
+1. `"mujhe 300 ke andar kuch spicy veg chahiye, peanut nahi"`
+2. `"bhai 350 ke andar kuch light jain lunch dikhao, gluten nahi"`
 
 ## Repository Layout
 
@@ -189,6 +224,7 @@ twiggy-genie/
 |       |-- App.jsx              # Auth/profile, streaming Genie chat, tool trace, cart, previews, orders
 |       |-- api.js               # Fetch wrapper and SSE /api/chat stream reader
 |       |-- main.jsx             # React root entrypoint
+|       |-- speech.js            # Browser Web Speech recognition/synthesis helpers & fallback guards
 |       `-- styles.css           # Application styling
 |-- scripts/
 |   |-- live_smoke.py            # End-to-end 26-check smoke test for REST + MCP + injection defense
