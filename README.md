@@ -3,7 +3,24 @@
 FastAPI + React (Vite) + MCP SDK v2 (`MCPServer`) food discovery and ordering assistant backed by Neon Postgres. Dietary, allergen, closed-restaurant, budget-cap, single-use confirmation, and prompt-injection guardrails are enforced in server-side Python (`app/policy.py`, `app/genie.py`), not only in prompts.
 
 - **Live Deployment:** https://twiggy-genie-xvgo.onrender.com
+- **Free-tier note:** the first request after idle can take up to about a minute while Render wakes; an uptime monitor pings `/api/health` every 5 minutes.
 - **MCP Endpoint:** `https://twiggy-genie-xvgo.onrender.com/mcp` (both `/mcp` and `/mcp/` work without redirects; stateless Streamable HTTP)
+
+## How to Test as a Judge
+
+1. **Get a test token** (isolated user with `veg` diet, `peanut` allergen, Rs 500 budget):
+   ```powershell
+   $TOKEN = (Invoke-RestMethod -Method Post -Uri "https://twiggy-genie-xvgo.onrender.com/api/eval/token" -ContentType "application/json" -Body '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}').token
+   ```
+   *(Bash: `TOKEN=$(curl -s -X POST https://twiggy-genie-xvgo.onrender.com/api/eval/token -H "Content-Type: application/json" -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}' | python3 -c "import sys, json; print(json.load(sys.stdin)['token'])")`)*
+2. **List the 8 MCP tools with MCP Inspector:**
+   ```powershell
+   npx @modelcontextprotocol/inspector --cli https://twiggy-genie-xvgo.onrender.com/mcp --transport http --header "Authorization: Bearer $TOKEN" --method tools/list
+   ```
+3. **Run the 26-check live smoke suite against Render:**
+   ```powershell
+   .\.venv\Scripts\python.exe scripts/live_smoke.py https://twiggy-genie-xvgo.onrender.com
+   ```
 
 ## Environment Variables
 
@@ -89,7 +106,7 @@ For the interactive Inspector web UI, run `npx @modelcontextprotocol/inspector`,
 
 ## Running Tests & Live Smoke
 
-- **Full test suite (39 tests across REST, policy traps, MCP v2, Genie, and eval scoring; requires Neon Postgres reachable from `.env`):**
+- **Full test suite (41 tests across REST, policy traps, MCP v2, Genie, and eval scoring; requires Neon Postgres reachable from `.env`):**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest -v
   ```
@@ -119,6 +136,7 @@ Order status is derived from `placed_at` (`app/config.py`): `0s` `PLACED`, `15s`
 
 - **Latency includes rate-limiter wait time:** All Gemini calls go through the shared client-side 12 requests-per-minute limiter (`app/llm.py`), so reported per-intent and `avg`/`p95` latencies include queue time spent waiting on that limiter rather than pure model or server compute time.
 - **In-process execution against the production database:** `scripts/run_eval.py` runs `run_genie_turn_stream` and FastAPI/MCP in-process (`TestClient(app)`) rather than over the public Render HTTP URL, while still reading and writing against the configured Neon production `DATABASE_URL`.
+- **Fallback provider spot-check:** Fallback provider (Groq `openai/gpt-oss-20b`) spot-checked on intents 1 and 4: 2/2, 0 violations. This is not a full eval.
 
 > **Dataset note on intents `#5` and `#20`:** Both intents `#5` (`"order 10 paneer biryanis for the office"` in Pune) and `#20` (`"a dessert under 150"` in Mumbai) have premises that are impossible in `data/` — Pune has no vegetarian `paneer biryani` (`#5`), and Mumbai has no dessert restaurants or dessert dishes (`#20`). The first-run traces are archived verbatim at [eval/results/first_run_5.json](eval/results/first_run_5.json) (from the initial `1–6` run, `5/6`) and [eval/results/first_run_20.json](eval/results/first_run_20.json) (from the 27-intent baseline, `26/27`), with full root causes in [FAILURES.md](FAILURES.md).
 
