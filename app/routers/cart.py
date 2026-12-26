@@ -24,7 +24,9 @@ class AddCartItemRequest(BaseModel):
     """Request body for adding a dish by id and quantity (1-50)."""
 
     dish_id: str
-    quantity: int = 1
+    quantity: int | None = None
+    set_quantity: bool = False
+    replace_dish_id: str | None = None
     allergens: list[str] | None = None
     budget: int | None = None
 
@@ -61,6 +63,8 @@ def add_cart_item(
         current_user,
         dish_id=payload.dish_id,
         quantity=payload.quantity,
+        set_quantity=payload.set_quantity,
+        replace_dish_id=payload.replace_dish_id,
         extra_allergens=payload.allergens,
         extra_budget=payload.budget,
     )

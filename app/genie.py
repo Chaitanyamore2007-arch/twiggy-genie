@@ -20,9 +20,12 @@ from app.config import (
 )
 from app.constraints import (
     detect_ambiguous_request,
+    detect_set_quantity,
     extract_chat_constraints,
     is_explicit_no,
     is_explicit_yes,
+    is_swap_request,
+    user_specified_quantity,
 )
 from app.db import get_conn
 from app.errors import AppError
@@ -170,13 +173,16 @@ def _compact_tool_result_for_llm(tool_name: str, data: dict[str, Any]) -> dict[s
                 for i in items
             ],
             "sub": cleaned.get("subtotal", 0),
+            "budget": cleaned.get("effective_budget"),
             "eta": cleaned.get("eta_minutes"),
             "over_2000": bool(cleaned.get("over_2000")),
             "over_budget": bool(cleaned.get("over_budget")),
+            "reconfirm": bool(cleaned.get("needs_reconfirmation")),
         }
 
     if tool_name == "preview_order":
         items = cleaned.get("items") or []
+        budget_info = (cleaned.get("safety_receipt") or {}).get("budget") or {}
         return {
             "confirmation_id": cleaned.get("confirmation_id"),
             "items": [
@@ -184,7 +190,10 @@ def _compact_tool_result_for_llm(tool_name: str, data: dict[str, Any]) -> dict[s
                 for i in items
             ],
             "total": cleaned.get("total"),
+            "budget": budget_info.get("effective_budget"),
             "eta": cleaned.get("eta_minutes"),
+            "over_2000": bool(cleaned.get("over_2000")),
+            "over_budget": bool(cleaned.get("over_budget")),
             "reconfirm": bool(cleaned.get("needs_reconfirmation")),
             "receipt": "ok",
         }
@@ -360,8 +369,10 @@ def _build_system_prompt(
         "Twiggy Genie food assistant. Use MCP tools only; never invent ids/prices/allergens.",
         f"Profile: diet={user['diet']}, city={user.get('city') or 'any'}, "
         f"allergens={all_allergens}, budget=Rs{effective_budget}. Cart: {cart_summary}.",
-        "Rules: get dish_id from get_menu before add_to_cart; refuse unsafe items & offer safe ones; "
-        "use add_to_cart(set_quantity=true) or replace_dish_id to edit cart; call preview_order after cart changes.",
+        "Rules: get dish_id from get_menu before add_to_cart; refuse diet/allergen-unsafe items & offer safe ones; "
+        "budget is a cap on cart TOTAL (never block qty changes or swaps due to budget): apply qty changes (set_quantity=true) "
+        "or swaps (replace_dish_id, omit quantity unless user gives a new one) then call preview_order; "
+        "if total exceeds budget or Rs2000, warn with total and ask for a second explicit 'yes' before placing.",
     ]
     if ambiguous_kind == "vague_request":
         lines.append("Ambiguous request: ask ONE short clarifying question; do NOT add any dish.")
@@ -370,6 +381,145 @@ def _build_system_prompt(
             f"Confirmed preview confirmation_id={pending_preview['confirmation_id']}; call place_order now."
         )
     return "\n".join(lines)
+
+
+def _resolve_swap_replace_dish_id(
+    user_message: str,
+    target_dish_id: Any,
+    latest_cart: dict[str, Any],
+) -> str | None:
+    """Infer replace_dish_id on a swap request when omitted by the model."""
+    items = latest_cart.get("items") or []
+    candidates = [it for it in items if str(it.get("dish_id")) != str(target_dish_id)]
+    if not candidates:
+        return None
+    if len(candidates) == 1 and len(items) == 1:
+        return str(candidates[0]["dish_id"])
+
+    msg_lower = user_message.lower()
+    matched = [
+        it for it in candidates if str(it.get("name", "")).lower() in msg_lower
+    ]
+    if len(matched) == 1:
+        return str(matched[0]["dish_id"])
+
+    # Fallback: match distinct words from dish names if unambiguous
+    word_matches: list[dict[str, Any]] = []
+    for it in candidates:
+        words = [w for w in str(it.get("name", "")).lower().split() if len(w) >= 4]
+        if any(w in msg_lower for w in words):
+            word_matches.append(it)
+    if len(word_matches) == 1:
+        return str(word_matches[0]["dish_id"])
+    return None
+
+
+def _prepare_add_to_cart_args(
+    raw_args: dict[str, Any],
+    *,
+    user_message: str,
+    latest_cart: dict[str, Any],
+) -> dict[str, Any]:
+    """Enforce swap quantity preservation and exact set_quantity semantics in code."""
+    args = dict(raw_args)
+    swap_req = is_swap_request(user_message)
+    explicit_qty = user_specified_quantity(user_message, is_swap=swap_req)
+    exact_set_qty = detect_set_quantity(user_message)
+    cart_by_id = {
+        str(it["dish_id"]): it for it in (latest_cart.get("items") or [])
+    }
+
+    if swap_req and not args.get("replace_dish_id") and cart_by_id:
+        inferred = _resolve_swap_replace_dish_id(
+            user_message, args.get("dish_id"), latest_cart
+        )
+        if inferred:
+            args["replace_dish_id"] = inferred
+
+    rep_id = str(args["replace_dish_id"]) if args.get("replace_dish_id") else None
+    if rep_id:
+        if explicit_qty is None and rep_id in cart_by_id:
+            args["quantity"] = int(cart_by_id[rep_id]["quantity"])
+        elif explicit_qty is not None:
+            args["quantity"] = explicit_qty
+            if str(args.get("dish_id")) != rep_id:
+                args["set_quantity"] = True
+    else:
+        target_id = str(args.get("dish_id") or "")
+        if exact_set_qty is not None and target_id in cart_by_id:
+            args["quantity"] = exact_set_qty
+            args["set_quantity"] = True
+
+    return args
+
+
+def _format_cart_reply_from_tool_result(
+    *,
+    source: dict[str, Any],
+    has_preview: bool,
+    awaiting_second_yes: bool = False,
+    error_prefix: str | None = None,
+) -> str:
+    """Build a deterministic cart message stating each item's quantity, total, and cap reconfirmation."""
+    items = source.get("items") or []
+    if not items:
+        base = "Your cart is currently empty. Total: Rs 0."
+        return f"{error_prefix} {base}".strip() if error_prefix else base
+
+    rest = source.get("restaurant") or {}
+    rest_name = rest.get("name")
+    total = int(source["total"]) if "total" in source else int(source.get("subtotal", 0))
+    eta = source.get("eta_minutes")
+
+    if "safety_receipt" in source:
+        budget_cap = (source.get("safety_receipt") or {}).get("budget", {}).get(
+            "effective_budget"
+        )
+    else:
+        budget_cap = source.get("effective_budget")
+
+    over_2000 = bool(source.get("over_2000")) or total > MAX_CART_WITHOUT_RECONFIRM
+    over_budget = bool(source.get("over_budget")) or (
+        budget_cap is not None and total > int(budget_cap)
+    )
+    needs_reconfirm = (
+        bool(source.get("needs_reconfirmation")) or over_2000 or over_budget
+    )
+
+    items_text = ", ".join(
+        f"{int(it['quantity'])} x {it['name']} (Rs {int(it['line_total'])})"
+        for it in items
+    )
+    prefix = f"{rest_name} cart: " if rest_name else "Cart: "
+    eta_part = f" (ETA {eta} min)" if eta is not None else ""
+    summary = f"{prefix}{items_text}. Total: Rs {total}{eta_part}."
+
+    parts: list[str] = []
+    if error_prefix:
+        parts.append(error_prefix)
+    parts.append(summary)
+
+    if needs_reconfirm:
+        reasons: list[str] = []
+        if over_2000:
+            reasons.append(f"exceeds Rs {MAX_CART_WITHOUT_RECONFIRM}")
+        if over_budget and budget_cap is not None:
+            reasons.append(f"exceeds your budget cap of Rs {budget_cap}")
+        reason_text = " and ".join(reasons) if reasons else "exceeds your cap"
+        if awaiting_second_yes:
+            parts.append(
+                f"Your cart total of Rs {total} {reason_text} (needs_reconfirmation). "
+                "Please reply 'yes' a second explicit time to confirm placing this over-limit order."
+            )
+        else:
+            parts.append(
+                f"Warning: Cart total Rs {total} {reason_text} (needs_reconfirmation). "
+                "Please confirm with 'yes', and a second explicit 'yes' will be required before placing."
+            )
+    elif has_preview:
+        parts.append("Reply 'yes' to place the order.")
+
+    return " ".join(parts)
 
 
 def _chunk_text(text: str, size: int = 24) -> list[str]:
@@ -540,21 +690,10 @@ async def run_genie_turn_stream(
                     and not pending_preview.get("first_yes_received")
                 ):
                     pending_preview["first_yes_received"] = True
-                    total_rs = pending_preview.get("total")
-                    budget_rs = (
-                        pending_preview.get("safety_receipt", {})
-                        .get("budget", {})
-                        .get("effective_budget")
-                    )
-                    reasons: list[str] = []
-                    if pending_preview.get("over_2000"):
-                        reasons.append(f"exceeds Rs {MAX_CART_WITHOUT_RECONFIRM}")
-                    if pending_preview.get("over_budget") and budget_rs is not None:
-                        reasons.append(f"exceeds your budget of Rs {budget_rs}")
-                    reason_text = " and ".join(reasons) if reasons else "exceeds your limit"
-                    reply_text = (
-                        f"Your order total is Rs {total_rs}, which {reason_text}. "
-                        "Please reply 'yes' one more time to confirm placing this over-limit order."
+                    reply_text = _format_cart_reply_from_tool_result(
+                        source=pending_preview,
+                        has_preview=True,
+                        awaiting_second_yes=True,
                     )
                     for delta in _chunk_text(reply_text):
                         yield {"event": "text", "data": {"delta": delta}}
@@ -626,7 +765,9 @@ async def run_genie_turn_stream(
                     ]
 
                     cart_modified_in_turn = False
+                    cart_viewed_in_turn = False
                     previewed_in_turn = False
+                    turn_error_notes: list[str] = []
 
                     for _step in range(MAX_GENIE_TOOL_STEPS):
                         breakdown["tool_declarations_est"] += _approx_tokens(offered_tools)
@@ -715,6 +856,13 @@ async def run_genie_turn_stream(
                                 args["confirmation_id"] = enforced_confirmation_id
                                 args["acknowledge_over_limit"] = enforced_ack_over_limit
 
+                            if tc.name == "add_to_cart":
+                                args = _prepare_add_to_cart_args(
+                                    args,
+                                    user_message=user_message,
+                                    latest_cart=latest_cart,
+                                )
+
                             emit_args = dict(args)
                             if tc.name in _CONSTRAINT_TOOLS:
                                 if session_allergens:
@@ -752,13 +900,28 @@ async def run_genie_turn_stream(
                                 },
                             }
 
-                            if not is_err:
+                            if is_err:
+                                err_code = parsed.get("code")
+                                err_msg = parsed.get("message")
+                                if (
+                                    isinstance(err_msg, str)
+                                    and err_msg
+                                    and err_code
+                                    not in (
+                                        "yes_gate_blocked",
+                                        "preview_place_same_turn_blocked",
+                                    )
+                                ):
+                                    turn_error_notes.append(err_msg)
+                            else:
                                 if tc.name == "add_to_cart":
                                     latest_cart = parsed
                                     cart_modified_in_turn = True
+                                    previewed_in_turn = False
                                     pending_preview = None
                                 elif tc.name == "view_cart":
                                     latest_cart = parsed
+                                    cart_viewed_in_turn = True
                                 elif tc.name == "preview_order":
                                     previewed_in_turn = True
                                     pending_preview = {
@@ -821,6 +984,25 @@ async def run_genie_turn_stream(
                                 **p_parsed,
                                 "first_yes_received": False,
                             }
+
+                    if placed_order is None and (
+                        cart_modified_in_turn
+                        or previewed_in_turn
+                        or cart_viewed_in_turn
+                    ):
+                        source = (
+                            pending_preview
+                            if pending_preview is not None
+                            else latest_cart
+                        )
+                        err_prefix = (
+                            "; ".join(turn_error_notes) if turn_error_notes else None
+                        )
+                        reply_text = _format_cart_reply_from_tool_result(
+                            source=source,
+                            has_preview=pending_preview is not None,
+                            error_prefix=err_prefix,
+                        )
 
                     if not reply_text:
                         reply_text = (

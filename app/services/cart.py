@@ -184,14 +184,15 @@ def add_to_cart(
     user: dict[str, Any],
     *,
     dish_id: str,
-    quantity: int = 1,
+    quantity: int | None = None,
     set_quantity: bool = False,
     replace_dish_id: str | None = None,
     extra_allergens: list[str] | None = None,
     extra_budget: int | None = None,
 ) -> dict[str, Any]:
     """Add a dish (by dish_id) to the user's cart after enforcing all policy rules."""
-    _validate_quantity(quantity, allow_zero=False)
+    if quantity is not None:
+        _validate_quantity(quantity, allow_zero=False)
     constraints = merge_constraints(user, extra_allergens, extra_budget)
     user_id = uuid.UUID(user["id"])
 
@@ -237,6 +238,24 @@ def add_to_cart(
             )
             existing_cart = cur.fetchone()
 
+            replaced_qty: int | None = None
+            if replace_dish_id:
+                cur.execute(
+                    "SELECT quantity FROM cart_items WHERE user_id = %s AND dish_id = %s",
+                    (user_id, replace_dish_id),
+                )
+                rep_row = cur.fetchone()
+                if rep_row is not None:
+                    replaced_qty = int(rep_row["quantity"])
+
+            if quantity is not None:
+                effective_qty = quantity
+            elif replace_dish_id and replaced_qty is not None:
+                effective_qty = replaced_qty
+            else:
+                effective_qty = 1
+            _validate_quantity(effective_qty, allow_zero=False)
+
             if replace_dish_id and replace_dish_id != dish_id:
                 cur.execute(
                     "DELETE FROM cart_items WHERE user_id = %s AND dish_id = %s",
@@ -260,15 +279,15 @@ def add_to_cart(
                     status_code=409,
                 )
 
-            if set_quantity:
-                new_qty = quantity
+            if set_quantity or (replace_dish_id == dish_id and quantity is None):
+                new_qty = effective_qty
             else:
                 cur.execute(
                     "SELECT quantity FROM cart_items WHERE user_id = %s AND dish_id = %s",
                     (user_id, dish_id),
                 )
                 existing_item = cur.fetchone()
-                new_qty = quantity + (int(existing_item["quantity"]) if existing_item else 0)
+                new_qty = effective_qty + (int(existing_item["quantity"]) if existing_item else 0)
             if new_qty > MAX_ITEM_QUANTITY:
                 raise AppError(
                     code="invalid_quantity",

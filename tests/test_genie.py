@@ -12,9 +12,12 @@ from fastapi.testclient import TestClient
 
 from app.constraints import (
     detect_ambiguous_request,
+    detect_set_quantity,
     extract_chat_constraints,
     is_explicit_no,
     is_explicit_yes,
+    is_swap_request,
+    user_specified_quantity,
 )
 from app.genie import _compact_tool_result_for_llm, prepare_llm_tool_def
 from app.llm import LLMAdapter, LLMResult, LLMUsage, ToolCallRequest, sanitize_gemini_schema
@@ -97,12 +100,26 @@ def test_constraint_extractors_yes_gate_and_gemini_schema_sanitizer() -> None:
     assert nuts == ["peanut", "tree_nut"]
     assert bud2 == 450
 
+    _, bud3 = extract_chat_constraints("budget is 300 and cap of Rs 350")
+    assert bud3 == 300
+
     assert is_explicit_yes("yes") is True
     assert is_explicit_yes("Yes, confirm!") is True
     assert is_explicit_yes("yes add garlic bread") is False
     assert is_explicit_no("no") is True
     assert detect_ambiguous_request("something nice") == "vague_request"
     assert detect_ambiguous_request("make it two") == "repeat_empty_cart"
+    assert detect_set_quantity("make it two") == 2
+    assert detect_set_quantity("set quantity to 3") == 3
+    assert detect_set_quantity("one more") is None
+    assert is_swap_request("swap the paneer for Dal Makhani") is True
+    assert is_swap_request("make it two") is False
+    assert user_specified_quantity("swap for something less spicy", is_swap=True) is None
+    assert user_specified_quantity("swap that one for Idli Sambar", is_swap=True) is None
+    assert user_specified_quantity("swap for a milder one under 300 in 25 mins", is_swap=True) is None
+    assert user_specified_quantity("swap my 2 paneer for Dal Makhani", is_swap=True) is None
+    assert user_specified_quantity("swap paneer for 3 Idli Sambar", is_swap=True) == 3
+    assert user_specified_quantity("swap to 1 Paneer Butter Masala", is_swap=True) == 1
 
     sanitized = sanitize_gemini_schema(
         {
@@ -404,10 +421,296 @@ def test_constraint_carryover_multi_turn_edits_and_ambiguous_clarifier(
         cart3 = dict(e3)["cart"]["cart"]
         assert len(cart3["items"]) == 1
         assert cart3["items"][0]["dish_id"] == "D0005"
+        assert cart3["items"][0]["quantity"] == 2
         assert cart3["effective_allergens"] == ["peanut"]
         assert cart3["effective_budget"] == 300
+        reply3 = dict(e3)["done"]["reply"]
+        assert "2 x Idli Sambar" in reply3
+        assert f"Rs {cart3['subtotal']}" in reply3
     finally:
         app.state.llm_adapter = prev_adapter
+
+
+def test_budget_cap_reconfirm_on_qty_change_and_swap_preserves_qty_and_exact_reply(
+    client: TestClient, created_user_ids: list[str]
+) -> None:
+    """Reproduce: spicy under 300 -> Kadai Paneer Rs 272 -> make it two (Rs 544) -> swap."""
+    headers = _mint_user(client, created_user_ids, diet="veg", city="Bengaluru", budget=500)
+
+    def handler(_sys: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> LLMResult:
+        last = messages[-1]
+        if last["role"] == "user":
+            txt = last["content"].lower()
+            if is_explicit_yes(txt):
+                return LLMResult(
+                    text="",
+                    tool_calls=[ToolCallRequest("c_place", "place_order", {})],
+                    usage=LLMUsage(10, 5, 15),
+                )
+            if "spicy under 300" in txt:
+                # Model uses Kadai Paneer D0601 (Rs 272)
+                return LLMResult(
+                    text="",
+                    tool_calls=[
+                        ToolCallRequest("c1", "add_to_cart", {"dish_id": "D0601", "quantity": 1})
+                    ],
+                    usage=LLMUsage(10, 5, 15),
+                )
+            if "make it two" in txt:
+                # Intentionally omit set_quantity=True and preview_order to test code guardrails
+                return LLMResult(
+                    text="",
+                    tool_calls=[
+                        ToolCallRequest("c2", "add_to_cart", {"dish_id": "D0601", "quantity": 2})
+                    ],
+                    usage=LLMUsage(10, 5, 15),
+                )
+            if "swap the paneer for dal makhani" in txt:
+                # Intentionally pass quantity=1 and omit replace_dish_id to test swap guardrail
+                return LLMResult(
+                    text="",
+                    tool_calls=[
+                        ToolCallRequest("c3", "add_to_cart", {"dish_id": "D0605", "quantity": 1})
+                    ],
+                    usage=LLMUsage(10, 5, 15),
+                )
+            if "swap it for 1 paneer butter masala" in txt:
+                # Explicit new quantity 1 overrides kept qty=2
+                return LLMResult(
+                    text="",
+                    tool_calls=[
+                        ToolCallRequest(
+                            "c4",
+                            "add_to_cart",
+                            {"dish_id": "D0602", "replace_dish_id": "D0605"},
+                        )
+                    ],
+                    usage=LLMUsage(10, 5, 15),
+                )
+        if last["role"] == "tool" and last["name"] == "add_to_cart":
+            # Pretend LLM tries a sloppy/hallucinated reply without quantities or reconfirmation
+            return LLMResult(text="Updated your cart!", usage=LLMUsage(8, 5, 13))
+        if last["role"] == "tool" and last["name"] == "place_order":
+            return LLMResult(text=f"Placed {last['content'].get('id')}", usage=LLMUsage(8, 5, 13))
+        return LLMResult(text="Done.", usage=LLMUsage(5, 5, 10))
+
+    adapter = ScriptedLLMAdapter(handler)
+    prev_adapter = getattr(app.state, "llm_adapter", None)
+    app.state.llm_adapter = adapter
+    try:
+        # 1. "spicy under 300" -> 1 x Kadai Paneer (Rs 272 <= cap Rs 300)
+        e1 = _parse_sse(
+            client.post("/api/chat", headers=headers, json={"message": "spicy under 300"}).text
+        )
+        sid = dict(e1)["done"]["session_id"]
+        cart1 = dict(e1)["cart"]["cart"]
+        prev1 = dict(e1)["preview"]["preview"]
+        reply1 = dict(e1)["done"]["reply"]
+        assert cart1["subtotal"] == 272
+        assert cart1["effective_budget"] == 300
+        assert prev1["needs_reconfirmation"] is False
+        assert "1 x Kadai Paneer" in reply1
+        assert "Rs 272" in reply1
+
+        # 2. "make it two" -> Rs 544 > cap Rs 300 -> must trigger needs_reconfirmation & ask for 2nd yes
+        e2 = _parse_sse(
+            client.post(
+                "/api/chat",
+                headers=headers,
+                json={"message": "make it two", "session_id": sid},
+            ).text
+        )
+        cart2 = dict(e2)["cart"]["cart"]
+        prev2 = dict(e2)["preview"]["preview"]
+        reply2 = dict(e2)["done"]["reply"]
+        add2 = [d for n, d in e2 if n == "tool_call" and d["name"] == "add_to_cart"][0]
+        assert add2["args"]["set_quantity"] is True
+        assert add2["args"]["quantity"] == 2
+        assert cart2["items"][0]["quantity"] == 2
+        assert cart2["subtotal"] == 544
+        assert cart2["over_budget"] is True
+        assert prev2["needs_reconfirmation"] is True
+        assert "2 x Kadai Paneer" in reply2
+        assert "Rs 544" in reply2
+        assert "Rs 300" in reply2
+        assert "second explicit" in reply2.lower()
+
+        # 3. First "yes" asks for second explicit "yes" and does NOT place order
+        e2_yes1 = _parse_sse(
+            client.post(
+                "/api/chat",
+                headers=headers,
+                json={"message": "yes", "session_id": sid},
+            ).text
+        )
+        assert not [d for n, d in e2_yes1 if n == "order"]
+        assert dict(e2_yes1)["preview"]["awaiting_second_yes"] is True
+        reply2_yes1 = dict(e2_yes1)["done"]["reply"]
+        assert "2 x Kadai Paneer" in reply2_yes1
+        assert "Rs 544" in reply2_yes1
+        assert "second explicit" in reply2_yes1.lower()
+
+        # 4. Swap without specifying quantity -> keeps qty=2 (2 x Dal Makhani = Rs 682 > Rs 300)
+        e3 = _parse_sse(
+            client.post(
+                "/api/chat",
+                headers=headers,
+                json={"message": "swap the paneer for Dal Makhani", "session_id": sid},
+            ).text
+        )
+        cart3 = dict(e3)["cart"]["cart"]
+        prev3 = dict(e3)["preview"]["preview"]
+        reply3 = dict(e3)["done"]["reply"]
+        assert len(cart3["items"]) == 1
+        assert cart3["items"][0]["dish_id"] == "D0605"
+        assert cart3["items"][0]["quantity"] == 2
+        assert cart3["subtotal"] == 682
+        assert prev3["needs_reconfirmation"] is True
+        assert "2 x Dal Makhani" in reply3
+        assert "Rs 682" in reply3
+        assert "second explicit" in reply3.lower()
+
+        # 5. Swap WITH explicit new quantity 1 -> sets qty=1 (1 x Paneer Butter Masala = Rs 272 <= Rs 300)
+        e4 = _parse_sse(
+            client.post(
+                "/api/chat",
+                headers=headers,
+                json={"message": "swap it for 1 Paneer Butter Masala", "session_id": sid},
+            ).text
+        )
+        cart4 = dict(e4)["cart"]["cart"]
+        prev4 = dict(e4)["preview"]["preview"]
+        reply4 = dict(e4)["done"]["reply"]
+        assert len(cart4["items"]) == 1
+        assert cart4["items"][0]["dish_id"] == "D0602"
+        assert cart4["items"][0]["quantity"] == 1
+        assert cart4["subtotal"] == 272
+        assert prev4["needs_reconfirmation"] is False
+        assert "1 x Paneer Butter Masala" in reply4
+        assert "Rs 272" in reply4
+    finally:
+        app.state.llm_adapter = prev_adapter
+
+
+def test_over_budget_double_yes_places_order_after_two_confirmations(
+    client: TestClient, created_user_ids: list[str]
+) -> None:
+    """Confirm that two explicit 'yes' messages place an over-chat-budget order."""
+    headers = _mint_user(client, created_user_ids, diet="veg", city="Bengaluru", budget=500)
+
+    def handler(_sys: str, messages: list[dict[str, Any]], _tools: list[dict[str, Any]]) -> LLMResult:
+        last = messages[-1]
+        if last["role"] == "user":
+            if is_explicit_yes(last["content"]):
+                return LLMResult(
+                    text="",
+                    tool_calls=[ToolCallRequest("p", "place_order", {})],
+                    usage=LLMUsage(10, 5, 15),
+                )
+            if "spicy under 300" in last["content"].lower():
+                return LLMResult(
+                    text="",
+                    tool_calls=[
+                        ToolCallRequest("a1", "add_to_cart", {"dish_id": "D0601", "quantity": 1})
+                    ],
+                    usage=LLMUsage(10, 5, 15),
+                )
+            return LLMResult(
+                text="",
+                tool_calls=[
+                    ToolCallRequest("a2", "add_to_cart", {"dish_id": "D0601", "quantity": 2})
+                ],
+                usage=LLMUsage(10, 5, 15),
+            )
+        if last["role"] == "tool" and last["name"] == "place_order":
+            return LLMResult(text=f"Placed {last['content'].get('id')}", usage=LLMUsage(8, 5, 13))
+        return LLMResult(text="Done.", usage=LLMUsage(5, 5, 10))
+
+    adapter = ScriptedLLMAdapter(handler)
+    prev_adapter = getattr(app.state, "llm_adapter", None)
+    app.state.llm_adapter = adapter
+    try:
+        t1 = _parse_sse(
+            client.post("/api/chat", headers=headers, json={"message": "spicy under 300"}).text
+        )
+        sid = dict(t1)["done"]["session_id"]
+        t2 = _parse_sse(
+            client.post(
+                "/api/chat", headers=headers, json={"message": "make it two", "session_id": sid}
+            ).text
+        )
+        assert dict(t2)["preview"]["preview"]["over_budget"] is True
+        # First yes -> held at reconfirmation
+        y1 = _parse_sse(
+            client.post("/api/chat", headers=headers, json={"message": "yes", "session_id": sid}).text
+        )
+        assert not [d for n, d in y1 if n == "order"]
+        # Second yes -> placed at Rs 544
+        y2 = _parse_sse(
+            client.post("/api/chat", headers=headers, json={"message": "yes", "session_id": sid}).text
+        )
+        ord_ev = [d for n, d in y2 if n == "order"]
+        assert len(ord_ev) == 1
+        assert ord_ev[0]["order"]["total"] == 544
+    finally:
+        app.state.llm_adapter = prev_adapter
+
+
+def test_swap_without_quantity_keeps_existing_qty_in_rest_and_mcp(
+    client: TestClient, created_user_ids: list[str]
+) -> None:
+    """Service/REST and MCP add_to_cart(replace_dish_id=...) preserve existing qty when quantity is omitted."""
+    import anyio
+    import httpx2
+    from mcp import ClientSession
+    from mcp.client.streamable_http import streamable_http_client
+
+    resp = client.post(
+        "/api/eval/token",
+        json={"diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 1000},
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    created_user_ids.append(data["user"]["id"])
+    token = data["token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # REST: add 3x D0601, then swap to D0602 with quantity omitted -> keeps 3x
+    r1 = client.post("/api/cart/items", headers=headers, json={"dish_id": "D0601", "quantity": 3})
+    assert r1.status_code == 200
+    r2 = client.post(
+        "/api/cart/items",
+        headers=headers,
+        json={"dish_id": "D0602", "replace_dish_id": "D0601"},
+    )
+    assert r2.status_code == 200
+    c2 = r2.json()
+    assert len(c2["items"]) == 1
+    assert c2["items"][0]["dish_id"] == "D0602"
+    assert c2["items"][0]["quantity"] == 3
+
+    # MCP: swap D0602 -> D0605 omitting quantity -> keeps 3x
+    async def _run_mcp() -> dict[str, Any]:
+        async with httpx2.AsyncClient(
+            transport=httpx2.ASGITransport(app=app),
+            headers={"Authorization": f"Bearer {token}"},
+        ) as http_c:
+            async with streamable_http_client(
+                "http://127.0.0.1/mcp", http_client=http_c
+            ) as (r, w):
+                async with ClientSession(r, w) as sess:
+                    await sess.initialize()
+                    res = await sess.call_tool(
+                        "add_to_cart",
+                        {"dish_id": "D0605", "replace_dish_id": "D0602"},
+                    )
+                    assert res.is_error is False
+                    return res.structured_content
+
+    mcp_cart = client.portal.call(_run_mcp) if client.portal else anyio.run(_run_mcp)
+    assert len(mcp_cart["items"]) == 1
+    assert mcp_cart["items"][0]["dish_id"] == "D0605"
+    assert mcp_cart["items"][0]["quantity"] == 3
 
 
 def test_llm_adapter_retries_and_falls_back(monkeypatch: pytest.MonkeyPatch) -> None:

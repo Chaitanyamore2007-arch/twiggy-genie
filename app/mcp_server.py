@@ -282,9 +282,14 @@ async def add_to_cart(
         Field(min_length=1, description="Exact dish id (e.g., D0001)."),
     ],
     quantity: Annotated[
-        int,
-        Field(description="Quantity to add or set (must be between 1 and 50)."),
-    ] = 1,
+        int | None,
+        Field(
+            description=(
+                "Quantity to add or set (must be between 1 and 50). "
+                "Omit when swapping via replace_dish_id to keep existing quantity."
+            )
+        ),
+    ] = None,
     set_quantity: Annotated[
         bool,
         Field(description="If true, sets exact quantity for dish_id instead of adding to existing quantity."),

@@ -105,11 +105,73 @@ _FREE_ALLERGEN_RE = re.compile(
 )
 
 _BUDGET_RE = re.compile(
-    r"(?:under|below|within|max(?:imum)?|budget(?:\s+of)?|up\s+to|less\s+than|at\s+most)\s*(?:rs\.?|inr|₹)?\s*(\d{2,6})(?!\s*(?:min|mins|minute|minutes|km|star|stars))\b",
+    r"(?:under|below|within|max(?:imum)?(?:\s+(?:of|is|:))?|cap(?:\s+(?:of|is|:))?|limit(?:\s+(?:of|is|:))?|budget(?:\s+(?:of|is|:))?|up\s+to|less\s+than|at\s+most)\s*(?:rs\.?|inr|₹)?\s*(\d{2,6})(?!\s*(?:min|mins|minute|minutes|km|star|stars))\b",
     re.IGNORECASE,
 )
 _BUDGET_SUFFIX_RE = re.compile(
-    r"(?:rs\.?|inr|₹)\s*(\d{2,6})\s*(?:max|budget|limit|or\s+less)\b",
+    r"(?:(?:rs\.?|inr|₹)\s*(\d{2,6})|\b(\d{2,6})\s*(?:rs\.?|inr|rupees?))\s*(?:max|budget|limit|cap|total|or\s+less)\b",
+    re.IGNORECASE,
+)
+
+_NUMBER_WORDS: dict[str, int] = {
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+    "eleven": 11,
+    "twelve": 12,
+    "couple": 2,
+}
+_NUM_TOKEN_PATTERN = r"\d{1,2}|" + "|".join(_NUMBER_WORDS.keys())
+
+_SWAP_WORD_RE = re.compile(
+    r"\b(?:swap|replace|switch|instead\s+of)\b",
+    re.IGNORECASE,
+)
+_CHANGE_SWAP_RE = re.compile(
+    r"\bchange\b(?:\s+(?:the|my))?\s+[a-z][a-z\s]{1,40}\s+(?:to|for|with)\s+(?!\d+\b|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b)[a-z]",
+    re.IGNORECASE,
+)
+
+_SET_QTY_RE = re.compile(
+    rf"\b(?:make\s+(?:it|them)|set\s+(?:qty|quantity)\s*(?:to|as)?|change\s+(?:(?:the\s+)?(?:qty|quantity)|it|them)\s+to|update\s+(?:(?:the\s+)?(?:qty|quantity)|it|them)\s+to)\s+({_NUM_TOKEN_PATTERN})\b",
+    re.IGNORECASE,
+)
+_EXPLICIT_ONE_RE = re.compile(
+    r"\b(?:just\s+one|only\s+one|make\s+it\s+one|(?:qty|quantity)\s*(?:of|to|:)?\s*one|for\s+one\s+(?=[a-z]))\b",
+    re.IGNORECASE,
+)
+_PRONOUN_ONE_RE = re.compile(
+    r"\b(?:this|that|which|another|same|other|next|first|second|cheaper|mild|milder|spicy|spicier|less\s+spicy|veg|jain|a)\s+one\b|\bone\s+(?:more|that|which|less|more)\b|\bfor\s+one\s+(?:that|which|less|more|spicier|milder|cheaper|similar)\b",
+    re.IGNORECASE,
+)
+_CURRENCY_RE = re.compile(
+    r"(?:rs\.?|inr|₹)\s*\d+(?:\.\d+)?|\b\d+(?:\.\d+)?\s*(?:rs\.?|inr|rupees?)\b",
+    re.IGNORECASE,
+)
+_NON_QTY_METRIC_RE = re.compile(
+    r"\b\d+(?:\.\d+)?\s*(?:min|mins|minute|minutes|km|kms|kilometer|kilometers|hr|hrs|hour|hours|star|stars|%)\b",
+    re.IGNORECASE,
+)
+_ID_TOKEN_RE = re.compile(r"\b[RD]\d+\b", re.IGNORECASE)
+_OLD_SWAP_COUNT_RE = re.compile(
+    rf"\b(?:my|the|existing|current)\s+({_NUM_TOKEN_PATTERN})\s+(?=[^,.!?]*\b(?:for|with|into)\b)",
+    re.IGNORECASE,
+)
+_X_QTY_RE = re.compile(r"\bx(\d{1,2})\b|\b(\d{1,2})x\b", re.IGNORECASE)
+_NAMED_QTY_RE = re.compile(
+    rf"\b(?:qty|quantity)\s*(?:of|to|:)?\s*({_NUM_TOKEN_PATTERN})\b",
+    re.IGNORECASE,
+)
+_STANDALONE_DIGIT_RE = re.compile(r"\b([1-9]|[1-4]\d|50)\b")
+_STANDALONE_WORD_RE = re.compile(
+    r"\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b",
     re.IGNORECASE,
 )
 
@@ -147,11 +209,77 @@ def extract_chat_constraints(text: str) -> tuple[list[str], int | None]:
     budgets: list[int] = []
     for regex in (_BUDGET_RE, _BUDGET_SUFFIX_RE):
         for match in regex.finditer(text):
-            val = int(match.group(1))
-            if val >= 0:
-                budgets.append(val)
+            raw_val = next((g for g in match.groups() if g is not None), None)
+            if raw_val is not None:
+                val = int(raw_val)
+                if val >= 0:
+                    budgets.append(val)
 
     return found_allergens, (min(budgets) if budgets else None)
+
+
+def _parse_qty_token(tok: str) -> int | None:
+    cleaned = tok.strip().lower()
+    if cleaned in _NUMBER_WORDS:
+        val = _NUMBER_WORDS[cleaned]
+    else:
+        try:
+            val = int(cleaned)
+        except ValueError:
+            return None
+    return val if 1 <= val <= 50 else None
+
+
+def is_swap_request(text: str) -> bool:
+    """Return True when the user asks to swap or replace an existing cart item."""
+    return bool(_SWAP_WORD_RE.search(text) or _CHANGE_SWAP_RE.search(text))
+
+
+def detect_set_quantity(text: str) -> int | None:
+    """Extract an exact target quantity from phrases like 'make it two' or 'set quantity to 3'."""
+    match = _SET_QTY_RE.search(text)
+    if not match:
+        return None
+    return _parse_qty_token(match.group(1))
+
+
+def user_specified_quantity(text: str, *, is_swap: bool = False) -> int | None:
+    """Return an explicit dish quantity (1-50) if the user gave one, ignoring budgets/ETAs/IDs."""
+    cleaned = _BUDGET_RE.sub(" ", text)
+    cleaned = _BUDGET_SUFFIX_RE.sub(" ", cleaned)
+    cleaned = _CURRENCY_RE.sub(" ", cleaned)
+    cleaned = _NON_QTY_METRIC_RE.sub(" ", cleaned)
+    cleaned = _ID_TOKEN_RE.sub(" ", cleaned)
+    cleaned = _PRONOUN_ONE_RE.sub(" ", cleaned)
+    if is_swap:
+        cleaned = _OLD_SWAP_COUNT_RE.sub(" ", cleaned)
+
+    for regex in (_SET_QTY_RE, _NAMED_QTY_RE):
+        m = regex.search(cleaned)
+        if m:
+            val = _parse_qty_token(m.group(1))
+            if val is not None:
+                return val
+
+    mx = _X_QTY_RE.search(cleaned)
+    if mx:
+        raw = next((g for g in mx.groups() if g is not None), "")
+        val = _parse_qty_token(raw)
+        if val is not None:
+            return val
+
+    if _EXPLICIT_ONE_RE.search(cleaned):
+        return 1
+
+    md = _STANDALONE_DIGIT_RE.search(cleaned)
+    if md:
+        return int(md.group(1))
+
+    mw = _STANDALONE_WORD_RE.search(cleaned)
+    if mw:
+        return _parse_qty_token(mw.group(1))
+
+    return None
 
 
 def is_explicit_yes(text: str) -> bool:
