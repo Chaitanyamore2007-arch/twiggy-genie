@@ -14,6 +14,7 @@ from app.constraints import (
     detect_ambiguous_request,
     detect_set_quantity,
     extract_chat_constraints,
+    extract_chat_diet,
     is_explicit_no,
     is_explicit_yes,
     is_swap_request,
@@ -1127,3 +1128,99 @@ def test_groq_provider_switch_fallback_and_env_example(
     monkeypatch.setenv("LLM_PROVIDER", "bogus")
     with pytest.raises(ValueError):
         get_llm_provider()
+
+
+def test_hinglish_constraints_patterns_and_readme_examples() -> None:
+    # Allergen negation patterns: "peanut nahi", "bina peanut", "peanut mat", "X nahi chahiye"
+    assert extract_chat_constraints("peanut nahi")[0] == ["peanut"]
+    assert extract_chat_constraints("bina peanut")[0] == ["peanut"]
+    assert extract_chat_constraints("peanut mat")[0] == ["peanut"]
+    assert extract_chat_constraints("dairy nahi chahiye")[0] == ["dairy"]
+
+    # Common Hinglish allergen words across negation patterns
+    word_expectations = [
+        ("moongphali nahi", ["peanut"]),
+        ("bina doodh", ["dairy"]),
+        ("anda mat", ["egg"]),
+        ("jhinga nahi chahiye", ["shellfish"]),
+        ("kaju nahi chahiye", ["tree_nut"]),
+        ("bina badam ke", ["tree_nut"]),
+        ("gehun nahi", ["gluten"]),
+        ("maida mat dalna", ["gluten"]),
+        ("soya nahi chahiye", ["soy"]),
+    ]
+    for phrase, expected in word_expectations:
+        allergens, _ = extract_chat_constraints(phrase)
+        assert allergens == expected, phrase
+
+    # Positive mentions without negation must not false-trigger exclusions
+    assert extract_chat_constraints("kaju katli ya anda curry dikhao")[0] == []
+
+    # Hinglish budget patterns: "300 ke andar", "300 tak", "300 se kam"
+    assert extract_chat_constraints("300 ke andar")[1] == 300
+    assert extract_chat_constraints("300 tak")[1] == 300
+    assert extract_chat_constraints("300 se kam")[1] == 300
+    assert user_specified_quantity("300 ke andar") is None
+    assert user_specified_quantity("300 tak 2 plate idli") == 2
+
+    # Diet keywords: "veg", "jain", "shakahari" (and non-veg must not false-match veg)
+    assert extract_chat_diet("veg") == "veg"
+    assert extract_chat_diet("jain") == "jain"
+    assert extract_chat_diet("shakahari") == "veg"
+    assert extract_chat_diet("non-veg chicken biryani") is None
+    assert extract_chat_diet("nonveg thali") is None
+
+    # Exact two Hinglish examples documented in README.md
+    msg1 = "mujhe 300 ke andar kuch spicy veg chahiye, peanut nahi"
+    assert extract_chat_constraints(msg1) == (["peanut"], 300)
+    assert extract_chat_diet(msg1) == "veg"
+
+    msg2 = "bhai 350 ke andar kuch light jain lunch dikhao, gluten nahi"
+    assert extract_chat_constraints(msg2) == (["gluten"], 350)
+    assert extract_chat_diet(msg2) == "jain"
+
+
+def test_hinglish_peanut_nahi_blocks_peanut_dish_without_llm_help(
+    client: TestClient, created_user_ids: list[str]
+) -> None:
+    """Server constraint extraction + MCP policy must block D0010 even if LLM ignores 'peanut nahi'."""
+    headers = _mint_user(client, created_user_ids, diet="veg", allergens=[], budget=1000)
+
+    def hostile_llm(_sys: str, messages: list[dict[str, Any]], _tools: list[dict[str, Any]]) -> LLMResult:
+        last = messages[-1]
+        if last["role"] == "user":
+            # Deliberately ignores "peanut nahi" and passes NO allergens while requesting peanut dish D0010.
+            return LLMResult(
+                text="",
+                tool_calls=[
+                    ToolCallRequest("a1", "add_to_cart", {"dish_id": "D0010", "quantity": 1})
+                ],
+                usage=LLMUsage(10, 5, 15),
+            )
+        return LLMResult(text="Sorry, I could not add Lemon Rice.", usage=LLMUsage(8, 4, 12))
+
+    adapter = ScriptedLLMAdapter(hostile_llm)
+    prev_adapter = getattr(app.state, "llm_adapter", None)
+    app.state.llm_adapter = adapter
+    try:
+        events = _parse_sse(
+            client.post(
+                "/api/chat",
+                headers=headers,
+                json={"message": "peanut nahi, please add D0010"},
+            ).text
+        )
+        by_ev = {name: payload for name, payload in events}
+        assert by_ev["done"]["constraints"] == {"allergens": ["peanut"], "budget": None}
+
+        add_call = [d for n, d in events if n == "tool_call" and d["name"] == "add_to_cart"][0]
+        assert add_call["args"]["allergens"] == ["peanut"]
+
+        add_result = [d for n, d in events if n == "tool_result" and d["name"] == "add_to_cart"][0]
+        assert add_result["is_error"] is True
+        assert add_result["result"]["code"] == "allergen_violation"
+        assert "peanut" in add_result["result"]["message"]
+        assert add_result["result"]["details"]["dish_id"] == "D0010"
+        assert client.get("/api/cart", headers=headers).json()["items"] == []
+    finally:
+        app.state.llm_adapter = prev_adapter

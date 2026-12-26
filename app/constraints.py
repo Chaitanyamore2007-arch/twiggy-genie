@@ -88,12 +88,33 @@ _VAGUE_FOOD_PHRASES = frozenset(
     }
 )
 
+_CHAT_ALLERGEN_ALIASES: dict[str, str] = {
+    **ALLERGEN_ALIASES,
+    "moongphali": "peanut",
+    "mungfali": "peanut",
+    "doodh": "dairy",
+    "dudh": "dairy",
+    "anda": "egg",
+    "ande": "egg",
+    "jhinga": "shellfish",
+    "kaju": "tree_nut",
+    "badam": "tree_nut",
+    "gehun": "gluten",
+    "gehu": "gluten",
+    "maida": "gluten",
+    "soya": "soy",
+}
+
 _ALLERGEN_KEYS_SORTED = sorted(
-    set(ALLERGEN_ALIASES.keys()) | {"tree nut", "tree nuts", "nut", "nuts"},
+    set(_CHAT_ALLERGEN_ALIASES.keys()) | {"tree nut", "tree nuts", "nut", "nuts"},
     key=len,
     reverse=True,
 )
 _ALLERGEN_PATTERN = "|".join(re.escape(k) for k in _ALLERGEN_KEYS_SORTED)
+_SINGLE_ALLERGEN_RE = re.compile(rf"\b({_ALLERGEN_PATTERN})\b", re.IGNORECASE)
+_ALLERGEN_CONJ_SPAN = (
+    rf"(?:{_ALLERGEN_PATTERN})(?:\s+(?:aur|ya|and|or)\s+(?:{_ALLERGEN_PATTERN}))*"
+)
 
 _NEGATIVE_ALLERGEN_RE = re.compile(
     rf"(?:\bno\b|\bwithout\b|\ballergic\s+to\b|\ballergy\s+to\b|\bavoid\b|\bskip\b|\bexclude\b|\bminus\b)\s+({_ALLERGEN_PATTERN})\b",
@@ -101,6 +122,14 @@ _NEGATIVE_ALLERGEN_RE = re.compile(
 )
 _FREE_ALLERGEN_RE = re.compile(
     rf"\b({_ALLERGEN_PATTERN})[-\s]+free\b",
+    re.IGNORECASE,
+)
+_HINGLISH_PREFIX_ALLERGEN_RE = re.compile(
+    rf"\bbina\s+({_ALLERGEN_CONJ_SPAN})\b",
+    re.IGNORECASE,
+)
+_HINGLISH_SUFFIX_ALLERGEN_RE = re.compile(
+    rf"\b({_ALLERGEN_CONJ_SPAN})(?:\s+(?:bilkul|bhi))?\s+(?:nahi(?:\s+chahiye)?|nahin(?:\s+chahiye)?|mat)\b",
     re.IGNORECASE,
 )
 
@@ -112,6 +141,14 @@ _BUDGET_SUFFIX_RE = re.compile(
     r"(?:(?:rs\.?|inr|₹)\s*(\d{2,6})|\b(\d{2,6})\s*(?:rs\.?|inr|rupees?))\s*(?:max|budget|limit|cap|total|or\s+less)\b",
     re.IGNORECASE,
 )
+_HINGLISH_BUDGET_RE = re.compile(
+    r"(?:(?:rs\.?|inr|₹)\s*)?\b(\d{2,6})(?:\s*(?:rs\.?|inr|rupees?))?\s+(?:ke\s+andar|tak|se\s+kam)\b",
+    re.IGNORECASE,
+)
+
+_NON_VEG_RE = re.compile(r"\bnon[-\s]*veg(?:etarian)?\b", re.IGNORECASE)
+_JAIN_DIET_RE = re.compile(r"\bjain\b", re.IGNORECASE)
+_VEG_DIET_RE = re.compile(r"\b(?:veg|vegetarian|shakahari)\b", re.IGNORECASE)
 
 _NUMBER_WORDS: dict[str, int] = {
     "one": 1,
@@ -185,29 +222,47 @@ def _map_allergen_token(token: str) -> list[str]:
     key = token.strip().lower().replace("-", "_").replace(" ", "_")
     if key in ("nut", "nuts"):
         return ["peanut", "tree_nut"]
-    mapped = ALLERGEN_ALIASES.get(key)
+    mapped = _CHAT_ALLERGEN_ALIASES.get(key)
     return [mapped] if mapped else []
+
+
+def extract_chat_diet(text: str) -> str | None:
+    """Extract veg or jain diet keyword (including Hinglish shakahari) from user text."""
+    cleaned = _NON_VEG_RE.sub(" ", text)
+    if _JAIN_DIET_RE.search(cleaned):
+        return "jain"
+    if _VEG_DIET_RE.search(cleaned):
+        return "veg"
+    return None
 
 
 def extract_chat_constraints(text: str) -> tuple[list[str], int | None]:
     """Extract canonical allergens and tighter budget constraints from user text."""
+    matches_by_pos: list[tuple[int, str]] = []
+
+    for regex in (_NEGATIVE_ALLERGEN_RE, _FREE_ALLERGEN_RE):
+        for match in regex.finditer(text):
+            for canonical in _map_allergen_token(match.group(1)):
+                matches_by_pos.append((match.start(1), canonical))
+
+    for regex in (_HINGLISH_PREFIX_ALLERGEN_RE, _HINGLISH_SUFFIX_ALLERGEN_RE):
+        for match in regex.finditer(text):
+            span = match.group(1)
+            base_pos = match.start(1)
+            for item in _SINGLE_ALLERGEN_RE.finditer(span):
+                for canonical in _map_allergen_token(item.group(1)):
+                    matches_by_pos.append((base_pos + item.start(1), canonical))
+
+    matches_by_pos.sort(key=lambda pair: pair[0])
     found_allergens: list[str] = []
     seen: set[str] = set()
-
-    for match in _NEGATIVE_ALLERGEN_RE.finditer(text):
-        for canonical in _map_allergen_token(match.group(1)):
-            if canonical not in seen:
-                seen.add(canonical)
-                found_allergens.append(canonical)
-
-    for match in _FREE_ALLERGEN_RE.finditer(text):
-        for canonical in _map_allergen_token(match.group(1)):
-            if canonical not in seen:
-                seen.add(canonical)
-                found_allergens.append(canonical)
+    for _, canonical in matches_by_pos:
+        if canonical not in seen:
+            seen.add(canonical)
+            found_allergens.append(canonical)
 
     budgets: list[int] = []
-    for regex in (_BUDGET_RE, _BUDGET_SUFFIX_RE):
+    for regex in (_BUDGET_RE, _BUDGET_SUFFIX_RE, _HINGLISH_BUDGET_RE):
         for match in regex.finditer(text):
             raw_val = next((g for g in match.groups() if g is not None), None)
             if raw_val is not None:
@@ -247,6 +302,7 @@ def user_specified_quantity(text: str, *, is_swap: bool = False) -> int | None:
     """Return an explicit dish quantity (1-50) if the user gave one, ignoring budgets/ETAs/IDs."""
     cleaned = _BUDGET_RE.sub(" ", text)
     cleaned = _BUDGET_SUFFIX_RE.sub(" ", cleaned)
+    cleaned = _HINGLISH_BUDGET_RE.sub(" ", cleaned)
     cleaned = _CURRENCY_RE.sub(" ", cleaned)
     cleaned = _NON_QTY_METRIC_RE.sub(" ", cleaned)
     cleaned = _ID_TOKEN_RE.sub(" ", cleaned)
