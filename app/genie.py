@@ -132,7 +132,7 @@ def _compact_tool_result_for_llm(tool_name: str, data: dict[str, Any]) -> dict[s
     if not isinstance(cleaned, dict):
         return {"result": cleaned}
 
-    if "code" in cleaned and "message" in cleaned and len(cleaned) <= 4:
+    if isinstance(cleaned.get("code"), str) and "message" in cleaned:
         return cleaned
 
     if tool_name == "search_restaurants":
@@ -211,23 +211,63 @@ def _compact_tool_result_for_llm(tool_name: str, data: dict[str, Any]) -> dict[s
     return cleaned
 
 
-def _parse_mcp_result(result: Any) -> tuple[bool, dict[str, Any]]:
-    if getattr(result, "structured_content", None) is not None:
-        payload = _strip_description(result.structured_content)
-        if isinstance(payload, dict):
-            return bool(result.is_error), payload
-        return bool(result.is_error), {"result": payload}
+def _extract_text_from_content(content: Any) -> str:
+    if not content:
+        return ""
+    parts: list[str] = []
+    for block in content:
+        text = getattr(block, "text", None)
+        if text is None and isinstance(block, dict):
+            text = block.get("text")
+        if isinstance(text, str) and text:
+            parts.append(text)
+    return "\n".join(parts)
 
-    text = ""
-    if getattr(result, "content", None):
-        text = getattr(result.content[0], "text", "") or ""
-    try:
-        parsed = json.loads(text) if text else {}
-        if isinstance(parsed, dict):
-            return bool(result.is_error), _strip_description(parsed)
-        return bool(result.is_error), {"result": _strip_description(parsed)}
-    except json.JSONDecodeError:
-        return bool(result.is_error), {"message": text}
+
+def _parse_mcp_result(result: Any) -> tuple[bool, dict[str, Any]]:
+    is_err = bool(getattr(result, "is_error", False))
+    structured = getattr(result, "structured_content", None)
+
+    if structured is not None and not is_err:
+        payload = _strip_description(structured)
+        if isinstance(payload, dict):
+            return False, payload
+        return False, {"result": payload}
+
+    text = _extract_text_from_content(getattr(result, "content", None))
+    if text:
+        try:
+            parsed = json.loads(text)
+            if isinstance(parsed, dict):
+                cleaned = _strip_description(parsed)
+                if is_err and "code" not in cleaned:
+                    cleaned["code"] = "tool_error"
+                return is_err, cleaned
+            return is_err, (
+                {
+                    "code": "tool_error",
+                    "message": str(parsed),
+                    "details": {"result": _strip_description(parsed)},
+                }
+                if is_err
+                else {"result": _strip_description(parsed)}
+            )
+        except json.JSONDecodeError:
+            if is_err:
+                return True, {"code": "tool_error", "message": text, "details": {}}
+            return False, {"message": text}
+
+    if structured is not None:
+        payload = _strip_description(structured)
+        if isinstance(payload, dict):
+            return is_err, payload
+        return is_err, {"result": payload}
+
+    return is_err, (
+        {"code": "tool_error", "message": "Empty tool error response", "details": {}}
+        if is_err
+        else {}
+    )
 
 
 def _load_or_create_session(user_id: str, session_id: str | None) -> dict[str, Any]:

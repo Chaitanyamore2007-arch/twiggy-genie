@@ -114,10 +114,19 @@ def _resolve_mcp_user(ctx: Context | None) -> dict[str, Any]:
 
 
 def _error_result(payload: dict[str, Any]) -> CallToolResult:
+    """Build an MCP tool error with JSON text content only (omitting structuredContent)."""
+    error_body: dict[str, Any] = {
+        "code": str(payload.get("code") or "error"),
+        "message": str(payload.get("message") or ""),
+        "details": (
+            payload["details"]
+            if isinstance(payload.get("details"), dict)
+            else {}
+        ),
+    }
     return CallToolResult(
         is_error=True,
-        content=[TextContent(type="text", text=json.dumps(payload))],
-        structured_content=payload,
+        content=[TextContent(type="text", text=json.dumps(error_body))],
     )
 
 
@@ -138,7 +147,7 @@ async def _run_service_tool(
         return _error_result(exc.to_dict())
     except ValueError as exc:
         return _error_result(
-            {"code": "validation_error", "message": str(exc), "detail": str(exc)}
+            {"code": "validation_error", "message": str(exc), "details": {}}
         )
     except Exception:
         logger.exception("Unexpected error executing MCP tool")
@@ -146,7 +155,7 @@ async def _run_service_tool(
             {
                 "code": "internal_error",
                 "message": "Internal server error",
-                "detail": "Internal server error",
+                "details": {},
             }
         )
 

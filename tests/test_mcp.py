@@ -40,12 +40,14 @@ def _mint_eval_token(
 
 def _parse_tool_error(result: Any) -> dict[str, Any]:
     assert result.is_error is True
-    assert result.content
+    assert result.structured_content is None
+    assert len(result.content) == 1
+    assert getattr(result.content[0], "type", None) == "text"
     text = result.content[0].text
     assert "Traceback" not in text
     assert "File \"" not in text
     payload = json.loads(text)
-    assert "code" in payload
+    assert set(payload.keys()) == {"code", "message", "details"}
     return payload
 
 
@@ -109,6 +111,23 @@ def test_mcp_auth_no_redirect_and_host_headers(
         follow_redirects=False,
     )
     assert bad_host.status_code == 421
+
+    # Raw JSON-RPC tools/call error omits structuredContent on the wire
+    raw_err_resp = client.post(
+        "/mcp",
+        json={
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {"name": "place_order", "arguments": {}},
+        },
+        headers={**mcp_headers, "Authorization": f"Bearer {token}"},
+        follow_redirects=False,
+    )
+    assert raw_err_resp.status_code == 200
+    assert "structuredContent" not in raw_err_resp.text
+    assert '"isError":true' in raw_err_resp.text.replace(" ", "")
+    assert "confirmation_required" in raw_err_resp.text
 
 
 def test_mcp_sdk_list_tools_and_full_order_flow(

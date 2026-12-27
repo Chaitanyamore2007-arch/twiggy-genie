@@ -10,6 +10,8 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from mcp.types import CallToolResult, TextContent
+
 from app.constraints import (
     detect_ambiguous_request,
     detect_set_quantity,
@@ -20,7 +22,8 @@ from app.constraints import (
     is_swap_request,
     user_specified_quantity,
 )
-from app.genie import _compact_tool_result_for_llm, prepare_llm_tool_def
+from app.db import get_conn
+from app.genie import _compact_tool_result_for_llm, _parse_mcp_result, prepare_llm_tool_def
 from app.llm import LLMAdapter, LLMResult, LLMUsage, ToolCallRequest, sanitize_gemini_schema
 from app.main import app
 from app.mcp_server import mcp_server
@@ -1222,5 +1225,154 @@ def test_hinglish_peanut_nahi_blocks_peanut_dish_without_llm_help(
         assert "peanut" in add_result["result"]["message"]
         assert add_result["result"]["details"]["dish_id"] == "D0010"
         assert client.get("/api/cart", headers=headers).json()["items"] == []
+    finally:
+        app.state.llm_adapter = prev_adapter
+
+
+def test_parse_mcp_result_reads_errors_from_content_and_genie_handles_mcp_errors(
+    client: TestClient, created_user_ids: list[str]
+) -> None:
+    """Error results omit structuredContent and Genie reads allergen_violation, needs_reconfirmation, and confirmation_invalid."""
+    # Unit check of _parse_mcp_result without structuredContent
+    err_res = CallToolResult(
+        is_error=True,
+        content=[
+            TextContent(
+                type="text",
+                text=json.dumps(
+                    {
+                        "code": "needs_reconfirmation",
+                        "message": "Total exceeds budget",
+                        "details": {"total": 343, "effective_budget": 200},
+                    }
+                ),
+            )
+        ],
+    )
+    assert err_res.structured_content is None
+    is_err, parsed_err = _parse_mcp_result(err_res)
+    assert is_err is True
+    assert parsed_err["code"] == "needs_reconfirmation"
+    assert parsed_err["details"]["total"] == 343
+
+    plain_err = CallToolResult(
+        is_error=True,
+        content=[TextContent(type="text", text="Schema validation failed")],
+    )
+    is_plain, parsed_plain = _parse_mcp_result(plain_err)
+    assert is_plain is True
+    assert parsed_plain == {
+        "code": "tool_error",
+        "message": "Schema validation failed",
+        "details": {},
+    }
+
+    # End-to-end Genie flows for allergen_violation, needs_reconfirmation, and confirmation_invalid
+    headers = _mint_user(
+        client,
+        created_user_ids,
+        diet="veg",
+        allergens=["peanut"],
+        city="Bengaluru",
+        budget=1000,
+    )
+
+    def handler(_sys: str, messages: list[dict[str, Any]], _tools: list[dict[str, Any]]) -> LLMResult:
+        last = messages[-1]
+        if last["role"] == "user":
+            txt = last["content"].lower()
+            if "d0010" in txt:
+                return LLMResult(
+                    text="",
+                    tool_calls=[
+                        ToolCallRequest("a1", "add_to_cart", {"dish_id": "D0010", "quantity": 1})
+                    ],
+                    usage=LLMUsage(10, 5, 15),
+                )
+            if "d0001" in txt:
+                return LLMResult(
+                    text="",
+                    tool_calls=[
+                        ToolCallRequest("a2", "add_to_cart", {"dish_id": "D0001", "quantity": 1})
+                    ],
+                    usage=LLMUsage(10, 5, 15),
+                )
+            if txt == "yes":
+                return LLMResult(
+                    text="",
+                    tool_calls=[ToolCallRequest("p1", "place_order", {})],
+                    usage=LLMUsage(10, 5, 15),
+                )
+        if last["role"] == "tool":
+            payload = last["content"]
+            if isinstance(payload, dict) and payload.get("code"):
+                return LLMResult(
+                    text=f"Handled error code={payload['code']}",
+                    usage=LLMUsage(8, 5, 13),
+                )
+            if last["name"] == "add_to_cart":
+                return LLMResult(
+                    text="",
+                    tool_calls=[ToolCallRequest("pv1", "preview_order", {})],
+                    usage=LLMUsage(10, 5, 15),
+                )
+            if last["name"] == "preview_order":
+                return LLMResult(
+                    text="Preview ready. Confirm with yes.",
+                    usage=LLMUsage(10, 5, 15),
+                )
+        return LLMResult(text="Done.", usage=LLMUsage(8, 4, 12))
+
+    adapter = ScriptedLLMAdapter(handler)
+    prev_adapter = getattr(app.state, "llm_adapter", None)
+    app.state.llm_adapter = adapter
+    try:
+        # 1. allergen_violation through Genie + MCP (structuredContent absent)
+        e_alg = _parse_sse(
+            client.post("/api/chat", headers=headers, json={"message": "Try D0010"}).text
+        )
+        alg_res = [d for n, d in e_alg if n == "tool_result" and d["name"] == "add_to_cart"][0]
+        assert alg_res["is_error"] is True
+        assert alg_res["result"]["code"] == "allergen_violation"
+        assert "allergen_violation" in dict(e_alg)["done"]["reply"]
+
+        # 2. Prepare D0001 preview under budget 1000, then lower profile budget to 200 -> needs_reconfirmation
+        e_prev = _parse_sse(
+            client.post("/api/chat", headers=headers, json={"message": "Order D0001"}).text
+        )
+        sid = dict(e_prev)["done"]["session_id"]
+        conf_id = dict(e_prev)["preview"]["preview"]["confirmation_id"]
+        assert client.patch("/api/profile", headers=headers, json={"budget": 200}).status_code == 200
+
+        e_reconf = _parse_sse(
+            client.post(
+                "/api/chat",
+                headers=headers,
+                json={"message": "yes", "session_id": sid},
+            ).text
+        )
+        reconf_res = [d for n, d in e_reconf if n == "tool_result" and d["name"] == "place_order"][0]
+        assert reconf_res["is_error"] is True
+        assert reconf_res["result"]["code"] == "needs_reconfirmation"
+        assert "needs_reconfirmation" in dict(e_reconf)["done"]["reply"]
+
+        # 3. Delete confirmation row in DB, then send "yes" -> confirmation_invalid
+        with get_conn() as conn:
+            with conn.cursor() as cur:
+                cur.execute("DELETE FROM order_confirmations WHERE id = %s", (conf_id,))
+            conn.commit()
+
+        e_inv = _parse_sse(
+            client.post(
+                "/api/chat",
+                headers=headers,
+                json={"message": "yes", "session_id": sid},
+            ).text
+        )
+        inv_res = [d for n, d in e_inv if n == "tool_result" and d["name"] == "place_order"][0]
+        assert inv_res["is_error"] is True
+        assert inv_res["result"]["code"] == "confirmation_invalid"
+        assert "confirmation_invalid" in dict(e_inv)["done"]["reply"]
+        assert client.get("/api/orders", headers=headers).json()["orders"] == []
     finally:
         app.state.llm_adapter = prev_adapter
