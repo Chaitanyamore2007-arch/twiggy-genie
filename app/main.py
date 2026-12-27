@@ -129,6 +129,12 @@ def root():
     return {"service": "twiggy-genie", "status": "ok"}
 
 
+@app.get("/api/live")
+def live() -> dict[str, str]:
+    """Lightweight DB-free liveness probe for Render health checks."""
+    return {"status": "ok"}
+
+
 @app.get("/api/health")
 def health() -> dict[str, str]:
     """Health check endpoint verifying live Postgres connectivity."""

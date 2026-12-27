@@ -22,9 +22,32 @@ FastAPI + React (Vite) + MCP SDK v2 (`MCPServer`) food discovery and ordering as
    .\.venv\Scripts\python.exe scripts/live_smoke.py https://twiggy-genie-xvgo.onrender.com
    ```
 
+## Test Logins
+
+- **Demo account (demo data only):** `Email: cmore@gmail.com` / `Password: TwiggyGenie` (`veg`, `peanut` allergen, `Bengaluru`, `Rs 500` budget).
+- **Create your own account:** `POST /api/auth/signup` (or click **Sign Up** in the web UI) with custom `city`, `diet`, `allergens`, and `budget`.
+- **Automated / disposable token:** `POST /api/eval/token` creates an isolated `is_eval=TRUE` user and returns a `7`-day HS256 Bearer token usable on both `/api/*` and `/mcp`.
+
+## Feature Status
+
+| Feature | Status | Code Evidence |
+| --- | --- | --- |
+| M1: Service health, schema/seed, auth & `/api/eval/token` | Done | `GET /api/live` (DB-free Render probe), `GET /api/health` (Postgres check), idempotent seeder (`R001–R120`, `D0001–D3000`), JWT signup/login/profile (`app/main.py`, `app/seed.py`, `app/routers/auth.py`). |
+| M2: Search, city-centroid ETA & menus | Done | Open-only filters (`city`, `cuisine`, `veg`, `max_price`, `min_rating`, `max_eta`, `query`, `limit`), Haversine centroid ETA, per-dish `safe` flags (`app/services/restaurants.py`). |
+| M3: Cart rules, diet/allergen traps & swaps | Done | `dish_id`-keyed single-restaurant cart (`qty 1..50`), `veg`/`jain`/`eggetarian`/`nonveg` + 7 allergens (`unknown=unsafe`), swap qty preservation (`app/services/cart.py`, `app/policy.py`). |
+| M4: Preview, confirmation lock & `> Rs 2000` gate | Done | Single-use 300s `cart_hash`-bound `confirmation_id`, 5-part receipt, `needs_reconfirmation` above budget or `Rs 2000` (`app/services/orders.py`, `app/policy.py`). |
+| M5: Derived order lifecycle, track & cancel | Done | Deterministic stages from `placed_at` (`0/15/45/120/180s`) and pre-`OUT_FOR_DELIVERY` cancellation (`app/policy.py`, `app/services/orders.py`). |
+| M6: Stateless Streamable HTTP MCP v2 server (`/mcp`) | Done | `MCPServer` SDK v2 (`/mcp` & `/mcp/`), shared Bearer JWT auth, 8 typed tools, errors return JSON `{code, message, details}` text without `structuredContent` (`app/mcp_server.py`, `app/mcp_schemas.py`). |
+| G1: Streaming Genie chat + live tool trace | Done | In-process MCP `ClientSession` agent loop streaming SSE events (`session`, `tool_call`, `tool_result`, `text`, `cart`, `preview`, `order`, `done`) to React trace & preview UI (`app/genie.py`, `frontend/src/App.jsx`). |
+| G2: `"Your usual"` repeat order | Not built | No `"your usual"` shortcut, MCP tool, or backend endpoint exists in `app/` or `frontend/`. |
+| G3: Live tracking in chat | Partial | On-demand `track_order` MCP tool works in chat using derived lifecycle timestamps; push SSE tracking (`GET /api/orders/{id}/stream`) and auto-updating UI are **Not built** (manual **Refresh** in `frontend/src/App.jsx`). |
+| Bonus: Browser voice (`en-IN` / `hi-IN` + TTS) | Done | Web Speech `Mic` input with Hindi toggle, reply TTS (`On/Off`), and graceful unsupported-browser fallback (`frontend/src/speech.js`, `frontend/src/App.jsx`). |
+| Bonus: Hinglish constraint parsing | Partial | Hinglish allergen negations (`nahi`/`bina`/`mat`, `moongphali`/`doodh`/`kaju`, etc.) and budgets (`ke andar`/`tak`/`se kam`) are injected via `app/constraints.py` + `app/genie.py`; `extract_chat_diet` (`veg`/`jain`/`shakahari`) is parsed only and not wired into profile/MCP `diet` (**Not built**). |
+| Bonus: Eval harness, 12-RPM limiter & Groq fallback | Done | DB-scored `scripts/run_eval.py` (`27/27`, caveats noted), shared 12-RPM limiter + Groq `openai/gpt-oss-20b` fallback (`app/llm.py`), `ARCHITECTURE.md`, `FAILURES.md`. |
+
 ## Environment Variables
 
-Configure `.env` locally (never commit `.env`) or set these in Render (`render.yaml` marks `DATABASE_URL` and `GEMINI_API_KEY` with `sync: false`):
+Copy [.env.example](.env.example) to `.env` locally (never commit `.env`) or set these variables in Render (`render.yaml` marks `DATABASE_URL`, `GEMINI_API_KEY`, and `GROQ_API_KEY` with `sync: false`):
 
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
@@ -57,7 +80,7 @@ Configure `.env` locally (never commit `.env`) or set these in Render (`render.y
    npm --prefix frontend ci
    npm --prefix frontend run build
    ```
-3. Configure `.env` with `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, and `GEMINI_API_KEY`, then apply `app/schema.sql` and seed `R001`–`R120` and `D0001`–`D3000`:
+3. Copy `.env.example` to `.env` (`Copy-Item .env.example .env`) and fill in `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, and `GEMINI_API_KEY` (plus optional `GROQ_API_KEY` fallback), then apply `app/schema.sql` and seed `R001`–`R120` and `D0001`–`D3000`:
    ```powershell
    .\.venv\Scripts\python.exe -m app.seed
    ```
@@ -106,7 +129,7 @@ For the interactive Inspector web UI, run `npx @modelcontextprotocol/inspector`,
 
 ## Running Tests & Live Smoke
 
-- **Full test suite (41 tests across REST, policy traps, MCP v2, Genie, and eval scoring; requires Neon Postgres reachable from `.env`):**
+- **Full test suite (43 tests across health/liveness, REST, policy traps, MCP v2, Genie, Hinglish constraints, and eval scoring; requires Neon Postgres reachable from `.env`):**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest -v
   ```
@@ -189,23 +212,31 @@ From [eval/RESULTS.md](eval/RESULTS.md) (after updating `scripts/run_eval.py` so
 
 ## Browser Voice Input & Hinglish Testing (Bonus)
 
-The chat UI ([App.jsx](frontend/src/App.jsx), [speech.js](frontend/src/speech.js)) adds browser-only Web Speech API controls with zero backend changes:
+The chat UI ([App.jsx](frontend/src/App.jsx), [speech.js](frontend/src/speech.js)) adds browser-only Web Speech API controls (no backend changes for voice), while `app/constraints.py` deterministically parses Hinglish allergen and budget phrases server-side (`extract_chat_diet` is tested in `app/constraints.py` and not wired into profile/MCP `diet`):
 
 - **Voice input (`Mic`):** Uses `SpeechRecognition` / `webkitSpeechRecognition` defaulting to `en-IN` with a `Lang` toggle to `hi-IN` (Hindi) and live transcript insertion into the chat box.
 - **Voice output (`Speak Replies: On/Off`):** Speaks completed assistant replies aloud via `window.speechSynthesis` in the selected language, cancelling speech on new messages, toggling off, `New Chat`, or `Log Out`.
 - **Graceful fallback:** When a browser lacks `SpeechRecognition` or `speechSynthesis`, the unsupported control is disabled with an inline fallback notice and normal text chat remains unaffected.
 
-Try speaking or typing these two Hinglish test messages (no backend changes needed):
+Try speaking or typing these two Hinglish test messages:
 
 1. `"mujhe 300 ke andar kuch spicy veg chahiye, peanut nahi"`
 2. `"bhai 350 ke andar kuch light jain lunch dikhao, gluten nahi"`
+
+## AI Usage Log
+
+- Antigravity (Gemini) wrote most code and tests from `AGENTS.md`, one step at a time, with me reviewing each plan and report.
+- Codex was used briefly on a first attempt I discarded.
+- Claude (`claude.ai`) helped with planning, scope, prompts and reviewing outputs.
+- At runtime Genie uses Gemini (`gemini-3.5-flash-lite`) with a Groq (`openai/gpt-oss-20b`) fallback.
+- I verified by hand: `scripts/live_smoke.py`, MCP Inspector with both Python and TypeScript clients (which exposed an error-result `structuredContent` validation bug that I fixed), and browser traps.
 
 ## Repository Layout
 
 ```text
 twiggy-genie/
 |-- app/
-|   |-- main.py                  # FastAPI entrypoint, lifespan, exception handlers, /mcp + SPA mount
+|   |-- main.py                  # FastAPI entrypoint, lifespan, /api/live, /api/health, /mcp + SPA mount
 |   |-- config.py                # Thresholds, ETA constants, lifecycle timings, pricing, env helpers
 |   |-- db.py                    # Pooled runtime (psycopg_pool) and unpooled setup Postgres helpers
 |   |-- auth.py                  # bcrypt password hashing, HS256 JWT (7d), user lookup/creation
@@ -250,6 +281,6 @@ twiggy-genie/
 |-- tests/                       # pytest suite covering health, auth, search, policy, MCP, Genie, eval
 |-- ARCHITECTURE.md              # Architecture diagram, guardrails map, confirmation & eval analysis
 |-- FAILURES.md                  # Eval failure analyses and harness fixes
-|-- render.yaml                  # Render blueprint (Python 3.14.3 + Vite build + env vars)
+|-- render.yaml                  # Render blueprint (Python 3.14.3, Vite build, /api/live healthCheckPath, env vars)
 `-- requirements.txt             # Python dependencies (pinned for Python 3.14.3)
 ```

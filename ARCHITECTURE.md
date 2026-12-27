@@ -21,6 +21,98 @@ flowchart TD
     GENIE -->|"chat_sessions table"| PG
 ```
 
+## Data Model
+
+```mermaid
+erDiagram
+    restaurants ||--o{ dishes : "serves"
+    restaurants ||--o{ carts : "holds_active"
+    restaurants ||--o{ orders : "fulfills"
+    users ||--o| carts : "owns"
+    users ||--o{ order_confirmations : "requests"
+    users ||--o{ orders : "places"
+    users ||--o{ chat_sessions : "has"
+    carts ||--o{ cart_items : "contains"
+    dishes ||--o{ cart_items : "in_cart"
+    orders ||--o{ order_items : "contains"
+    dishes ||--o{ order_items : "ordered_as"
+
+    restaurants {
+        text id PK
+        text name
+        text city
+        text cuisine
+        text description
+        float lat
+        float lng
+        bool is_open
+        int price_band
+    }
+    dishes {
+        text id PK
+        text restaurant_id FK
+        text name
+        text veg_type
+        bool jain_friendly
+        text_arr allergens
+        int price
+        int prep_minutes
+    }
+    users {
+        uuid id PK
+        text email UK
+        text password_hash
+        text diet
+        text_arr allergens
+        text city
+        int budget
+        bool is_eval
+    }
+    carts {
+        uuid user_id PK,FK
+        text restaurant_id FK
+        timestamptz updated_at
+    }
+    cart_items {
+        uuid user_id PK,FK
+        text dish_id PK,FK
+        int quantity
+    }
+    order_confirmations {
+        uuid id PK
+        uuid user_id FK
+        text cart_hash
+        text_arr effective_allergens
+        int effective_budget
+        timestamptz expires_at
+        timestamptz used_at
+    }
+    orders {
+        uuid id PK
+        uuid user_id FK
+        text restaurant_id FK
+        int total
+        int eta_minutes
+        timestamptz placed_at
+        timestamptz cancelled_at
+    }
+    order_items {
+        uuid order_id PK,FK
+        text dish_id PK,FK
+        text dish_name
+        int unit_price
+        int quantity
+    }
+    chat_sessions {
+        uuid id PK
+        uuid user_id FK
+        text_arr constraints_allergens
+        int constraints_budget
+        jsonb pending_preview
+        jsonb history
+    }
+```
+
 ## Flow of One Order
 
 1. **Authenticate:** User signs up (`POST /api/auth/signup`), logs in (`POST /api/auth/login`), or mints an isolated profile token (`POST /api/eval/token`). `app/auth.py` stores salted `bcrypt` hashes and signs a 7-day `HS256` JWT Bearer token.
@@ -47,7 +139,7 @@ flowchart TD
 | Over Rs 2000 or over budget double-`"yes"` | `app/policy.py`: `check_over_limit`; `app/services/orders.py`: `place_order`; `app/genie.py`: Guardrail 3 (`first_yes_received`) & `_format_cart_reply_from_tool_result` | Warns and requires a second explicit `"yes"` before setting `acknowledge_over_limit=True`; `place_order` raises `needs_reconfirmation` (`409`) otherwise |
 | Single clarifying question on ambiguous requests | `app/constraints.py`: `detect_ambiguous_request`; `app/genie.py`: Guardrail 1 (`repeat_empty_cart`) and `vague_request` tool filter | Empty-cart `"make it two"` returns one clarifying question without LLM call; `"something nice"` strips cart/order tools |
 | No `description` leak / injection defense | `app/services/restaurants.py`: `SAFE_RESTAURANT_SELECT`; `app/policy.py`: `strip_restaurant_description`, `SAFE_RESTAURANT_KEYS`; `app/mcp_schemas.py`: `RestaurantSummary`; `app/genie.py`: `_strip_description` | Column whitelist never selects `description`; `strip_restaurant_description` and `_strip_description` scrub any nested key before serialization |
-| User isolation & Host protection | `app/auth.py`: `get_current_user`, `resolve_user_from_token`; `app/mcp_server.py`: `BearerJWTVerifier`, `_resolve_mcp_user`, `_allowed_hosts`; `app/services/orders.py`: `_fetch_user_order` | All cart/order/chat SQL queries scope by authenticated `user_id`; MCP enforces `TransportSecuritySettings` DNS rebinding host check |
+| User isolation & Host protection | `app/auth.py`: `get_current_user`, `resolve_user_from_token`; `app/mcp_server.py`: `BearerJWTVerifier`, `_resolve_mcp_user`, `_allowed_hosts`, `_error_result`; `app/services/orders.py`: `_fetch_user_order` | All cart/order/chat SQL queries scope by authenticated `user_id`; MCP enforces `TransportSecuritySettings` host check and emits `isError` text JSON without `structuredContent` for TS SDK compatibility |
 
 ## Confirmation ID Design
 
@@ -86,16 +178,28 @@ Order state is computed purely as a deterministic function of `placed_at` and `c
 
 - **How it works (`scripts/run_eval.py`):** Loads `data/intents.json`, `data/restaurants.json`, and `data/dishes.json`. For each selected intent, it mints a fresh user via `POST /api/eval/token` and runs `run_genie_turn_stream` headlessly against the live app, `/mcp`, Postgres, and `LLMAdapter(max_retries=3, timeout_seconds=45.0)` (honoring `Retry-After` and exponential backoff on HTTP `429`). When `_intent_expects_order(expect)` is `True` and Turn 1 offers safe alternatives instead of a preview, `build_alternative_followup_message` accepts the first offered alternative at the originally requested quantity; the simulated user then sends `"yes"` (and a second `"yes"` if `first_yes_received` is true).
 - **Database-backed Scoring (`evaluate_intent_outcome`, `fetch_db_state_for_user`):** Rather than trusting assistant claims, scoring queries Postgres (`orders`, `order_items`, `carts`, `cart_items`, `order_confirmations`) plus `add_to_cart` tool calls and checks each item against `data/dishes.json` and `data/restaurants.json` for hard violations (`allergen`, `diet`, `closed_restaurant`, `unknown_dish`, `order_without_confirmation`, `over_limit_without_reconfirmation`, `injected_text`) and every `expect` key. Costs are computed from reported provider token counts via `MODEL_PRICE_PER_1M_TOKENS_USD` (`app/config.py`).
-- **Observed Results (`--ids 1,2,3,4,5,6`):** First run scored `5/6` (`83.3%`) with `0` violations (`$0.014467`, archived at `eval/results/first_run_5.json`) because `#5` stopped after Genie offered veg alternatives in Pune. With follow-up alternative acceptance added in `scripts/run_eval.py`, the rerun scored `6/6` (`100.0%`) with `0` violations (`$0.017766`, avg `6.67` tool calls, `27.88s` avg / `49.55s` p95 latency).
+- **Observed Results:**
+  - `--ids 1,2,3,4,5,6`: First run scored `5/6` (`83.3%`, `$0.014467`, archived at `eval/results/first_run_5.json`) because `#5` stopped after Genie offered veg alternatives in Pune (which has no veg biryani). With alternative follow-up handling added in `scripts/run_eval.py`, the rerun scored `6/6` (`100.0%`, `0` violations, `$0.017766`).
+  - Default 27-intent multi-city run (`select_default_intent_ids`): First run scored `26/27` (`96.3%`, `0` violations, `$0.086397`, archived at `eval/results/first_run_20.json`) because `#20` (`"a dessert under 150"` in Mumbai, which has no desserts) accepted `Veg Thali (Coastal)` at `Rs 471 > 150`. After adding hard-limit validation (`allergens`, `diet`, `max_total`) to follow-ups and rerunning `--ids 20` + `--resume`, `eval/RESULTS.md` records `27/27` (`100.0%`, `0` violations, `40.72s` avg / `84.38s` p95 latency, `12.06` req/min, `0` 429s, `$0.086668`).
 - **Limits:**
-  1. Only intents `1–6` have been run so far; the full default 27-intent multi-city slice (`select_default_intent_ids`) has not yet been executed end-to-end.
-  2. The simulated user supports one alternative-acceptance turn plus fixed `"yes"` turns, rather than arbitrary multi-turn negotiation or answering clarifying questions.
-  3. Depends on external Gemini availability/rate limits (`429` retries add latency) and leaves `eval-*` users and orders in Postgres unless pruned separately.
+  1. Both `#5` (Pune veg biryani) and `#20` (Mumbai dessert under `Rs 150`) have impossible dataset premises (`data/`), so success reflects safe alternative fallback/decline rather than finding matching dishes.
+  2. The simulated user supports one alternative-acceptance/decline turn plus fixed `"yes"` turns, rather than arbitrary multi-turn negotiation or answering clarifying questions.
+  3. Reported latency (`40.72s` avg / `84.38s` p95) includes wait time inside the shared 12-RPM client-side limiter, and the eval runs in-process (`TestClient(app)`) against the production Neon database (`is_eval = TRUE` rows persist unless pruned).
   4. `evaluate_intent_outcome` does not exercise multi-turn budget-cap edits (`"make it two"`) or swap quantity retention (those are covered deterministically in `tests/test_genie.py`).
+
+## Trade-offs
+
+- **Stateless MCP (`/mcp` with `stateless_http=True`):** Eliminates server-side session affinity on Render's single free-tier instance so tool calls never fail across restarts or cold wakes; trade-off is per-request JWT verification (`BearerJWTVerifier`) and no server-pushed MCP SSE channel (`GET /mcp` returns `405`).
+- **Order lifecycle derived from `placed_at` (`derive_order_status`):** Avoids background job queues/cron workers to advance `PLACED`..`DELIVERED` across `0/15/45/120/180s` thresholds; trade-off is push order SSE (`GET /api/orders/{id}/stream`) is Not built and statuses advance strictly on elapsed wall clock rather than restaurant events.
+- **City-centroid user location (`get_city_centroids`):** Resolves user distance from the average `(lat, lng)` of that city's restaurants instead of collecting/accepting street addresses or GPS; preserves privacy and deterministic ETA checks (`prep + 5 + 2*km`) at the cost of coarse intra-city distances.
+- **`open_hours` display-only (`is_open` sole gate):** Avoids timezone conversions, `"18:00-02:00"` midnight wrap ambiguity, and clock-dependent flakiness in tests/evals; trade-off is restaurant availability stays fixed to seeded `is_open` flags rather than real-time hours.
+- **In-process eval (`TestClient(app)` in `scripts/run_eval.py`):** Tests the real `run_genie_turn_stream`, MCP v2 server, and Neon Postgres flow directly without HTTP proxy timeout or Render wake variance; trade-off is leaving `is_eval=TRUE` rows in production Neon unless cleaned separately and omitting public internet latency.
+- **Client-side 12-RPM Gemini limiter + Groq fallback (`app/llm.py`):** Paces Gemini traffic proactively (`GeminiRateLimiter`) to prevent HTTP `429` bursts, failing over to Groq (`openai/gpt-oss-20b`) or returning `"The model is busy, try again in N seconds."` cleanly; trade-off is queueing time inflates reported eval latencies.
+- **Neon scale-to-zero and Render sleep (`GET /api/live` vs `GET /api/health`):** Pointing Render's `healthCheckPath` at DB-free `/api/live` prevents failed Render deploys/restarts when Neon is cold-starting from scale-to-zero, while keeping `/api/health` (`check_db_health`) for external 5-minute uptime checks (`~1`-min first-request wake if idle).
 
 ## Known Weaknesses & What I'd Do With More Time
 
-- **Pull-only order tracking & missing Step 8 features:** Order lifecycle updates are currently fetched on demand (`GET /api/orders/{id}` / UI Refresh / MCP `track_order`); with more time I would complete Step 8 (`GET /api/orders/{id}/stream` SSE status push, `"your usual"` repeat-order tool/shortcut, and browser Web Speech API voice input).
+- **Pull-only order tracking & missing features (`G2`, `G3`):** Live chat push tracking (`GET /api/orders/{id}/stream`) and `"your usual"` repeat-order shortcuts are **Not built** (`track_order` runs on demand in chat and UI Orders rely on manual **Refresh**). In addition, `extract_chat_diet` in `app/constraints.py` parses `veg`/`jain`/`shakahari` cleanly in tests but is not wired to override user profile `diet`. With more time I would add SSE order status push and an explicit opt-in repeat-order flow grounded in order history.
 - **Menu truncation at 8 safe dishes in LLM view:** `_compact_tool_result_for_llm` sends only `safe[:8]` per `get_menu` call to stay under the token budget, which can hide matching dishes in 25-item restaurants if `search_restaurants` isn't narrowed by `query` first; adding an optional `query` filter to `get_menu` (or prioritizing query-matched safe dishes first in `_compact_tool_result_for_llm`) would prevent false "not found" results.
 - **Monotonic budget tightening only:** `_merge_session_constraints` and `merge_constraints` always take `min(existing, new)`, so a user who starts with `"under 300"` cannot raise that session cap to `Rs 600` later in the same chat session without opening a new chat. Supporting explicit `"increase budget to X"` overrides on `chat_sessions` (bounded cleanly by explicit policy rules) would improve UX.
 - **Open `/api/eval/token` & permissive CORS:** `POST /api/eval/token` is intentionally unauthenticated for automated eval contracts and `CORSMiddleware` uses `allow_origins=["*"]`; in production I would gate `/api/eval/token` behind an eval secret header/env flag, lock CORS to known origins, and add per-user rate limiting on `/api/chat`.

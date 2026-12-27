@@ -3,9 +3,23 @@
 from __future__ import annotations
 
 from fastapi.testclient import TestClient
+import pytest
 
+import app.main as main_mod
 from app.db import get_conn
 from app.seed import apply_schema_and_seed
+
+
+def test_live_endpoint_does_not_query_database(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def _fail_if_called() -> bool:
+        raise AssertionError("/api/live must not query Postgres")
+
+    monkeypatch.setattr(main_mod, "check_db_health", _fail_if_called)
+    resp = client.get("/api/live")
+    assert resp.status_code == 200
+    assert resp.json() == {"status": "ok"}
 
 
 def test_health_endpoint(client: TestClient) -> None:

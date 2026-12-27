@@ -7,7 +7,8 @@ One-page guide to the 10 backend modules that control API routing, policy enforc
 - `app_error_handler` / `http_error_handler` / `validation_error_handler`: Normalize all FastAPI, domain, and Pydantic validation failures into JSON with a top-level `code` field.
 - `app.add_route("/mcp", ...)` & `"/mcp/"`: Mounts the stateless MCP ASGI dispatcher (`_MCPDispatcher`) directly without trailing-slash redirects.
 - `root`: Serves `frontend/dist/index.html` when built (plus `/assets` static mount), or falls back to a JSON status payload.
-- `health`: Executes `check_db_health()` for `/api/health` (Render ping target, returning `503` if Postgres is unreachable).
+- `live`: Lightweight DB-free `/api/live` probe (`{"status": "ok"}`) used by Render's `healthCheckPath`.
+- `health`: Executes `check_db_health()` for `/api/health` (verifies Postgres connectivity, returning `503` if unreachable).
 
 ## 2. `app/auth.py` — Identity, Passwords & JWTs
 - `hash_password` / `verify_password`: Hashes and verifies passwords using `bcrypt` while enforcing its 72-byte input cap.
@@ -26,7 +27,7 @@ One-page guide to the 10 backend modules that control API routing, policy enforc
 - `derive_order_status` / `build_order_timeline` / `can_cancel_order`: Compute `PLACED` -> `ACCEPTED` (15s) -> `PREPARING` (45s) -> `OUT_FOR_DELIVERY` (120s) -> `DELIVERED` (180s) solely from `placed_at`, allowing cancellation only before `OUT_FOR_DELIVERY`.
 
 ## 4. `app/constraints.py` — Deterministic NL Constraint & Edit Parsers
-- `extract_chat_constraints`: Parses negative/free allergen mentions (via `ALLERGEN_ALIASES`) and chat budget/cap limits (`under`, `budget is`, `cap of`, `Rs X max`, etc.).
+- `extract_chat_constraints` / `extract_chat_diet`: Parses English and Hinglish allergen negations (`no`/`bina`/`nahi`/`mat`, common Hindi words), budgets (`under`, `ke andar`, `tak`, `se kam`), and diet keywords (`veg`, `jain`, `shakahari`, ignoring `non-veg`).
 - `is_explicit_yes` / `is_explicit_no`: Recognizes standalone confirmation or rejection phrases (`yes`, `confirm`, `no`, `cancel`) for the confirmation gate.
 - `detect_ambiguous_request`: Flags `repeat_empty_cart` (`make it two`, etc.) and `vague_request` (`something nice`, etc.) for single-question clarification.
 - `is_swap_request`: Detects item replacement phrasing (`swap`, `replace`, `switch`, `instead of`, `change X to Y`).
@@ -57,13 +58,13 @@ One-page guide to the 10 backend modules that control API routing, policy enforc
 ## 8. `app/mcp_server.py` — Stateless MCP SDK v2 Server
 - `BearerJWTVerifier.verify_token`: Bridges MCP Bearer auth cleanly into `resolve_user_from_token` so REST and `/mcp` share one user model and token format.
 - `_allowed_hosts`: Configures `TransportSecuritySettings` allowed hosts (`localhost`, `127.0.0.1`, `testserver`, Render host, `ALLOWED_HOSTS`).
-- `_resolve_mcp_user` / `_error_result` / `_run_service_tool`: Extracts the authenticated user from MCP context, runs sync services via `anyio.to_thread`, validates Pydantic output schemas, and converts `AppError` into structured `CallToolResult(is_error=True)`.
+- `_resolve_mcp_user` / `_error_result` / `_run_service_tool`: Extracts the authenticated user from MCP context, runs sync services via `anyio.to_thread`, validates Pydantic output schemas, and converts errors into `CallToolResult(is_error=True)` with JSON `{code, message, details}` text content and no `structuredContent`.
 - 8 `@mcp_server.tool()` handlers (`search_restaurants`..`cancel_order`): Expose typed schemas delegating 1:1 to domain services (with optional `quantity=None` on `add_to_cart` swaps).
 - `create_mcp_asgi_app`: Builds `mcp_server.streamable_http_app(stateless_http=True)` and binds both `/mcp` and `/mcp/` without redirects.
 
 ## 9. `app/genie.py` — MCP Agent Loop & Code-Enforced Guardrails
 - `prepare_llm_tool_def`: Strips `outputSchema`, `$defs`, `allergens`, and `budget` for LLM declarations while keeping MCP server schemas intact.
-- `_strip_description` / `_compact_tool_result_for_llm`: Recursively removes any `description` key and trims LLM tool responses (top 5 restaurants, up to 8 safe dishes, compact cart/preview metrics).
+- `_extract_text_from_content` / `_parse_mcp_result` / `_strip_description` / `_compact_tool_result_for_llm`: Reads JSON tool results (including error payloads from text content when `structuredContent` is omitted), strips any `description` key recursively, and trims LLM responses (top 5 restaurants, up to 8 safe dishes, compact cart/preview metrics).
 - `_load_or_create_session` / `_save_session` / `get_user_session`: Loads and persists per-user `chat_sessions` (constraints, `pending_preview`, last 10 history turns) scoped by `(id, user_id)`.
 - `_merge_session_constraints` / `_build_system_prompt`: Tightens session allergens/budget and builds a concise system prompt explaining cart-cap and swap semantics.
 - `_resolve_swap_replace_dish_id` / `_prepare_add_to_cart_args`: Infers `replace_dish_id` on swap requests, keeps existing qty unless user states a new one, and forces `set_quantity=True` on `"make it N"`.
